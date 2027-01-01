@@ -1,39 +1,37 @@
-target/
-!.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
-.kotlin
+# Maven
+/target/
 
-### IntelliJ IDEA ###
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
-*.iws
+# CIPHER: containers and unfinished output, except the reference container of the tests
+*.cph
+!/src/test/resources/containers/*.cph
+.cipher-*.partial
+
+# Logs and JVM crash reports
+*.log
+replay_pid*
+
+# IntelliJ IDEA: only the settings that apply to everyone are shared
+/.idea/*
+!/.idea/codeStyles/
+!/.idea/encodings.xml
+!/.idea/misc.xml
+!/.idea/vcs.xml
+/out/
 *.iml
 *.ipr
+*.iws
 
-### Eclipse ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+# Eclipse
+/.settings/
+/bin/
+/.classpath
+/.factorypath
+/.project
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
+# Visual Studio Code
+/.vscode/
 
-### VS Code ###
-.vscode/
-
-### Mac OS ###
+# Operating systems
 .DS_Store
+Desktop.ini
+Thumbs.db
