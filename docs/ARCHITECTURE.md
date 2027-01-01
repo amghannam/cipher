@@ -21,7 +21,7 @@ The diagram shows the main direction of dependencies. No package depends on one 
 | Package       | Responsibility                                                                            |
 |:--------------|:------------------------------------------------------------------------------------------|
 | `application` | Startup, shutdown, sessions, and construction of all components in `CompositionRoot`      |
-| `ui`          | Views, controllers, and presentation state                                                |
+| `ui`          | Views, controllers, presentation state, animations, and sounds                            |
 | `ui.control`  | Reusable controls, such as the passphrase field and drop zone                             |
 | `service`     | Use cases: encrypt, decrypt, inspect, and verify, including access to file contents       |
 | `operation`   | Background execution, progress, cancellation, and activity history, independent of JavaFX |
@@ -81,7 +81,7 @@ Verification performs the same reading steps and discards the contents.
 | JavaFX application thread | All interface state, including the activity history         |
 | `cipher-operation`        | One encryption, decryption, or verification at a time       |
 | Virtual threads           | Short queries: queued items, container headers, and folders |
-| `cipher-sound*`           | Virtual threads that play the interface sounds              |
+| `cipher-sound*`           | Virtual threads that open the audio output and play sounds  |
 
 - `OperationRunner` passes all notifications to the JavaFX thread. Progress is reported at most about every 80 ms.
 - Only one operation runs at a time. Parallel operations would compete for the same drive and complicate the interface.
@@ -128,6 +128,6 @@ types and code locations, because exception messages often include paths.
 | No Java module descriptor                                   | Some dependencies are not modules. JavaFX itself is packaged as modules in the runtime. |
 | Own file browser instead of the system dialog               | An application cannot change the theme of the system dialog.                            |
 | New components for every session                            | Nothing has to be reset on sign-out, so no state can be forgotten.                      |
-| Motion only in `Motion`, `StartupPane`, and the style sheet | Keeps animations brief, and lets both honor reduced motion.                             |
+| Motion only in `Motion`, `StartupPane`, and the style sheet | Keeps animations restrained, and ensures that all of them honor reduced motion.         |
 | Audio line open but stopped                                 | Opening the first line is slow, and a playing one could keep the system awake.          |
 | Session-only activity history                               | A persistent list of protected files would itself be sensitive.                         |

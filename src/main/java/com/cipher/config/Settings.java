@@ -7,7 +7,7 @@ package com.cipher.config;
  *                            first selected item
  * @param decryptionDirectory the default destination for decrypted files, or an empty string to use the directory of
  *                            the container
- * @param startupAnimation    whether an animation introduces the application
+ * @param startupAnimation    whether an animation with sound introduces the application
  * @param sounds              the interface sound preferences
  * @param confirmations       the preferences for optional confirmation dialogs
  */
@@ -19,9 +19,9 @@ public record Settings(
      * The interface sound preferences.
      *
      * @param enabled      whether any sound is played
-     * @param completion   whether a sound marks successful operations
-     * @param failure      whether a sound marks failed operations
-     * @param notification whether a sound marks other important notifications
+     * @param completion   whether sounds mark successful operations, the startup, signing in, and signing out
+     * @param failure      whether a sound marks failed operations and denied access
+     * @param notification whether a sound marks cancelled operations
      */
     public record Sounds(boolean enabled, boolean completion, boolean failure, boolean notification) {
     }

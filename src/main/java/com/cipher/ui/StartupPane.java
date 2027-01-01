@@ -93,8 +93,8 @@ public final class StartupPane extends BorderPane {
     }
 
     /**
-     * Plays the animation as soon as the window is showing. The user can skip it with any key or mouse button. The pane
-     * must be part of a scene.
+     * Plays the animation as soon as the window is showing. The user can skip it with a mouse button or any key
+     * except modifiers. The pane must be part of a scene.
      *
      * @param next the action that replaces this pane, which runs at once and without sound if motion is reduced
      */

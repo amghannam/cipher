@@ -20,7 +20,7 @@ It works entirely offline, without accounts, servers, or telemetry.
 - Inspect a container without its passphrase, or verify its integrity without extracting it.
 - Detect wrong passphrases, modifications, and incomplete transfers.
 - Process large files with constant memory, visible progress, and safe cancellation.
-- Follow the system setting for reduced motion, which turns off all interface animations.
+- Follow the system setting for reduced motion, which turns off all interface animations, including the one at startup.
 - Review the operations of the current session, filtered by type and status.
 
 | Inspect                                                            | Activity                                                          |
@@ -36,8 +36,8 @@ Java 25, JavaFX 27, Google Tink, Gson, SLF4J with Logback, JUnit 6, and Maven.
 ### Sign In and Out
 
 CIPHER opens with an animation of less than five seconds, accompanied by sound. Press any key or click to skip it. You
-can also start typing the access code right away, because the first digit already counts. The animation and the sounds
-can be turned off under **Settings**.
+can also start typing the access code right away, because the first digit already counts. To turn the animation or the
+sounds off, see [Settings](#settings).
 
 Enter the access code `0451` on the keypad or the keyboard. It is checked after the fourth digit.
 
@@ -80,10 +80,22 @@ while the list has the focus to filter it by name. When you select a destination
 spot.
 Shortcuts pinned to the Windows file dialog, and devices without a drive letter such as phones, are not listed.
 
+### Settings
+
+Changes take effect and are saved immediately. **Restore Defaults** resets all of them.
+
+| Section           | Options                                                                           |
+|:------------------|:----------------------------------------------------------------------------------|
+| Default locations | The folders that are suggested for new containers and decrypted files             |
+| Startup           | Whether the startup animation plays, together with its sound                      |
+| Interface sounds  | Whether sounds play at all, and which events they accompany                       |
+| Confirmations     | Whether CIPHER asks before you clear the encryption queue or the activity history |
+
 ### Keyboard
 
 | Key                                          | Action                                             |
 |:---------------------------------------------|:---------------------------------------------------|
+| Any key during the startup animation         | Skip the animation                                 |
 | `0` to `9`, `Backspace`, `Esc` on the keypad | Enter, correct, or clear the access code           |
 | `Ctrl`+`1` to `Ctrl`+`5`                     | Switch screens                                     |
 | `Enter` in a passphrase field                | Start the operation                                |

@@ -1,5 +1,5 @@
 /**
- * The JavaFX user interface: screens, their controllers, and presentation helpers.
+ * The JavaFX user interface: screens, their controllers, presentation helpers, animations, and sounds.
  *
  * <p>Controllers translate between controls and the service layer. They contain no cryptographic, container, or
  * filesystem rules. The file browser lists folders and creates empty ones, but never opens a file. Everything in this

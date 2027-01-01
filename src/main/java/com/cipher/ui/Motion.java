@@ -14,7 +14,8 @@ import javafx.util.Duration;
 
 /**
  * The restrained animations of the interface. Nothing moves if the operating system asks for reduced motion.
- * Transitions between control states are defined in the style sheet.
+ * Transitions between control states are defined in the style sheet, and {@link StartupPane} contains the startup
+ * animation.
  */
 public final class Motion {
 
