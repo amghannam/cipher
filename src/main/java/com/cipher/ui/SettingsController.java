@@ -7,15 +7,22 @@ import com.cipher.ui.control.DirectoryField;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
 import java.util.List;
+import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.CheckBox;
+import javafx.util.Duration;
 
 /**
  * Controls the Settings screen. Every valid change takes effect and is saved immediately.
  */
 public final class SettingsController {
 
+    private static final Duration MESSAGE_TIME = Duration.seconds(5);
+    private static final String NEW_CONTAINERS = "new containers";
+    private static final String DECRYPTED_FILES = "decrypted files";
+
+    private final PauseTransition messageTime = new PauseTransition(MESSAGE_TIME);
     private final InterfaceContext context;
     private final SoundPlayer soundPlayer;
     private boolean showing;
@@ -60,15 +67,12 @@ public final class SettingsController {
         List.of(encryptionDirectory, decryptionDirectory)
                 .forEach(field -> field.setFolderSelector(context.dialogs()::selectFolder));
         soundChoices.disableProperty().bind(soundsEnabled.selectedProperty().not());
-        List.of(encryptionDirectory, decryptionDirectory)
-                .forEach(field -> field.textProperty().addListener(_ -> save()));
-        List.of(startupAnimation, soundsEnabled, completionSound, failureSound, notificationSound, confirmClearQueue,
-                        confirmClearActivity)
-                .forEach(box -> box.selectedProperty().addListener(_ -> save()));
+        saveChanges();
         previewWhenSelected(completionSound, SoundCue.COMPLETION);
         previewWhenSelected(failureSound, SoundCue.FAILURE);
         previewWhenSelected(notificationSound, SoundCue.NOTIFICATION);
-        status.show(Tone.NEUTRAL, "Changes are saved automatically");
+        messageTime.setOnFinished(_ -> showHint());
+        showHint();
     }
 
     @FXML
@@ -76,7 +80,7 @@ public final class SettingsController {
         if (context.dialogs().confirm(
                 "Restore the default settings?", "All preferences on this screen are reset.", "Restore defaults")) {
             show(Settings.defaults());
-            save();
+            save("default settings restored");
         }
     }
 
@@ -94,22 +98,66 @@ public final class SettingsController {
         showing = false;
     }
 
-    private void save() {
+    private void saveChanges() {
+        saveChanges(encryptionDirectory, NEW_CONTAINERS);
+        saveChanges(decryptionDirectory, DECRYPTED_FILES);
+        saveChanges(startupAnimation, "startup animation");
+        saveChanges(soundsEnabled, "interface sounds");
+        saveChanges(completionSound, "startup, completion, and sign-in sounds");
+        saveChanges(failureSound, "failure sounds");
+        saveChanges(notificationSound, "cancellation sound");
+        saveChanges(confirmClearQueue, "confirmation before clearing the queue");
+        saveChanges(confirmClearActivity, "confirmation before clearing the activity history");
+    }
+
+    private void saveChanges(DirectoryField field, String contents) {
+        field.textProperty().addListener(_ -> save("folder for " + contents + " changed"));
+    }
+
+    private void saveChanges(CheckBox box, String preference) {
+        box.selectedProperty().addListener(
+                (_, _, selected) -> save(preference + (selected ? " turned on" : " turned off")));
+    }
+
+    private void save(String change) {
         if (showing) {
             return;
         }
 
-        if (!isUsable(encryptionDirectory) || !isUsable(decryptionDirectory)) {
-            status.show(Tone.WARNING, "Not saved: enter an existing folder, or leave the field empty");
-            return;
+        if (!isUsable(encryptionDirectory)) {
+            warnAboutFolder(NEW_CONTAINERS);
+        } else if (!isUsable(decryptionDirectory)) {
+            warnAboutFolder(DECRYPTED_FILES);
+        } else {
+            update(change);
         }
+    }
 
+    private void update(String change) {
         try {
             context.settings().update(enteredSettings());
-            status.show(Tone.SUCCESS, "Settings saved");
+            showMessage(Tone.SUCCESS, "Saved: " + change);
+            messageTime.playFromStart();
         } catch (FileProcessingException e) {
-            status.show(Tone.ERROR, "Not saved: " + FailureDescription.of(e).summary());
+            showMessage(Tone.ERROR, "Not saved: " + FailureDescription.of(e).summary());
         }
+    }
+
+    private void warnAboutFolder(String contents) {
+        showMessage(Tone.WARNING, "Not saved: enter an existing folder for " + contents + ", or leave the field empty");
+    }
+
+    /**
+     * Shows the result of the latest change. Fading in distinguishes it from an equal message about an earlier change.
+     */
+    private void showMessage(Tone tone, String message) {
+        messageTime.stop(); // Problems stay visible until they are solved.
+        status.show(tone, message);
+        Motion.fadeIn(status);
+    }
+
+    private void showHint() {
+        status.show(Tone.NEUTRAL, "Changes are saved automatically");
     }
 
     private Settings enteredSettings() {

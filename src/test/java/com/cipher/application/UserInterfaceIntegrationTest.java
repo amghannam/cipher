@@ -141,6 +141,34 @@ class UserInterfaceIntegrationTest {
     }
 
     @Test
+    void settingsNameEverySavedChange() throws Exception {
+        FXMLLoader view = load("/fxml/settings.fxml");
+        var status = (Label) view.getNamespace().get("status");
+
+        FxToolkit.run(() -> {
+            ((CheckBox) view.getNamespace().get("startupAnimation")).fire();
+            assertEquals("Saved: startup animation turned off", status.getText());
+            ((CheckBox) view.getNamespace().get("soundsEnabled")).fire();
+            assertEquals("Saved: interface sounds turned on", status.getText());
+        });
+
+        FxToolkit.await(() -> status.textProperty().map("Changes are saved automatically"::equals));
+    }
+
+    @Test
+    void settingsNameFolderThatDoesNotExist() throws Exception {
+        FXMLLoader view = load("/fxml/settings.fxml");
+
+        FxToolkit.run(() -> {
+            var folder = (DirectoryField) view.getNamespace().get("decryptionDirectory");
+            folder.textProperty().set(directory.resolve("missing").toString());
+
+            assertEquals("Not saved: enter an existing folder for decrypted files, or leave the field empty",
+                    ((Label) view.getNamespace().get("status")).getText());
+        });
+    }
+
+    @Test
     void exitButtonWorksDuringLockout() throws Exception {
         long end = System.currentTimeMillis() + 60_000;
         Files.writeString(directory.resolve("config/login.json"), "{\"lockedUntilMillis\": " + end + "}");

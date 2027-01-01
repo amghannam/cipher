@@ -82,7 +82,8 @@ Shortcuts pinned to the Windows file dialog, and devices without a drive letter 
 
 ### Settings
 
-Changes take effect and are saved immediately. **Restore Defaults** resets all of them.
+Changes take effect and are saved immediately, and the line at the bottom names the latest one. Nothing is saved while a
+default location refers to a folder that does not exist. **Restore Defaults** resets all settings.
 
 | Section           | Options                                                                           |
 |:------------------|:----------------------------------------------------------------------------------|
