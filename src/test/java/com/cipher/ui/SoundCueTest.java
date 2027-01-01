@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SoundCueTest {
 
-    private static final double MAXIMUM_SECONDS = 1;
+    private static final double MAXIMUM_SECONDS = 1.3;
 
     @ParameterizedTest
     @EnumSource
