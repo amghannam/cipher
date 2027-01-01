@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<fx:root type="javafx.scene.layout.VBox" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+         styleClass="about">
+    <HBox styleClass="about-header">
+        <Region styleClass="brand-mark"/>
+        <VBox styleClass="brand">
+            <Label text="C I P H E R" styleClass="wordmark"/>
+            <Label text="Your data. Your control." styleClass="tagline"/>
+        </VBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="version" styleClass="technical"/>
+    </HBox>
+    <Label text="CIPHER packages files and folders into portable, passphrase-protected containers and restores them."
+           styleClass="body-text" wrapText="true" minHeight="-Infinity"/>
+    <Label text="SECURITY AND PRIVACY" styleClass="section-title"/>
+    <Label text="Contents and names are protected with AES-256-GCM authenticated encryption. CIPHER never connects to a network, collects no data, and never stores passphrases. A lost passphrase cannot be recovered. CIPHER has not been independently audited."
+           styleClass="body-text" wrapText="true" minHeight="-Infinity"/>
+    <Label text="RUNTIME" styleClass="section-title"/>
+    <Label fx:id="runtime" styleClass="technical" minHeight="-Infinity"/>
+    <Label text="ACKNOWLEDGMENTS" styleClass="section-title"/>
+    <Label text="OpenJFX, Google Tink, Google Gson, Protocol Buffers, SLF4J, and Logback. Typefaces: IBM Plex and Chakra Petch, licensed under the SIL Open Font License."
+           styleClass="body-text" wrapText="true" minHeight="-Infinity"/>
+</fx:root>

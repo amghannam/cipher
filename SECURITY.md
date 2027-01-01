@@ -1,0 +1,104 @@
+# Security
+
+## Review Status
+
+**CIPHER has not been independently audited.** It relies on established algorithms and libraries, and its own tests
+cover tampering, truncation, and hostile containers, but tests are not a substitute for an external review. Do not rely
+on CIPHER alone where a failure could endanger people, and keep a backup of important files.
+
+## Threat Model
+
+### Protected
+
+CIPHER protects the contents of a `.cph` container against someone who obtains, copies, or modifies the file, for
+example on a lost drive, in cloud storage, or in transit:
+
+- **Confidentiality:** File contents, names, paths, individual sizes, and modification times are encrypted.
+- **Integrity:** Changes to any part of the container are detected, including reordered, removed, or truncated data.
+- **Safe extraction:** A hostile container cannot write outside the folder created for it, even if its author knows the
+  passphrase.
+
+### Not Protected
+
+- **A compromised computer.** Malware, keyloggers, or other users with administrator rights can read the passphrase and
+  the files while they are in use.
+- **Weak passphrases.** Someone with the container can guess passphrases offline without any limit on attempts.
+- **Metadata of the container.** Its name, approximate content size, creation time, and use of CIPHER are visible.
+- **The original files.** Encryption leaves them in place, and CIPHER does not provide secure deletion. Deleted files
+  may be recoverable, particularly from solid-state drives.
+- **Replacement with an older container.** An earlier container with the same passphrase is still authentic.
+- **The login screen.** The access code is fixed, identical in every copy, and published in the README. It keeps the
+  interface closed but protects no data. Its lockout after three wrong codes is equally limited: anyone with access to
+  the user account can end it by deleting `login.json` or setting the system clock forward. Containers can be opened by
+  anyone with the file and its passphrase.
+- **Identity of the sender.** Anyone who knows the passphrase can create a container.
+
+## Cryptographic Design
+
+| Purpose | Choice |
+| :--- | :--- |
+| Encryption and authentication | AES-256-GCM-HKDF streaming from Google Tink, 1 MiB segments |
+| Passphrase stretching | PBKDF2-HMAC-SHA256 with 1,000,000 iterations |
+| Key separation | HKDF-SHA256 with distinct labels |
+| Salt | 256 random bits from `SecureRandom` for each container |
+| Wrong passphrase detection | Key commitment, compared in constant time |
+
+- Every container has its own salt, and every encrypted stream its own derived key and nonce prefix. Encrypting the same
+  files twice produces unrelated containers.
+- The whole header is authenticated with every segment, so its parameters cannot be weakened unnoticed.
+- The commitment binds a container to one key. It reveals whether a guessed passphrase is correct, which the encrypted
+  contents would reveal at the same cost.
+- **PBKDF2 was chosen over Argon2id** because the JDK provides it, which avoids a further cryptographic dependency. It
+  does not require much memory and therefore resists specialized guessing hardware less well. The iteration count
+  exceeds the OWASP recommendation of 600,000, and the format can identify another algorithm in the future. A long
+  passphrase matters more than either choice.
+
+[CONTAINER_FORMAT.md](docs/CONTAINER_FORMAT.md) describes every byte of the format.
+
+## Assumptions
+
+- The operating system, the Java runtime, and Google Tink work correctly, and `SecureRandom` is unpredictable.
+- The user chooses a strong passphrase and shares it through a separate channel.
+- The installed copy of CIPHER is genuine. The distribution is currently not digitally signed.
+
+## Sensitive Data
+
+- **Passphrases** are never stored, logged, or passed to other programs. Input fields are cleared when an operation
+  succeeds and discarded when the user signs out. Copying from them is disabled.
+- **Keys** and the working copies of passphrases are overwritten after use where CIPHER controls the memory. JavaFX text
+  fields, the JDK, and Tink keep internal copies that Java does not allow CIPHER to erase, so they may remain in memory,
+  the page file, or a crash dump until they are overwritten.
+- **Logs** contain the type, outcome, and duration of operations, and the type and code location of failures. They
+  contain no paths, filenames, exception messages, or passphrases.
+- **Settings** contain preferences and the default folders. They do not contain passphrases.
+- **Failed sign-in attempts** are stored as a count and the end of the latest lockout. Entered codes are not stored.
+- **Activity history** exists only in memory and disappears when the user signs out or CIPHER closes.
+- **Network:** CIPHER contains no code that connects to a network. It has no telemetry and no update check.
+
+There is no recovery mechanism, master key, or backdoor. Without the passphrase, the contents are lost.
+
+## Output and Temporary Files
+
+- Encryption writes to `.cipher-<random>.partial` in the destination folder, flushes it to the drive, and then renames
+  it. An existing container is replaced only after confirmation, and only once the new one is complete.
+- Decryption writes to a folder with a name of the same form in the destination folder. Every segment is authenticated
+  before its contents are written there. The folder receives its final name only after the entire container has been
+  authenticated.
+- A failed or cancelled operation deletes its temporary files. **After a power failure, a crash, or a forced
+  termination, they can remain.** A remaining folder can contain decrypted files. Delete leftover `.cipher-*.partial`
+  items manually. CIPHER does not remove them automatically, because another running instance may be using them.
+- Restored files receive the default permissions of the destination folder.
+
+## Filesystem Safety
+
+- Entry names are validated against the rules of all supported systems, and the resulting path must stay inside the
+  staging folder. Duplicate names are rejected, including those that differ only in case.
+- Symbolic links and junctions are never followed during encryption and cannot be represented in a container.
+- Limits on entries, path lengths, manifest size, and iterations bound the resources a hostile container can consume.
+  The declared size is compared with the actual size and the free space before files are written.
+
+## Reporting a Vulnerability
+
+No public reporting address has been established yet. Please contact the person who gave you CIPHER privately, and do
+not publish details before a correction is available. Include the version, the steps to reproduce the problem, and its
+impact. Never send real passphrases or containers with private contents.

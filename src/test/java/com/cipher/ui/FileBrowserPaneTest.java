@@ -1,0 +1,217 @@
+package com.cipher.ui;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.cipher.FxToolkit;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+import javafx.event.ActionEvent;
+import javafx.scene.Scene;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class FileBrowserPaneTest {
+
+    @TempDir
+    private Path directory;
+    private Path folder;
+    private Path container;
+    private Path document;
+    private FileBrowserPane browser;
+
+    @BeforeAll
+    static void startToolkit() throws InterruptedException {
+        FxToolkit.start();
+    }
+
+    @BeforeEach
+    void createFiles() throws Exception {
+        directory = directory.toAbsolutePath().normalize();
+        folder = Files.createDirectory(directory.resolve("z folder"));
+        container = Files.writeString(directory.resolve("archive.CPH"), "12345");
+        document = Files.writeString(directory.resolve("Document.txt"), "123");
+    }
+
+    @Test
+    void foldersComeFirst() throws Exception {
+        open(BrowserMode.FILES);
+
+        assertEquals(List.of(folder, container, document), listedPaths());
+    }
+
+    @Test
+    void containerModeOffersOtherTypesOnRequest() throws Exception {
+        open(BrowserMode.CONTAINER);
+        assertEquals(List.of(folder, container), listedPaths());
+
+        FxToolkit.run(() -> ((CheckBox) browser.lookup("#showAllTypes")).setSelected(true));
+
+        assertEquals(List.of(folder, container, document), listedPaths());
+    }
+
+    @Test
+    void folderModeSelectsShownFolderUnlessAnotherIsSelected() throws Exception {
+        open(BrowserMode.FOLDER);
+        assertEquals(List.of(folder), listedPaths());
+        assertEquals(List.of(directory), FxToolkit.call(browser::selection));
+
+        select(0);
+
+        assertEquals(List.of(folder), FxToolkit.call(browser::selection));
+    }
+
+    @Test
+    void foldersCannotBeConfirmedAsFiles() throws Exception {
+        open(BrowserMode.FILES);
+
+        select(0, 1);
+        assertFalse(FxToolkit.call(() -> browser.readyProperty().get()));
+
+        FxToolkit.run(() -> table().getSelectionModel().clearSelection());
+        select(1, 2);
+        assertTrue(FxToolkit.call(() -> browser.readyProperty().get()));
+        assertEquals(List.of(container, document), FxToolkit.call(browser::selection));
+    }
+
+    @Test
+    void enterKeyOpensFolderAndBackspaceReturns() throws Exception {
+        open(BrowserMode.FILES);
+        select(0);
+
+        press(KeyCode.ENTER);
+        awaitFolder(folder);
+        press(KeyCode.BACK_SPACE);
+        awaitFolder(directory);
+
+        assertEquals(folder, FxToolkit.call(() -> table().getSelectionModel().getSelectedItem().path()));
+    }
+
+    @Test
+    void enterKeyConfirmsFile() throws Exception {
+        AtomicBoolean confirmed = new AtomicBoolean();
+        open(BrowserMode.FILES);
+        FxToolkit.run(() -> browser.setOnConfirmed(() -> confirmed.set(true)));
+        select(1);
+
+        press(KeyCode.ENTER);
+
+        assertTrue(confirmed.get());
+    }
+
+    @Test
+    void filterHidesAndDeselectsOtherEntries() throws Exception {
+        open(BrowserMode.FILES);
+        select(1);
+
+        FxToolkit.run(() -> ((TextField) browser.lookup("#filterField")).setText("DOC"));
+
+        assertEquals(List.of(document), listedPaths());
+        assertEquals(List.of(), FxToolkit.call(browser::selection));
+    }
+
+    @Test
+    void enteredFilePathSelectsFile() throws Exception {
+        open(BrowserMode.FILES);
+        FxToolkit.run(() -> browser.open(folder));
+        awaitFolder(folder);
+
+        enterPath("\"" + document + "\"");
+        awaitFolder(directory);
+
+        assertEquals(List.of(document), FxToolkit.call(browser::selection));
+    }
+
+    @Test
+    void unusablePathsAreExplained() throws Exception {
+        open(BrowserMode.FILES);
+
+        enterPath("relative");
+        assertEquals("Enter the full path of a folder", FxToolkit.call(() -> status().getText()));
+
+        enterPath(directory.resolve("missing").toString());
+        FxToolkit.await(() -> status().textProperty().map("A file or folder could not be found."::equals));
+        assertEquals(directory, FxToolkit.call(() -> browser.folder().orElseThrow()));
+    }
+
+    @Test
+    void newFolderIsCreatedAndOpened() throws Exception {
+        open(BrowserMode.FOLDER);
+
+        createFolder("bad/name");
+        assertEquals("Enter a valid folder name", FxToolkit.call(() -> status().getText()));
+        createFolder("z folder");
+        assertEquals("This name is already in use", FxToolkit.call(() -> status().getText()));
+        createFolder("Created");
+        awaitFolder(directory.resolve("Created"));
+
+        assertTrue(Files.isDirectory(directory.resolve("Created")));
+        assertEquals(List.of(directory.resolve("Created")), FxToolkit.call(browser::selection));
+    }
+
+    private void open(BrowserMode mode) throws Exception {
+        browser = FxToolkit.call(() -> new FileBrowserPane(mode));
+        FxToolkit.run(() -> {
+            new Scene(browser);
+            browser.applyCss();
+            browser.layout();
+            browser.open(directory);
+        });
+        awaitFolder(directory);
+    }
+
+    private void awaitFolder(Path expected) throws Exception {
+        TextField path = (TextField) FxToolkit.call(() -> browser.lookup("#pathField"));
+        FxToolkit.await(() -> path.textProperty().map(expected.toString()::equals));
+        FxToolkit.await(() -> status().textProperty().map(text -> !text.equals("Opening folder")));
+    }
+
+    private void select(int... rows) throws Exception {
+        FxToolkit.run(() -> {
+            for (int row : rows) {
+                table().getSelectionModel().select(row);
+            }
+        });
+    }
+
+    private void press(KeyCode key) throws Exception {
+        FxToolkit.run(() -> table().fireEvent(
+                new KeyEvent(KeyEvent.KEY_PRESSED, "", "", key, false, false, false, false)));
+    }
+
+    private void enterPath(String path) throws Exception {
+        FxToolkit.run(() -> submit("#pathField", path));
+    }
+
+    private void createFolder(String name) throws Exception {
+        FxToolkit.run(() -> submit("#newFolderName", name));
+    }
+
+    private void submit(String selector, String text) {
+        TextField field = (TextField) browser.lookup(selector);
+        field.setText(text);
+        field.fireEvent(new ActionEvent());
+    }
+
+    private List<Path> listedPaths() throws Exception {
+        return FxToolkit.call(() -> table().getItems().stream().map(FolderEntry::path).toList());
+    }
+
+    private FolderTable table() {
+        return (FolderTable) browser.lookup("#table");
+    }
+
+    private Label status() {
+        return (Label) browser.lookup("#status");
+    }
+}

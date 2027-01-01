@@ -1,0 +1,153 @@
+# CIPHER
+
+**Your data. Your control.**
+
+CIPHER is a desktop application that encrypts files and folders into portable, passphrase-protected `.cph` containers.
+It works entirely offline, without accounts, servers, or telemetry.
+
+![Login keypad](docs/images/login.png)
+
+![Encrypt screen with three queued items](docs/images/encrypt.png)
+
+> [!WARNING]
+> There is no way to recover a lost passphrase. CIPHER has not been independently audited. Keep a backup of important
+> files, and read [SECURITY.md](SECURITY.md) before relying on it.
+
+## Features
+
+- Encrypt any combination of files and folders into a single container. Original files are never changed.
+- Restore everything into a new folder. Existing files are never overwritten.
+- Inspect a container without its passphrase, or verify its integrity without extracting it.
+- Detect wrong passphrases, modifications, and incomplete transfers.
+- Process large files with constant memory, visible progress, and safe cancellation.
+- Follow the system setting for reduced motion, which turns off all interface animations.
+- Review the operations of the current session, filtered by type and status.
+
+| Inspect | Activity |
+| :--- | :--- |
+| ![Inspect screen with verified integrity](docs/images/inspect.png) | ![Activity screen with four operations](docs/images/activity.png) |
+
+## Technology
+
+Java 25, JavaFX 27, Google Tink, Gson, SLF4J with Logback, JUnit 6, and Maven.
+
+## User Guide
+
+### Sign In and Out
+
+Enter the access code `0451` on the keypad or the keyboard. It is checked after the fourth digit.
+
+Three wrong codes in a row lock the keypad for 30 minutes. Closing CIPHER neither ends the lockout nor resets the count
+of wrong codes, and the correct code is refused until the countdown ends. **Exit** closes CIPHER.
+
+**Sign Out** fades back to the keypad and clears the queue, entered passphrases, and activity history. It is unavailable
+while an operation is running.
+
+> [!NOTE]
+> The access code is the same in every copy of CIPHER and only keeps the interface closed. Your files are protected by
+> their passphrases, not by this code.
+
+### Encrypt
+
+1. Drop files or folders onto the **Encrypt** screen, or use **Add Files** and **Add Folder**.
+2. Enter a passphrase of at least 12 characters twice. Several unrelated words work well.
+3. Check the container name and destination, then select **Initiate Encryption**.
+
+**Reset** empties the passphrase fields and suggests the name and destination again. It keeps the queue, which has its own
+**Clear** button.
+
+### Decrypt
+
+1. Drop a `.cph` file onto the **Decrypt** screen.
+2. Enter its passphrase, check the destination, then select **Initiate Decryption**.
+
+The files appear in a new folder named after the container once all of them have been authenticated. **Reset** empties
+all fields and deselects the container, here and on the **Inspect** screen.
+
+### Inspect
+
+Select a container to see its format and algorithms. This only validates its structure. Enter the passphrase and select
+**Verify Integrity** to prove that the contents are complete and unmodified.
+
+### Select Files and Folders
+
+CIPHER has its own file browser. Open folders with a double-click, or paste a full path into the field at the top. Type
+while the list has the focus to filter it by name. When you select a destination, **New Folder** creates one on the spot.
+Shortcuts pinned to the Windows file dialog, and devices without a drive letter such as phones, are not listed.
+
+### Keyboard
+
+| Key | Action |
+| :--- | :--- |
+| `0` to `9`, `Backspace`, `Esc` on the keypad | Enter, correct, or clear the access code |
+| `Ctrl`+`1` to `Ctrl`+`5` | Switch screens |
+| `Enter` in a passphrase field | Start the operation |
+| `Delete` in the queue | Remove the selected items |
+| `Enter`, `Backspace` in the file browser | Open the selected item, or go to the parent folder |
+| `F1` | Open the About dialog |
+| `Ctrl`+`L` | Sign out |
+
+## Development
+
+### Prerequisites
+
+- JDK 25 or later, with `JAVA_HOME` set to it
+- An internet connection for the first build, which downloads Maven and the dependencies
+
+### Commands
+
+Use `.\mvnw.cmd` in PowerShell and the Windows command prompt, and `./mvnw` in other shells.
+
+| Command | Purpose |
+| :--- | :--- |
+| `./mvnw compile javafx:run` | Start the application |
+| `./mvnw test` | Run all tests |
+| `./mvnw verify` | Run all tests and the code style checks |
+| `./mvnw clean verify -Pdist` | Build the standalone application |
+
+The tests include the user interface and need no display. They temporarily require about 1.5 GB of free disk space.
+
+### IntelliJ IDEA
+
+1. Open the directory that contains `pom.xml`, and let IntelliJ import the Maven project.
+2. Under **File > Project Structure > Project**, select a JDK 25.
+3. Run the **CipherLauncher** configuration, which is stored in `.run`. It passes the option that allows JavaFX to load
+   its native libraries. Without `--enable-native-access=ALL-UNNAMED`, Java prints a warning at startup.
+
+Start `CipherLauncher` rather than `CipherApplication`, which cannot be started directly from the class path.
+
+### Packaging
+
+The `dist` profile uses `jpackage` to create `target/dist/CIPHER`. This folder includes the Java runtime and runs on
+computers without Java. Start `CIPHER.exe`, and delete the folder to remove the application. Settings and logs are stored
+separately, as listed in [ARCHITECTURE.md](docs/ARCHITECTURE.md#configuration).
+
+To build an installer that adds a Start menu entry and opens `.cph` files with CIPHER, install the
+[WiX Toolset](https://wixtoolset.org) and run:
+
+```shell
+./mvnw clean verify -Pdist -Dpackage.type=msi
+```
+
+Packages can only be built for the operating system that runs the build. The included runtime comes from the JDK used for
+the build, so check its license before distributing the result.
+
+### Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Container format](docs/CONTAINER_FORMAT.md)
+- [Security](SECURITY.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+## Known Limitations
+
+- Only contents, names, and modification times are preserved. Permissions, attributes, and alternate data streams are
+  not.
+- Symbolic links and junctions are skipped inside folders and cannot be selected directly. Shortcuts are stored as
+  ordinary files.
+- Items with names that Windows does not allow cannot be encrypted on any system.
+- A container cannot be extended or partially extracted.
+- An operation cannot be paused or resumed.
+- The application is not digitally signed, so Windows may show a warning when it starts.
+- The installer configuration has not been tested yet, because it requires the WiX Toolset.
+- CIPHER has been tested on Windows 11. macOS and Linux are prepared for but untested.

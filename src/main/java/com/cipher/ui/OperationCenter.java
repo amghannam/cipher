@@ -1,0 +1,116 @@
+package com.cipher.ui;
+
+import com.cipher.operation.FailureDescription;
+import com.cipher.operation.OperationObserver;
+import com.cipher.operation.OperationOutcome;
+import com.cipher.operation.OperationRunner;
+import com.cipher.operation.OperationTask;
+import com.cipher.operation.ProgressSnapshot;
+import javafx.beans.property.ReadOnlyObjectProperty;
+import javafx.beans.property.ReadOnlyObjectWrapper;
+
+/**
+ * Makes the state of the active operation observable for the whole interface and plays the matching sounds.
+ */
+public final class OperationCenter {
+
+    private final OperationRunner runner;
+    private final SoundPlayer sounds;
+    private final ReadOnlyObjectWrapper<ActiveOperation> active = new ReadOnlyObjectWrapper<>();
+
+    /**
+     * Creates an operation center.
+     *
+     * @param runner the runner, whose observer thread must be the JavaFX Application Thread
+     * @param sounds the sound player
+     */
+    public OperationCenter(OperationRunner runner, SoundPlayer sounds) {
+        this.runner = runner;
+        this.sounds = sounds;
+    }
+
+    /**
+     * The operation that is currently running.
+     *
+     * @param task the operation
+     * @param progress the latest progress, or {@code null} before the first report
+     */
+    public record ActiveOperation(OperationTask<?> task, ProgressSnapshot progress) {
+    }
+
+    /**
+     * Returns the property that holds the running operation.
+     *
+     * @return the property, whose value is {@code null} while no operation is running
+     */
+    public ReadOnlyObjectProperty<ActiveOperation> activeProperty() {
+        return active.getReadOnlyProperty();
+    }
+
+    /**
+     * Returns whether an operation is running.
+     *
+     * @return {@code true} if no other operation can start
+     */
+    public boolean isBusy() {
+        return active.get() != null;
+    }
+
+    /**
+     * Starts an operation.
+     *
+     * @param <T> the type of the successful result
+     * @param task the operation
+     * @param observer the receiver of events
+     * @throws IllegalStateException if another operation is running
+     */
+    public <T extends OperationOutcome> void start(OperationTask<T> task, OperationObserver<T> observer) {
+        runner.submit(task, new TrackingObserver<>(task, observer));
+        active.set(new ActiveOperation(task, null));
+    }
+
+    /**
+     * Asks the running operation to stop.
+     */
+    public void cancel() {
+        runner.cancelActive();
+    }
+
+    private final class TrackingObserver<T extends OperationOutcome> implements OperationObserver<T> {
+
+        private final OperationTask<T> task;
+        private final OperationObserver<T> observer;
+
+        private TrackingObserver(OperationTask<T> task, OperationObserver<T> observer) {
+            this.task = task;
+            this.observer = observer;
+        }
+
+        @Override
+        public void onProgress(ProgressSnapshot progress) {
+            active.set(new ActiveOperation(task, progress));
+            observer.onProgress(progress);
+        }
+
+        @Override
+        public void onSuccess(T result) {
+            active.set(null);
+            sounds.play(SoundCue.COMPLETION);
+            observer.onSuccess(result);
+        }
+
+        @Override
+        public void onFailure(FailureDescription failure) {
+            active.set(null);
+            sounds.play(SoundCue.FAILURE);
+            observer.onFailure(failure);
+        }
+
+        @Override
+        public void onCancelled() {
+            active.set(null);
+            sounds.play(SoundCue.NOTIFICATION);
+            observer.onCancelled();
+        }
+    }
+}

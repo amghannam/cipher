@@ -1,0 +1,7 @@
+# Text is stored with LF. Only files that depend on a specific line ending are fixed in the working copy.
+* text=auto
+mvnw text eol=lf
+*.cmd text eol=crlf
+
+# A single changed byte would make the sample container unreadable.
+*.cph binary

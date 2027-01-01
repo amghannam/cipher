@@ -1,0 +1,46 @@
+package com.cipher.ui;
+
+import com.cipher.config.Settings;
+import java.util.function.Predicate;
+
+/**
+ * The events that can be accompanied by a sound.
+ */
+public enum SoundCue {
+
+    /** An operation completed successfully. */
+    COMPLETION("/sounds/completion.wav", Settings.Sounds::completion),
+
+    /** An operation failed. */
+    FAILURE("/sounds/failure.wav", Settings.Sounds::failure),
+
+    /** Something else needs the attention of the user. */
+    NOTIFICATION("/sounds/notification.wav", Settings.Sounds::notification);
+
+    private final String resource;
+    private final Predicate<Settings.Sounds> preference;
+
+    SoundCue(String resource, Predicate<Settings.Sounds> preference) {
+        this.resource = resource;
+        this.preference = preference;
+    }
+
+    /**
+     * Returns the location of the sound on the class path.
+     *
+     * @return the resource name
+     */
+    String resource() {
+        return resource;
+    }
+
+    /**
+     * Returns whether the user wants to hear this cue.
+     *
+     * @param sounds the sound preferences
+     * @return {@code true} if sounds are enabled in general and for this cue
+     */
+    boolean isEnabled(Settings.Sounds sounds) {
+        return sounds.enabled() && preference.test(sounds);
+    }
+}

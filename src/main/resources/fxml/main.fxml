@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.cipher.ui.control.StatusLabel?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.cipher.ui.ShellController" styleClass="shell">
+    <fx:define>
+        <ToggleGroup fx:id="navigation"/>
+    </fx:define>
+    <top>
+        <HBox styleClass="header">
+            <Region styleClass="brand-mark"/>
+            <VBox styleClass="brand">
+                <Label text="C I P H E R" styleClass="wordmark"/>
+                <Label text="PERSONAL DATA PROTECTION SYSTEM" styleClass="brand-caption"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <HBox styleClass="navigation">
+                <ToggleButton fx:id="encryptButton" text="ENCRYPT" toggleGroup="$navigation" styleClass="nav-button">
+                    <tooltip><Tooltip text="Encrypt files and folders (Ctrl+1)"/></tooltip>
+                </ToggleButton>
+                <ToggleButton fx:id="decryptButton" text="DECRYPT" toggleGroup="$navigation" styleClass="nav-button">
+                    <tooltip><Tooltip text="Restore files from a container (Ctrl+2)"/></tooltip>
+                </ToggleButton>
+                <ToggleButton fx:id="inspectButton" text="INSPECT" toggleGroup="$navigation" styleClass="nav-button">
+                    <tooltip><Tooltip text="Examine and verify a container (Ctrl+3)"/></tooltip>
+                </ToggleButton>
+                <ToggleButton fx:id="activityButton" text="ACTIVITY" toggleGroup="$navigation" styleClass="nav-button">
+                    <tooltip><Tooltip text="Review operations of this session (Ctrl+4)"/></tooltip>
+                </ToggleButton>
+                <ToggleButton fx:id="settingsButton" text="SETTINGS" toggleGroup="$navigation" styleClass="nav-button">
+                    <tooltip><Tooltip text="Change preferences (Ctrl+5)"/></tooltip>
+                </ToggleButton>
+            </HBox>
+            <Button onAction="#showAbout" styleClass="icon-button" accessibleText="About CIPHER">
+                <graphic><Region styleClass="icon, icon-info"/></graphic>
+                <tooltip><Tooltip text="About CIPHER (F1)"/></tooltip>
+            </Button>
+            <Button fx:id="signOutButton" text="SIGN OUT" onAction="#signOut" styleClass="quiet-button">
+                <graphic><Region styleClass="icon, icon-sign-out"/></graphic>
+                <tooltip><Tooltip text="Lock the terminal and clear this session (Ctrl+L)"/></tooltip>
+            </Button>
+        </HBox>
+    </top>
+    <center>
+        <StackPane>
+            <fx:include fx:id="encryptView" source="encrypt.fxml"/>
+            <fx:include fx:id="decryptView" source="decrypt.fxml"/>
+            <fx:include fx:id="inspectView" source="inspect.fxml"/>
+            <fx:include fx:id="activityView" source="activity.fxml"/>
+            <fx:include fx:id="settingsView" source="settings.fxml"/>
+        </StackPane>
+    </center>
+    <bottom>
+        <HBox styleClass="status-bar">
+            <StatusLabel fx:id="systemStatus"/>
+            <Label text="OFFLINE MODE" styleClass="status-item"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label text="Your data. Your control." styleClass="tagline"/>
+            <Label fx:id="version" styleClass="status-item"/>
+        </HBox>
+    </bottom>
+</BorderPane>

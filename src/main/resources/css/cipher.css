@@ -1,0 +1,992 @@
+/*
+ * CIPHER design system.
+ *
+ * Spacing follows a 4-pixel grid. Uppercase display type marks structure, monospaced type marks technical values, and
+ * sans-serif type carries everything that is meant to be read as a sentence. Amber always means "act here" or
+ * "you are here".
+ */
+
+.root {
+    -cipher-background: #111411;
+    -cipher-surface: #181c18;
+    -cipher-surface-raised: #1c211c;
+    -cipher-surface-hover: #262c25;
+    -cipher-input: #0d100d;
+    -cipher-amber: #c5aa73;
+    -cipher-amber-bright: #d6bb85;
+    -cipher-amber-dim: #7d6c49;
+    -cipher-text: #ddd3bd;
+    -cipher-text-muted: #a99b7f;
+    -cipher-border: #554b37;
+    -cipher-border-subtle: #33301f;
+    -cipher-success: #92a78a;
+    -cipher-warning: #d19a4e;
+    -cipher-error: #d0705f;
+
+    -fx-base: -cipher-surface-raised;
+    -fx-background: -cipher-background;
+    -fx-control-inner-background: -cipher-input;
+    -fx-accent: -cipher-amber;
+    -fx-focus-color: -cipher-amber;
+    -fx-faint-focus-color: transparent;
+    -fx-text-base-color: -cipher-text;
+    -fx-font-family: "IBM Plex Sans";
+    -fx-font-size: 13px;
+    -fx-background-color: -cipher-background;
+}
+
+/* ---- Typography ---------------------------------------------------------------------------------------------- */
+
+.label {
+    -fx-text-fill: -cipher-text;
+}
+
+.section-title {
+    -fx-font-family: "Chakra Petch SemiBold";
+    -fx-font-size: 13px;
+    -fx-text-fill: -cipher-amber;
+}
+
+.field-label {
+    -fx-text-fill: -cipher-text-muted;
+    -fx-font-size: 12px;
+    -fx-padding: 4 0 -4 0;
+}
+
+.help-text, .placeholder-text, .hint {
+    -fx-text-fill: -cipher-text-muted;
+    -fx-font-size: 12px;
+}
+
+.hint {
+    -fx-min-height: 34px;
+    -fx-alignment: top-left;
+}
+
+.placeholder-text {
+    -fx-padding: 24;
+    -fx-text-alignment: center;
+}
+
+.warning-text {
+    -fx-text-fill: -cipher-warning;
+    -fx-font-size: 12px;
+}
+
+.technical {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-size: 12px;
+}
+
+/* Only the outermost disabled area fades, because opacity would otherwise multiply with every nested level. */
+.column:disabled {
+    -fx-opacity: 0.6;
+}
+
+.column:disabled *:disabled {
+    -fx-opacity: 1;
+}
+
+/* ---- Window structure ---------------------------------------------------------------------------------------- */
+
+.header {
+    -fx-alignment: center-left;
+    -fx-spacing: 14px;
+    -fx-padding: 14 20 0 20;
+    -fx-min-height: 72px;
+    -fx-background-color: -cipher-border-subtle, -cipher-surface;
+    -fx-background-insets: 0, 0 0 1 0;
+}
+
+.brand-mark {
+    -fx-shape: "M50,6 L88.1,28 L88.1,39 L76,39 L76,35 L50,20 L24,35 L24,65 L50,80 L76,65 L76,61 L88.1,61 L88.1,72 L50,94 L11.9,72 L11.9,28 Z M50,35 L61.5,46.5 L88.1,46.5 L88.1,53.5 L61.5,53.5 L50,65 L35,50 Z";
+    -fx-background-color: -cipher-amber;
+    -fx-min-width: 34px;
+    -fx-max-width: 34px;
+    -fx-min-height: 39px;
+    -fx-max-height: 39px;
+}
+
+.brand {
+    -fx-alignment: center-left;
+    -fx-spacing: -1px;
+}
+
+.wordmark {
+    -fx-font-family: "Chakra Petch SemiBold";
+    -fx-font-size: 22px;
+    -fx-text-fill: -cipher-amber-bright;
+}
+
+.brand-caption {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-size: 10px;
+    -fx-text-fill: -cipher-text-muted;
+}
+
+.navigation {
+    -fx-alignment: bottom-right;
+    -fx-spacing: 2px;
+}
+
+.nav-button {
+    -fx-font-family: "Chakra Petch SemiBold";
+    -fx-font-size: 13px;
+    -fx-text-fill: -cipher-text-muted;
+    -fx-background-color: transparent, transparent;
+    -fx-background-radius: 0;
+    -fx-background-insets: 54 36 0 36, 0 0 3 0;
+    -fx-padding: 0 16 0 16;
+    -fx-pref-height: 57px;
+    -fx-cursor: hand;
+}
+
+.nav-button:hover {
+    -fx-text-fill: -cipher-text;
+    -fx-background-color: transparent, -cipher-surface-hover;
+}
+
+.nav-button:selected {
+    -fx-text-fill: -cipher-amber-bright;
+    -fx-background-color: -cipher-amber, -cipher-surface-raised;
+    -fx-background-insets: 54 0 0 0, 0 0 3 0;
+}
+
+.nav-button:focus-visible {
+    -fx-border-color: -cipher-amber;
+    -fx-border-insets: 6 4 9 4;
+}
+
+.status-bar {
+    -fx-alignment: center-left;
+    -fx-spacing: 20px;
+    -fx-padding: 0 20 0 20;
+    -fx-min-height: 30px;
+    -fx-background-color: -cipher-border-subtle, -cipher-surface;
+    -fx-background-insets: 0, 1 0 0 0;
+}
+
+.status-bar .label {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-size: 11px;
+}
+
+.status-item, .tagline {
+    -fx-text-fill: -cipher-text-muted;
+}
+
+.screen {
+    -fx-spacing: 14px;
+    -fx-padding: 16 20 16 20;
+}
+
+.columns {
+    -fx-spacing: 14px;
+}
+
+.column {
+    -fx-spacing: 14px;
+}
+
+.sidebar {
+    -fx-min-width: 360px;
+    -fx-max-width: 360px;
+    -fx-spacing: 10px;
+}
+
+/* ---- Login --------------------------------------------------------------------------------------------------- */
+
+.login {
+    -fx-background-color: -cipher-background;
+}
+
+.login-emblem {
+    -fx-shape: "M50,6 L88.1,28 L88.1,39 L76,39 L76,35 L50,20 L24,35 L24,65 L50,80 L76,65 L76,61 L88.1,61 L88.1,72 L50,94 L11.9,72 L11.9,28 Z";
+    -fx-background-color: #20261f;
+    -fx-max-width: 640px;
+    -fx-max-height: 740px;
+}
+
+.login-content {
+    -fx-alignment: center;
+    -fx-spacing: 18px;
+}
+
+.login-brand {
+    -fx-alignment: center;
+    -fx-spacing: 14px;
+}
+
+.login-panel {
+    -fx-alignment: top-left;
+    -fx-spacing: 14px;
+    -fx-padding: 16 20 20 20;
+    -fx-max-width: 300px;
+}
+
+.code-display {
+    -fx-spacing: 8px;
+}
+
+.code-slot {
+    -fx-background-color: -cipher-border, -cipher-input;
+    -fx-background-insets: 0, 1;
+    -fx-min-height: 46px;
+    -fx-pref-width: 46px;
+}
+
+.code-slot:filled {
+    -fx-background-color: -cipher-amber-dim, -cipher-input, -cipher-amber-bright;
+    -fx-background-insets: 0, 1, 17 23 17 23;
+}
+
+.status-label.access-status {
+    -fx-font-family: "IBM Plex Mono Medium";
+}
+
+.keypad {
+    -fx-hgap: 8px;
+    -fx-vgap: 8px;
+}
+
+.keypad:disabled {
+    -fx-opacity: 0.5;
+}
+
+.keypad:disabled .key {
+    -fx-opacity: 1;
+}
+
+.key {
+    -fx-font-family: "IBM Plex Mono Medium";
+    -fx-font-size: 18px;
+    -fx-text-fill: -cipher-amber-bright;
+    -fx-background-color: -cipher-border, -cipher-surface-raised;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 0;
+    -fx-min-width: 81px;
+    -fx-min-height: 52px;
+    -fx-cursor: hand;
+}
+
+.key:hover {
+    -fx-background-color: -cipher-amber-dim, -cipher-surface-hover;
+}
+
+.key:armed {
+    -fx-background-color: -cipher-amber, -cipher-input;
+}
+
+.key:focus-visible {
+    -fx-background-color: -cipher-amber, -cipher-surface-raised;
+    -fx-background-insets: 0, 1.5;
+}
+
+.key-command {
+    -fx-font-size: 13px;
+    -fx-text-fill: -cipher-text-muted;
+}
+
+/* ---- Panels -------------------------------------------------------------------------------------------------- */
+
+/* The short amber line in the corner is a border whose dash pattern draws a single segment. */
+.panel {
+    -fx-background-color: -cipher-border-subtle, -cipher-surface;
+    -fx-background-insets: 0, 1;
+    -fx-border-color: -cipher-amber;
+    -fx-border-width: 1px;
+    -fx-border-style: segments(28px, 100000px) line-cap butt;
+}
+
+.form {
+    -fx-spacing: 8px;
+    -fx-padding: 12 16 14 16;
+}
+
+.panel-header {
+    -fx-alignment: center-left;
+    -fx-spacing: 6px;
+    -fx-padding: 10 10 10 16;
+}
+
+.panel-footer {
+    -fx-alignment: center-left;
+    -fx-spacing: 12px;
+    -fx-padding: 10 16 10 16;
+    -fx-min-height: 40px;
+}
+
+.fact {
+    -fx-alignment: center-left;
+    -fx-spacing: 12px;
+}
+
+.fact-label {
+    -fx-text-fill: -cipher-text-muted;
+    -fx-min-width: 110px;
+}
+
+.fact-value {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-size: 12px;
+}
+
+.status-block {
+    -fx-spacing: 6px;
+    -fx-padding: 12 0 0 0;
+}
+
+.settings-footer {
+    -fx-alignment: center-left;
+}
+
+.nested-options {
+    -fx-spacing: 10px;
+    -fx-padding: 0 0 0 26;
+}
+
+/* ---- Buttons ------------------------------------------------------------------------------------------------- */
+
+.primary-button, .secondary-button, .quiet-button {
+    -fx-font-family: "Chakra Petch SemiBold";
+    -fx-font-size: 13px;
+    -fx-background-radius: 0;
+    -fx-cursor: hand;
+}
+
+/* The hard gradient stop cuts the top left corner, echoing the application icon. */
+.primary-button {
+    -cipher-fill: -cipher-amber;
+    -fx-font-size: 15px;
+    -fx-text-fill: #14170f;
+    -fx-background-color: linear-gradient(from 0px 0px to 14px 14px, transparent 50%, -cipher-fill 50%);
+    -fx-background-insets: 0;
+    -fx-min-height: 46px;
+}
+
+.primary-button:hover {
+    -cipher-fill: -cipher-amber-bright;
+}
+
+.primary-button:armed {
+    -cipher-fill: #a98f5c;
+}
+
+.primary-button:focus-visible {
+    -fx-border-color: #14170f;
+    -fx-border-insets: 4;
+    -fx-border-width: 1.5px;
+}
+
+.primary-button:disabled {
+    -cipher-fill: #2b2c22;
+    -fx-text-fill: #b3a68a;
+    -fx-opacity: 1;
+}
+
+.secondary-button {
+    -fx-text-fill: -cipher-amber-bright;
+    -fx-background-color: -cipher-border, -cipher-surface-raised;
+    -fx-background-insets: 0, 1;
+    -fx-padding: 8 16 8 16;
+}
+
+.secondary-button:hover {
+    -fx-background-color: -cipher-amber-dim, -cipher-surface-hover;
+}
+
+.secondary-button:armed {
+    -fx-background-color: -cipher-amber, -cipher-input;
+}
+
+.quiet-button {
+    -fx-graphic-text-gap: 8px;
+    -fx-text-fill: -cipher-text-muted;
+    -fx-background-color: transparent;
+    -fx-padding: 8 12 8 12;
+}
+
+.quiet-button:hover {
+    -fx-text-fill: -cipher-text;
+    -fx-background-color: -cipher-surface-hover;
+}
+
+.secondary-button:focus-visible, .quiet-button:focus-visible, .icon-button:focus-visible {
+    -fx-background-color: -cipher-amber, -cipher-surface-raised;
+    -fx-background-insets: 0, 1.5;
+}
+
+.compact {
+    -fx-font-size: 12px;
+    -fx-padding: 5 10 5 10;
+}
+
+.icon-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-padding: 8 10 8 10;
+    -fx-cursor: hand;
+}
+
+.icon-button:hover {
+    -fx-background-color: -cipher-surface-hover;
+}
+
+.icon-button:hover .icon, .icon-button:selected .icon {
+    -fx-background-color: -cipher-amber-bright;
+}
+
+/* ---- Icons --------------------------------------------------------------------------------------------------- */
+
+.icon {
+    -fx-background-color: -cipher-text-muted;
+    -fx-min-width: 16px;
+    -fx-max-width: 16px;
+    -fx-min-height: 16px;
+    -fx-max-height: 16px;
+}
+
+.icon-folder {
+    -fx-shape: "M0,2 L6,2 L8,4 L16,4 L16,14 L0,14 Z M1.5,5.5 L1.5,12.5 L14.5,12.5 L14.5,5.5 Z";
+    -fx-min-height: 13px;
+    -fx-max-height: 13px;
+}
+
+.icon-file {
+    -fx-shape: "M2,0 L10,0 L14,4 L14,16 L2,16 Z M3.5,1.5 L3.5,14.5 L12.5,14.5 L12.5,5 L9,5 L9,1.5 Z";
+    -fx-background-insets: 0 2 0 2;
+    -fx-min-height: 15px;
+    -fx-max-height: 15px;
+}
+
+.icon-up {
+    -fx-shape: "M8,0 L15,7 L13.5,8.5 L9,4 L9,16 L7,16 L7,4 L2.5,8.5 L1,7 Z";
+    -fx-min-width: 13px;
+    -fx-max-width: 13px;
+    -fx-min-height: 14px;
+    -fx-max-height: 14px;
+}
+
+.icon-eye {
+    -fx-shape: "M0,6 L4,2 L8,0.5 L12,2 L16,6 L12,10 L8,11.5 L4,10 Z M2,6 L5,8.8 L8,10 L11,8.8 L14,6 L11,3.2 L8,2 L5,3.2 Z M8,3.6 L10.4,6 L8,8.4 L5.6,6 Z";
+    -fx-min-height: 11px;
+    -fx-max-height: 11px;
+}
+
+.icon-info {
+    -fx-shape: "M5,0 L11,0 L16,5 L16,11 L11,16 L5,16 L0,11 L0,5 Z M5.6,1.5 L1.5,5.6 L1.5,10.4 L5.6,14.5 L10.4,14.5 L14.5,10.4 L14.5,5.6 L10.4,1.5 Z M7.1,3.8 L8.9,3.8 L8.9,5.6 L7.1,5.6 Z M7.1,7 L8.9,7 L8.9,12.2 L7.1,12.2 Z";
+}
+
+.icon-exit {
+    -fx-shape: "M7,0 L9,0 L9,8 L7,8 Z M4,2 L5,3.3 L2,6 L2,11 L5,14 L11,14 L14,11 L14,6 L11,3.3 L12,2 L16,5.2 L16,11.8 L11.8,16 L4.2,16 L0,11.8 L0,5.2 Z";
+    -fx-min-width: 14px;
+    -fx-max-width: 14px;
+    -fx-min-height: 14px;
+    -fx-max-height: 14px;
+}
+
+.icon-sign-out {
+    -fx-shape: "M0,0 L8,0 L8,1.5 L1.5,1.5 L1.5,14.5 L8,14.5 L8,16 L0,16 Z M10.5,3.5 L15,8 L10.5,12.5 L9.4,11.4 L12,8.75 L5,8.75 L5,7.25 L12,7.25 L9.4,4.6 Z";
+    -fx-min-width: 14px;
+    -fx-max-width: 14px;
+    -fx-min-height: 15px;
+    -fx-max-height: 15px;
+}
+
+.icon-drop {
+    -fx-shape: "M11,0 L13,0 L13,10 L17,6 L18.5,7.5 L12,14 L5.5,7.5 L7,6 L11,10 Z M0,12 L2,12 L2,18 L22,18 L22,12 L24,12 L24,20 L0,20 Z";
+    -fx-background-color: -cipher-amber;
+    -fx-min-width: 26px;
+    -fx-max-width: 26px;
+    -fx-min-height: 22px;
+    -fx-max-height: 22px;
+}
+
+/* ---- Drop zone ----------------------------------------------------------------------------------------------- */
+
+.drop-zone {
+    -fx-background-color: -cipher-surface;
+    -fx-border-color: -cipher-border;
+    -fx-border-style: segments(7px, 5px);
+    -fx-border-width: 1px;
+    -fx-min-height: 92px;
+    -fx-pref-height: 128px;
+    -fx-max-height: 128px;
+    -fx-cursor: hand;
+}
+
+.drop-zone:hover {
+    -fx-background-color: -cipher-surface-raised;
+    -fx-border-color: -cipher-amber-dim;
+}
+
+.drop-zone:focus-visible, .drop-zone:drag-over {
+    -fx-background-color: -cipher-surface-hover;
+    -fx-border-color: -cipher-amber;
+    -fx-border-style: solid;
+}
+
+.drop-zone-title {
+    -fx-font-family: "Chakra Petch SemiBold";
+    -fx-font-size: 16px;
+    -fx-text-fill: -cipher-amber-bright;
+}
+
+.drop-zone-description {
+    -fx-text-fill: -cipher-text-muted;
+}
+
+/* ---- Inputs -------------------------------------------------------------------------------------------------- */
+
+.input-group {
+    -fx-alignment: center-left;
+    -fx-background-color: -cipher-border, -cipher-input;
+    -fx-background-insets: 0, 1;
+    -fx-padding: 1;
+}
+
+.input-group:focus-within {
+    -fx-background-color: -cipher-amber, -cipher-input;
+}
+
+.text-input {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-text-fill: -cipher-text;
+    -fx-prompt-text-fill: #8f8467;
+    -fx-highlight-fill: -cipher-amber;
+    -fx-highlight-text-fill: #14170f;
+    -fx-padding: 8 10 8 10;
+}
+
+.input-suffix {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-text-fill: -cipher-text-muted;
+    -fx-padding: 0 12 0 4;
+}
+
+.passphrase-field {
+    -fx-spacing: 4px;
+}
+
+.passphrase-field .text-input {
+    -fx-font-family: "IBM Plex Mono";
+}
+
+.strength-meter {
+    -fx-alignment: center-left;
+    -fx-spacing: 4px;
+}
+
+.strength-segment {
+    -fx-background-color: #33352b;
+    -fx-min-height: 4px;
+    -fx-max-height: 4px;
+}
+
+.strength-rating {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-size: 12px;
+    -fx-text-fill: -cipher-text-muted;
+    -fx-min-width: 74px;
+    -fx-alignment: center-right;
+}
+
+.strength-meter:success .strength-segment:filled { -fx-background-color: -cipher-success; }
+.strength-meter:warning .strength-segment:filled { -fx-background-color: -cipher-warning; }
+.strength-meter:error .strength-segment:filled { -fx-background-color: -cipher-error; }
+.strength-meter:success .strength-rating { -fx-text-fill: -cipher-success; }
+.strength-meter:warning .strength-rating { -fx-text-fill: -cipher-warning; }
+.strength-meter:error .strength-rating { -fx-text-fill: -cipher-error; }
+
+.check-box .box {
+    -fx-background-color: -cipher-border, -cipher-input;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 0;
+    -fx-padding: 4;
+}
+
+.check-box:hover .box, .check-box:focus-visible .box {
+    -fx-background-color: -cipher-amber, -cipher-input;
+}
+
+.check-box:selected .mark {
+    -fx-background-color: -cipher-amber-bright;
+}
+
+.check-box {
+    -fx-text-fill: -cipher-text;
+}
+
+.combo-box {
+    -fx-background-color: -cipher-border, -cipher-input;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 0;
+    -fx-pref-width: 160px;
+}
+
+.combo-box:hover, .combo-box:focused, .combo-box:showing {
+    -fx-background-color: -cipher-amber-dim, -cipher-input;
+}
+
+.combo-box:focus-visible {
+    -fx-background-color: -cipher-amber, -cipher-input;
+}
+
+.combo-box .arrow {
+    -fx-background-color: -cipher-text-muted;
+}
+
+.combo-box > .list-cell {
+    -fx-text-fill: -cipher-text;
+    -fx-background-color: transparent;
+    -fx-padding: 5 10 5 10;
+}
+
+.combo-box-popup > .list-view {
+    -fx-background-color: -cipher-border, -cipher-surface-raised;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 0;
+    -fx-padding: 1;
+}
+
+.combo-box-popup > .list-view .list-cell {
+    -fx-background-color: -cipher-surface-raised;
+    -fx-text-fill: -cipher-text;
+    -fx-padding: 6 10 6 10;
+}
+
+.combo-box-popup > .list-view .list-cell:filled:hover, .combo-box-popup > .list-view .list-cell:filled:selected {
+    -fx-background-color: -cipher-surface-hover;
+    -fx-text-fill: -cipher-amber-bright;
+}
+
+/* ---- Status and progress ------------------------------------------------------------------------------------- */
+
+.status-label {
+    -cipher-tone: -cipher-text-muted;
+    -fx-font-family: "IBM Plex Sans SmBld";
+    -fx-text-fill: -cipher-tone;
+    -fx-graphic-text-gap: 8px;
+}
+
+.status-label:active { -cipher-tone: -cipher-amber-bright; }
+.status-label:success { -cipher-tone: -cipher-success; }
+.status-label:warning { -cipher-tone: -cipher-warning; }
+.status-label:error { -cipher-tone: -cipher-error; }
+
+.status-symbol {
+    -fx-background-color: -cipher-tone;
+    -fx-shape: "M0,0 L10,0 L10,10 L0,10 Z M2,2 L2,8 L8,8 L8,2 Z";
+    -fx-min-width: 10px;
+    -fx-max-width: 10px;
+    -fx-min-height: 10px;
+    -fx-max-height: 10px;
+}
+
+.status-label:active .status-symbol { -fx-shape: "M0,0 L10,5 L0,10 Z"; }
+.status-label:success .status-symbol { -fx-shape: "M0,5 L1.6,3.4 L4,5.8 L8.4,1.4 L10,3 L4,9 Z"; }
+.status-label:warning .status-symbol { -fx-shape: "M5,0 L10,10 L0,10 Z M4.3,3.5 L4.3,6.8 L5.7,6.8 L5.7,3.5 Z M4.3,7.6 L4.3,9 L5.7,9 L5.7,7.6 Z"; }
+.status-label:error .status-symbol { -fx-shape: "M1.5,0 L5,3.5 L8.5,0 L10,1.5 L6.5,5 L10,8.5 L8.5,10 L5,6.5 L1.5,10 L0,8.5 L3.5,5 L0,1.5 Z"; }
+
+.operation-pane {
+    -fx-padding: 14 16 14 16;
+}
+
+.operation-row {
+    -fx-alignment: center-left;
+    -fx-spacing: 10px;
+}
+
+.operation-text {
+    -fx-spacing: 8px;
+    -fx-padding: 0 10 0 0;
+}
+
+.operation-heading {
+    -fx-alignment: center-left;
+}
+
+.operation-details {
+    -fx-font-size: 12px;
+    -fx-text-fill: -cipher-text-muted;
+}
+
+.percentage {
+    -fx-font-family: "IBM Plex Mono Medium";
+    -fx-font-size: 14px;
+    -fx-text-fill: -cipher-amber-bright;
+}
+
+.progress-bar > .track {
+    -fx-background-color: #33352b;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+}
+
+.progress-bar > .bar {
+    -fx-background-color: -cipher-amber;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-padding: 3px;
+}
+
+/* ---- Tables -------------------------------------------------------------------------------------------------- */
+
+.table-view {
+    -fx-background-color: -cipher-border-subtle, -cipher-surface;
+    -fx-background-insets: 0, 1 0 1 0;
+    -fx-padding: 1 0 1 0;
+    -fx-table-cell-border-color: transparent;
+    -fx-fixed-cell-size: 34px;
+}
+
+.table-view:focus-visible {
+    -fx-background-color: -cipher-amber, -cipher-surface;
+}
+
+.table-view .column-header-background, .table-view .column-header, .table-view .filler {
+    -fx-background-color: -cipher-surface-raised;
+    -fx-size: 30px;
+}
+
+.table-view .column-header .label {
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-size: 11px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -cipher-text-muted;
+    -fx-alignment: center-left;
+    -fx-padding: 0 8 0 16;
+}
+
+.table-view .column-header.numeric .label {
+    -fx-alignment: center-right;
+    -fx-padding: 0 16 0 8;
+}
+
+.table-row-cell {
+    -fx-background-color: -cipher-surface;
+    -fx-background-insets: 0;
+}
+
+.table-row-cell:filled:hover {
+    -fx-background-color: -cipher-surface-hover;
+}
+
+.table-row-cell:filled:selected {
+    -fx-background-color: -cipher-amber, #2c2b20;
+    -fx-background-insets: 0, 0 0 0 3;
+}
+
+.table-view .table-row-cell .table-cell {
+    -fx-border-color: transparent;
+}
+
+.table-cell {
+    -fx-alignment: center-left;
+    -fx-text-fill: -cipher-text;
+    -fx-padding: 0 8 0 16;
+}
+
+.table-cell.numeric {
+    -fx-alignment: center-right;
+    -fx-font-family: "IBM Plex Mono";
+    -fx-font-size: 12px;
+    -fx-padding: 0 16 0 8;
+}
+
+.table-row-cell.unavailable .table-cell {
+    -fx-text-fill: -cipher-error;
+}
+
+/* ---- Scrolling and tooltips ---------------------------------------------------------------------------------- */
+
+.scroll-pane, .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: -cipher-border;
+    -fx-background-insets: 2;
+    -fx-background-radius: 0;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: -cipher-amber-dim;
+}
+
+.scroll-bar .increment-button, .scroll-bar .decrement-button {
+    -fx-padding: 0;
+}
+
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow {
+    -fx-padding: 0 4 0 4;
+    -fx-shape: null;
+}
+
+.corner {
+    -fx-background-color: transparent;
+}
+
+.tooltip {
+    -fx-font-size: 12px;
+    -fx-text-fill: -cipher-text;
+    -fx-background-color: -cipher-border, -cipher-surface-raised;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 0;
+    -fx-padding: 7 10 7 10;
+    -fx-effect: null;
+}
+
+/* ---- Dialogs ------------------------------------------------------------------------------------------------- */
+
+.dialog-pane {
+    -fx-background-color: -cipher-surface;
+    -fx-padding: 8;
+}
+
+.dialog-pane > .header-panel {
+    -fx-background-color: transparent;
+    -fx-padding: 16 16 4 16;
+}
+
+.dialog-pane > .header-panel .label {
+    -fx-font-family: "Chakra Petch SemiBold";
+    -fx-font-size: 17px;
+    -fx-font-style: normal;
+    -fx-text-fill: -cipher-amber-bright;
+}
+
+.dialog-pane > .content, .dialog-pane > .content.label {
+    -fx-padding: 8 16 16 16;
+}
+
+.dialog-pane .button-bar .button {
+    -fx-font-family: "IBM Plex Sans SmBld";
+    -fx-text-fill: -cipher-amber-bright;
+    -fx-background-color: -cipher-border, -cipher-surface-raised;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 0;
+    -fx-padding: 8 16 8 16;
+    -fx-cursor: hand;
+}
+
+.dialog-pane .button-bar .button:hover {
+    -fx-background-color: -cipher-amber-dim, -cipher-surface-hover;
+}
+
+.dialog-pane .button-bar .button:focused {
+    -fx-background-color: -cipher-amber, -cipher-surface-raised;
+    -fx-background-insets: 0, 1.5;
+}
+
+.about {
+    -fx-spacing: 8px;
+    -fx-pref-width: 520px;
+    -fx-max-width: 520px;
+}
+
+.about .body-text {
+    -fx-pref-width: 520px;
+}
+
+.about .section-title {
+    -fx-padding: 10 0 0 0;
+}
+
+.about-header {
+    -fx-alignment: center-left;
+    -fx-spacing: 14px;
+    -fx-padding: 0 0 8 0;
+}
+
+/* ---- File browser -------------------------------------------------------------------------------------------- */
+
+.file-browser {
+    -fx-spacing: 12px;
+    -fx-pref-width: 860px;
+    -fx-pref-height: 480px;
+}
+
+.browser-bar {
+    -fx-alignment: center-left;
+    -fx-spacing: 10px;
+}
+
+.browser-filter {
+    -fx-min-width: 180px;
+    -fx-max-width: 180px;
+}
+
+.browser-columns {
+    -fx-spacing: 12px;
+}
+
+.browser-locations {
+    -fx-spacing: 8px;
+    -fx-padding: 12 1 1 1;
+    -fx-min-width: 180px;
+    -fx-max-width: 180px;
+}
+
+.browser-locations > .section-title {
+    -fx-padding: 0 0 0 15;
+}
+
+.browser-contents {
+    -fx-padding: 1;
+}
+
+.location {
+    -fx-font-family: "IBM Plex Sans";
+    -fx-alignment: center-left;
+    -fx-padding: 7 12 7 15;
+}
+
+.location:current {
+    -fx-text-fill: -cipher-amber-bright;
+    -fx-background-color: -cipher-amber, #2c2b20;
+    -fx-background-insets: 0, 0 0 0 3;
+}
+
+.file-browser .table-cell {
+    -fx-graphic-text-gap: 10px;
+}
+
+.actions {
+    -fx-spacing: 8px;
+}
+
+/* ---- Motion -------------------------------------------------------------------------------------------------- */
+
+/* Changes of state ease over instead of switching. Motion.java contains all other movement. */
+@media (prefers-reduced-motion: no-preference) {
+    .nav-button, .primary-button, .secondary-button, .quiet-button, .icon-button, .key {
+        transition: -fx-background-color 220ms ease-out, -fx-background-insets 220ms ease-out,
+                -fx-text-fill 220ms ease-out, -fx-scale-x 120ms ease-out, -fx-scale-y 120ms ease-out;
+    }
+
+    .primary-button:armed, .secondary-button:armed, .key:armed {
+        -fx-scale-x: 0.96;
+        -fx-scale-y: 0.96;
+    }
+
+    .icon, .input-group, .code-slot, .strength-segment, .drop-zone {
+        transition: -fx-background-color 220ms ease-out, -fx-background-insets 220ms ease-out,
+                -fx-translate-y 220ms ease-out;
+    }
+
+    .drop-zone:hover .icon-drop, .drop-zone:focus-visible .icon-drop {
+        -fx-translate-y: 3px;
+    }
+
+    .drop-zone:drag-over .icon-drop {
+        -fx-translate-y: 7px;
+    }
+}

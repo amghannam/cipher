@@ -1,0 +1,8 @@
+--name CIPHER
+--vendor "CIPHER"
+--description "CIPHER Personal Data Protection"
+--icon packaging/cipher.ico
+--app-content THIRD_PARTY_NOTICES.md
+--add-modules java.base,java.desktop,java.logging,java.naming,java.xml,jdk.unsupported,javafx.controls,javafx.fxml
+--jlink-options "--strip-debug --no-header-files --no-man-pages --compress zip-6"
+--java-options "--enable-native-access=javafx.graphics"

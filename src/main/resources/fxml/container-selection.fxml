@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.cipher.ui.control.DropZone?>
+<?import com.cipher.ui.control.StatusLabel?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:id="root"
+      fx:controller="com.cipher.ui.ContainerSelectionController" styleClass="column">
+    <DropZone fx:id="dropZone" onAction="#chooseContainer"/>
+    <VBox styleClass="panel, form" VBox.vgrow="ALWAYS">
+        <Label text="CONTAINER INFORMATION" styleClass="section-title"/>
+        <HBox styleClass="fact">
+            <Label text="Filename" styleClass="fact-label"/>
+            <Label fx:id="filename" styleClass="fact-value"/>
+        </HBox>
+        <HBox styleClass="fact">
+            <Label text="Size" styleClass="fact-label"/>
+            <Label fx:id="size" styleClass="fact-value"/>
+        </HBox>
+        <HBox styleClass="fact">
+            <Label text="Format version" styleClass="fact-label"/>
+            <Label fx:id="version" styleClass="fact-value"/>
+        </HBox>
+        <HBox styleClass="fact">
+            <Label text="Encryption" styleClass="fact-label"/>
+            <Label fx:id="encryption" styleClass="fact-value"/>
+        </HBox>
+        <HBox styleClass="fact">
+            <Label text="Key derivation" styleClass="fact-label"/>
+            <Label fx:id="keyDerivation" styleClass="fact-value"/>
+        </HBox>
+        <HBox styleClass="fact">
+            <Label text="Parameters" styleClass="fact-label"/>
+            <Label fx:id="parameters" styleClass="fact-value"/>
+        </HBox>
+        <VBox styleClass="status-block">
+            <StatusLabel fx:id="structure"/>
+            <Label fx:id="structureExplanation" styleClass="help-text" wrapText="true" minHeight="-Infinity"/>
+        </VBox>
+    </VBox>
+</VBox>

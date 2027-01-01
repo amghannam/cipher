@@ -1,0 +1,120 @@
+package com.cipher.service;
+
+import com.cipher.container.ContainerEngine;
+import com.cipher.container.ContainerHeader;
+import com.cipher.container.ContainerReader;
+import com.cipher.container.EncryptedPayload;
+import com.cipher.crypto.Passphrase;
+import com.cipher.exception.CipherException;
+import com.cipher.exception.ContainerFormatException;
+import com.cipher.exception.FileProcessingException;
+import java.io.BufferedInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.channels.Channels;
+import java.nio.channels.FileChannel;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * A container on disk that is open for reading.
+ */
+final class ContainerFile implements AutoCloseable {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ContainerFile.class);
+
+    private final ContainerEngine engine;
+    private final Path path;
+    private final FileChannel channel;
+    private final InputStream input;
+    private final long length;
+
+    private ContainerFile(ContainerEngine engine, Path path) throws IOException {
+        this.engine = engine;
+        this.path = path;
+        this.channel = FileChannel.open(path, StandardOpenOption.READ);
+        this.input = new BufferedInputStream(Channels.newInputStream(channel));
+        this.length = channel.size();
+    }
+
+    @Override
+    public void close() {
+        try {
+            channel.close();
+        } catch (IOException e) {
+            LOGGER.debug("A container could not be closed ({})", e.getClass().getSimpleName());
+        }
+    }
+
+    /**
+     * Opens a container file without examining its contents.
+     *
+     * @param engine the container engine
+     * @param path the container
+     * @return the open file
+     * @throws FileProcessingException if the file cannot be opened
+     */
+    static ContainerFile open(ContainerEngine engine, Path path) {
+        try {
+            return new ContainerFile(engine, path);
+        } catch (IOException e) {
+            throw new FileProcessingException(e, path);
+        }
+    }
+
+    /**
+     * Returns the size of the container.
+     *
+     * @return the length in bytes
+     */
+    long length() {
+        return length;
+    }
+
+    /**
+     * Reads and validates the public header.
+     *
+     * @return the header
+     * @throws ContainerFormatException if the structure is invalid or unsupported
+     * @throws FileProcessingException if the file cannot be read
+     */
+    ContainerHeader readHeader() {
+        try {
+            return engine.readHeader(input, length);
+        } catch (IOException e) {
+            throw new FileProcessingException(e, path);
+        }
+    }
+
+    /**
+     * Validates the structure and opens the encrypted payload.
+     *
+     * @param passphrase the passphrase
+     * @return the reader for the manifest and contents
+     * @throws CipherException if the passphrase is wrong or the container is invalid
+     */
+    ContainerReader unlock(Passphrase passphrase) {
+        ContainerHeader header = readHeader();
+        try {
+            return engine.open(header, passphrase, EncryptedPayload.following(input, length));
+        } catch (IOException e) {
+            throw new FileProcessingException(e, path);
+        }
+    }
+
+    /**
+     * Confirms that the payload is complete and authentic up to its end.
+     *
+     * @param reader the reader after all contents were consumed
+     * @throws CipherException if the payload was modified or truncated
+     */
+    void verifyEnd(ContainerReader reader) {
+        try {
+            reader.verifyEnd();
+        } catch (IOException e) {
+            throw new FileProcessingException(e, path);
+        }
+    }
+}

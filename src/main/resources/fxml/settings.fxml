@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.cipher.ui.control.DirectoryField?>
+<?import com.cipher.ui.control.StatusLabel?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.cipher.ui.SettingsController" styleClass="screen">
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
+        <VBox styleClass="column">
+            <VBox styleClass="panel, form">
+                <Label text="DEFAULT LOCATIONS" styleClass="section-title"/>
+                <Label text="New containers" styleClass="field-label"/>
+                <DirectoryField fx:id="encryptionDirectory" promptText="Same folder as the first selected item"/>
+                <Label text="Decrypted files" styleClass="field-label"/>
+                <DirectoryField fx:id="decryptionDirectory" promptText="Same folder as the container"/>
+            </VBox>
+            <VBox styleClass="panel, form">
+                <Label text="INTERFACE SOUNDS" styleClass="section-title"/>
+                <CheckBox fx:id="soundsEnabled" text="Play interface sounds"/>
+                <VBox fx:id="soundChoices" styleClass="nested-options">
+                    <CheckBox fx:id="completionSound" text="When an operation completes or access is granted"/>
+                    <CheckBox fx:id="failureSound" text="When an operation fails or access is denied"/>
+                    <CheckBox fx:id="notificationSound" text="When an operation is cancelled"/>
+                </VBox>
+            </VBox>
+            <VBox styleClass="panel, form">
+                <Label text="CONFIRMATIONS" styleClass="section-title"/>
+                <CheckBox fx:id="confirmClearQueue" text="Ask before clearing the encryption queue"/>
+                <CheckBox fx:id="confirmClearActivity" text="Ask before clearing the activity history"/>
+                <Label text="CIPHER always asks before it replaces a container or stops a running operation on exit."
+                       styleClass="help-text" wrapText="true" minHeight="-Infinity"/>
+            </VBox>
+        </VBox>
+    </ScrollPane>
+    <HBox styleClass="settings-footer">
+        <StatusLabel fx:id="status"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="RESTORE DEFAULTS" onAction="#restoreDefaults" styleClass="secondary-button"/>
+    </HBox>
+</VBox>

@@ -1,0 +1,137 @@
+package com.cipher.service;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.cipher.exception.ContainerProblem;
+import java.io.BufferedOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Random;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class RoundTripIntegrationTest {
+
+    private static final long LARGE_FILE_BYTES = 400L << 20;
+    private static final int CHUNK_BYTES = 1 << 20;
+
+    @TempDir
+    private Path root;
+    private ServiceFixture fixture;
+
+    @BeforeEach
+    void createFixture() throws IOException {
+        fixture = new ServiceFixture(root);
+    }
+
+    @Test
+    void singleFile() throws IOException {
+        Path source = fixture.writeSource("Passport.txt", "passport");
+
+        fixture.encrypt(source);
+        DecryptionResult result = fixture.decrypt();
+
+        assertEquals(fixture.output.resolve("Personal"), result.directory());
+        assertEquals(Map.of("Passport.txt", "passport"), ServiceFixture.contentsOf(result.directory()));
+        assertEquals("passport", Files.readString(source));
+    }
+
+    @Test
+    void nestedDirectoriesEmptyItemsAndUnicodeNames() throws IOException {
+        fixture.writeSource("Documents/Contracts/Contract.txt", "contract");
+        fixture.writeSource("Documents/empty.txt", "");
+        fixture.writeSource("Documents/\u65E5\u672C\u8A9E/\u0444\u0430\u0439\u043B \uD83D\uDD12.txt", "unicode");
+        Files.createDirectory(fixture.sources.resolve("Documents/Empty folder"));
+        Path second = fixture.writeSource("Notes.txt", "notes");
+        Map<String, String> expected = ServiceFixture.contentsOf(fixture.sources);
+
+        EncryptionResult encrypted = fixture.encrypt(fixture.sources.resolve("Documents"), second);
+        DecryptionResult decrypted = fixture.decrypt();
+
+        assertEquals(expected, ServiceFixture.contentsOf(decrypted.directory()));
+        assertEquals(expected.size(), encrypted.itemCount());
+        assertEquals(encrypted.itemCount(), decrypted.itemCount());
+        assertEquals(encrypted.processedBytes(), decrypted.processedBytes());
+    }
+
+    @Test
+    void sameNameFromDifferentDirectoriesIsNumbered() throws IOException {
+        Path first = fixture.writeSource("a/Report.txt", "first");
+        Path second = fixture.writeSource("b/REPORT.txt", "second");
+
+        fixture.encrypt(first, second);
+
+        assertEquals(Map.of("Report.txt", "first", "REPORT (2).txt", "second"),
+                ServiceFixture.contentsOf(fixture.decrypt().directory()));
+    }
+
+    @Test
+    void modificationTimesAreRestored() throws IOException {
+        FileTime time = FileTime.fromMillis(1_500_000_000_000L);
+        Path file = fixture.writeSource("docs/a.txt", "a");
+        Files.setLastModifiedTime(file, time);
+        Files.setLastModifiedTime(file.getParent(), time);
+
+        fixture.encrypt(file.getParent());
+        Path restored = fixture.decrypt().directory().resolve("docs");
+
+        assertEquals(time, Files.getLastModifiedTime(restored));
+        assertEquals(time, Files.getLastModifiedTime(restored.resolve("a.txt")));
+    }
+
+    @Test
+    void containerCanBeCreatedInsideSelectedDirectory() throws IOException {
+        Files.writeString(fixture.output.resolve("a.txt"), "a");
+
+        fixture.encrypt(fixture.output);
+
+        assertEquals(Map.of("output", "<directory>", "output/a.txt", "a"),
+                ServiceFixture.contentsOf(fixture.decrypt().directory()));
+    }
+
+    @Test
+    void verificationAndInspectionWriteNothing() throws IOException {
+        fixture.encrypt(fixture.writeSource("a.txt", "abc"));
+
+        VerificationResult verification = fixture.verify();
+        ContainerInspection inspection = fixture.inspect();
+
+        assertEquals(new VerificationResult(1, 3), verification);
+        assertEquals(Optional.<ContainerProblem>empty(), inspection.problem());
+        assertTrue(inspection.header().isPresent());
+        assertEquals(1, fixture.outputNames().size());
+    }
+
+    /** The build limits test memory to less than the size of this file. */
+    @Test
+    void fileLargerThanMemoryIsProcessed() throws IOException {
+        assertTrue(Runtime.getRuntime().maxMemory() < LARGE_FILE_BYTES);
+        Path source = fixture.sources.resolve("large.bin");
+        writeRandomFile(source);
+
+        fixture.encrypt(source);
+        Path restored = fixture.decrypt().directory().resolve("large.bin");
+
+        assertEquals(-1, Files.mismatch(source, restored));
+        assertFalse(Files.isSameFile(source, restored));
+    }
+
+    private static void writeRandomFile(Path file) throws IOException {
+        Random random = new Random(1);
+        byte[] chunk = new byte[CHUNK_BYTES];
+        try (OutputStream output = new BufferedOutputStream(Files.newOutputStream(file))) {
+            for (long written = 0; written < LARGE_FILE_BYTES; written += CHUNK_BYTES) {
+                random.nextBytes(chunk);
+                output.write(chunk);
+            }
+        }
+    }
+}
