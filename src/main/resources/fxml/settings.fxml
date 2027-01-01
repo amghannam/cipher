@@ -21,10 +21,17 @@
                 <DirectoryField fx:id="decryptionDirectory" promptText="Same folder as the container"/>
             </VBox>
             <VBox styleClass="panel, form">
+                <Label text="STARTUP" styleClass="section-title"/>
+                <CheckBox fx:id="startupAnimation" text="Play the startup animation"/>
+                <Label text="Includes the startup sound. Neither plays if your system is set to reduce motion."
+                       styleClass="help-text" wrapText="true" minHeight="-Infinity"/>
+            </VBox>
+            <VBox styleClass="panel, form">
                 <Label text="INTERFACE SOUNDS" styleClass="section-title"/>
                 <CheckBox fx:id="soundsEnabled" text="Play interface sounds"/>
                 <VBox fx:id="soundChoices" styleClass="nested-options">
-                    <CheckBox fx:id="completionSound" text="When an operation completes, or when you sign in or out"/>
+                    <CheckBox fx:id="completionSound"
+                              text="When CIPHER starts, an operation completes, or you sign in or out"/>
                     <CheckBox fx:id="failureSound" text="When an operation fails or access is denied"/>
                     <CheckBox fx:id="notificationSound" text="When an operation is cancelled"/>
                 </VBox>

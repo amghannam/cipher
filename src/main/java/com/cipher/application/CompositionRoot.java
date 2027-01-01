@@ -94,6 +94,15 @@ final class CompositionRoot {
     }
 
     /**
+     * Returns the player for interface sounds.
+     *
+     * @return the sound player
+     */
+    SoundPlayer sounds() {
+        return sounds;
+    }
+
+    /**
      * Creates a loader for the views of the application.
      *
      * @return the view loader

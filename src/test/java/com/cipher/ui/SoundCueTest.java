@@ -2,6 +2,7 @@ package com.cipher.ui;
 
 import com.cipher.config.Settings;
 import com.cipher.operation.OperationStatus;
+import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioSystem;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -16,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SoundCueTest {
 
     private static final double MAXIMUM_SECONDS = 1.3;
+    private static final double MAXIMUM_STARTUP_SECONDS = 6; // The animation and the time in which the sound fades.
 
     @ParameterizedTest
     @EnumSource
@@ -23,12 +25,22 @@ class SoundCueTest {
         try (var audio = AudioSystem.getAudioInputStream(SoundCue.class.getResource(cue.resource()))) {
             double seconds = audio.getFrameLength() / audio.getFormat().getFrameRate();
 
-            assertTrue(seconds > 0 && seconds <= MAXIMUM_SECONDS, seconds + " seconds");
+            double maximum = cue == SoundCue.STARTUP ? MAXIMUM_STARTUP_SECONDS : MAXIMUM_SECONDS;
+            assertTrue(seconds > 0 && seconds <= maximum, seconds + " seconds");
+        }
+    }
+
+    @Test
+    void startupSoundHasFormatThatCanBeFaded() throws Exception {
+        try (var audio = AudioSystem.getAudioInputStream(SoundCue.class.getResource(SoundCue.STARTUP.resource()))) {
+            assertEquals(AudioFormat.Encoding.PCM_SIGNED, audio.getFormat().getEncoding());
+            assertEquals(Short.SIZE, audio.getFormat().getSampleSizeInBits());
+            assertFalse(audio.getFormat().isBigEndian());
         }
     }
 
     @ParameterizedTest
-    @EnumSource(names = {"ACCESS_GRANTED", "SIGNED_OUT"})
+    @EnumSource(names = {"STARTUP", "ACCESS_GRANTED", "SIGNED_OUT"})
     void sessionSoundsFollowCompletionPreference(SoundCue cue) {
         assertTrue(cue.isEnabled(new Settings.Sounds(true, true, false, false)));
         assertFalse(cue.isEnabled(new Settings.Sounds(true, false, true, true)));

@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import javafx.beans.binding.Bindings;
 import javafx.collections.ObservableSet;
@@ -24,6 +25,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.MouseButton;
 import javafx.scene.robot.Robot;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
@@ -63,10 +65,14 @@ class SessionNavigatorTest {
     }
 
     private void showLogin() throws Exception {
+        show(SessionNavigator::showLogin);
+    }
+
+    private void show(Consumer<SessionNavigator> firstScreen) throws Exception {
         FxToolkit.run(() -> {
             stage = new Stage();
             navigator = new SessionNavigator(stage, directory);
-            navigator.showLogin();
+            firstScreen.accept(navigator);
             stage.show();
         });
     }
@@ -75,6 +81,60 @@ class SessionNavigatorTest {
     void closeWindow() throws Exception {
         navigator.close();
         FxToolkit.run(stage::close);
+    }
+
+    @Test
+    void startupAnimationEndsWithLogin() throws Exception {
+        restartWithAnimation();
+        assertFalse(navigator.context().operations().isBusy()); // Closing the window depends on this state.
+
+        FxToolkit.await(() -> stage.getScene().rootProperty().map(root -> root.getStyleClass().contains("login")));
+
+        signIn();
+    }
+
+    @Test
+    void startupAnimationCanBeTurnedOff() throws Exception {
+        closeWindow();
+        Files.writeString(
+                directory.resolve("settings.json"), "{\"startupAnimation\": false, \"sounds\": {\"enabled\": false}}");
+
+        show(SessionNavigator::showStartup);
+
+        assertTrue(isShowing("login"));
+        signIn();
+    }
+
+    @Test
+    void typingCodeSkipsStartupAnimationWithoutLosingDigit() throws Exception {
+        restartWithAnimation();
+
+        type(KeyCode.DIGIT0);
+
+        assertEquals(List.of(1), awaitingSlots());
+    }
+
+    @Test
+    void clickSkipsStartupAnimation() throws Exception {
+        restartWithAnimation();
+
+        FxToolkit.run(() -> {
+            var robot = new Robot();
+            robot.mouseMove(stage.getX() + stage.getWidth() / 2, stage.getY() + stage.getHeight() / 2);
+            robot.mouseClick(MouseButton.PRIMARY);
+        });
+
+        assertTrue(isShowing("login"));
+        assertEquals(List.of(0), awaitingSlots());
+    }
+
+    @Test
+    void modifierKeyDoesNotSkipStartupAnimation() throws Exception {
+        restartWithAnimation();
+
+        type(KeyCode.ALT);
+
+        assertTrue(isShowing("startup"));
     }
 
     @Test
@@ -200,6 +260,16 @@ class SessionNavigatorTest {
         release.countDown();
         FxToolkit.await(() -> signOutButton().disabledProperty().map(disabled -> !disabled));
         assertFalse(FxToolkit.call(() -> signOutButton().isDisabled()));
+    }
+
+    private void restartWithAnimation() throws Exception {
+        closeWindow();
+        show(SessionNavigator::showStartup);
+        assertTrue(isShowing("startup"));
+    }
+
+    private boolean isShowing(String screen) throws Exception {
+        return FxToolkit.call(() -> stage.getScene().getRoot().getStyleClass().contains(screen));
     }
 
     private void signIn() throws Exception {

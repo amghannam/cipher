@@ -36,6 +36,8 @@ Responsibilities within `ui` are divided as follows:
   inputs without overwriting what the user entered, and `ContainerName` in `service` holds the naming rules.
 - The file browser consists of `FileBrowserPane` for navigation and selection, `FolderTable` for the contents,
   `LocationList` for the starting points, and `NewFolderForm` for creating folders. It never opens a file.
+- `StartupPane` contains the startup animation. It shares the layout of the login screen, because its last frame has to
+  match the first one of that screen. `Soundtrack` keeps its sound in step, even if the audio device starts late.
 - `OperationCenter` only publishes the state of the running operation. `CompositionRoot` connects its outcomes to
   sounds.
 
@@ -43,7 +45,8 @@ Responsibilities within `ui` are divided as follows:
 
 ### Session
 
-1. `SessionNavigator` creates a new `CompositionRoot` and shows the login screen.
+1. `SessionNavigator` creates a new `CompositionRoot` and shows the login screen. When the application starts,
+   `StartupPane` plays first, unless the user has turned it off or the system asks for reduced motion.
 2. `LoginController` checks the access code. `LoginGuard` counts failures and locks the keypad for 30 minutes after the
    third one. Shortcuts of the main window are not registered before access is granted, and a container passed on the
    command line waits until then.
@@ -77,6 +80,7 @@ Verification performs the same reading steps and discards the contents.
 | JavaFX application thread | All interface state, including the activity history         |
 | `cipher-operation`        | One encryption, decryption, or verification at a time       |
 | Virtual threads           | Short queries: queued items, container headers, and folders |
+| `cipher-sound*`           | Virtual threads that play the interface sounds              |
 
 - `OperationRunner` passes all notifications to the JavaFX thread. Progress is reported at most about every 80 ms.
 - Only one operation runs at a time. Parallel operations would compete for the same drive and complicate the interface.
@@ -111,17 +115,17 @@ types and code locations, because exception messages often include paths.
 
 ## Decisions
 
-| Decision                                                        | Reason                                                                                  |
-|:----------------------------------------------------------------|:----------------------------------------------------------------------------------------|
-| Tink streaming encryption                                       | Segmenting, nonces, and truncation detection are easy to get wrong.                     |
-| Custom container instead of encrypted ZIP                       | Hides names and sizes, and allows strict validation with a small parser.                |
-| Manifest before contents                                        | Validates all names and sizes before the first file is written.                         |
-| Key commitment                                                  | Distinguishes a wrong passphrase from damage, and ties a container to one key.          |
-| PBKDF2 from the JDK                                             | Avoids another cryptographic library. See [SECURITY.md](../SECURITY.md).                |
-| New folder for every decryption                                 | Removes the need to merge with or overwrite existing files.                             |
-| Explicit `ContainerWriter.finish()`                             | Closing a Tink stream completes it, so an aborted container must never be closed.       |
-| No Java module descriptor                                       | Some dependencies are not modules. JavaFX itself is packaged as modules in the runtime. |
-| Own file browser instead of the system dialog                   | An application cannot change the theme of the system dialog.                            |
-| New components for every session                                | Nothing has to be reset on sign-out, so no state can be forgotten.                      |
-| Motion only in `Motion` and the last section of the style sheet | Keeps animations brief, and lets both honor reduced motion.                             |
-| Session-only activity history                                   | A persistent list of protected files would itself be sensitive.                         |
+| Decision                                                    | Reason                                                                                  |
+|:------------------------------------------------------------|:----------------------------------------------------------------------------------------|
+| Tink streaming encryption                                   | Segmenting, nonces, and truncation detection are easy to get wrong.                     |
+| Custom container instead of encrypted ZIP                   | Hides names and sizes, and allows strict validation with a small parser.                |
+| Manifest before contents                                    | Validates all names and sizes before the first file is written.                         |
+| Key commitment                                              | Distinguishes a wrong passphrase from damage, and ties a container to one key.          |
+| PBKDF2 from the JDK                                         | Avoids another cryptographic library. See [SECURITY.md](../SECURITY.md).                |
+| New folder for every decryption                             | Removes the need to merge with or overwrite existing files.                             |
+| Explicit `ContainerWriter.finish()`                         | Closing a Tink stream completes it, so an aborted container must never be closed.       |
+| No Java module descriptor                                   | Some dependencies are not modules. JavaFX itself is packaged as modules in the runtime. |
+| Own file browser instead of the system dialog               | An application cannot change the theme of the system dialog.                            |
+| New components for every session                            | Nothing has to be reset on sign-out, so no state can be forgotten.                      |
+| Motion only in `Motion`, `StartupPane`, and the style sheet | Keeps animations brief, and lets both honor reduced motion.                             |
+| Session-only activity history                               | A persistent list of protected files would itself be sensitive.                         |

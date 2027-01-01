@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Shares its structure with the login screen, so that the emblem ends up in the same place. -->
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+<fx:root type="javafx.scene.layout.BorderPane" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+         styleClass="startup" focusTraversable="true" onKeyPressed="#skipOnKey" onMousePressed="#skip"
+         accessibleText="CIPHER is starting. Press any key to skip the animation.">
+    <center>
+        <StackPane>
+            <Region fx:id="emblem" styleClass="login-emblem" opacity="0"/>
+            <Pane fx:id="mark" styleClass="startup-mark">
+                <SVGPath fx:id="ring" styleClass="startup-ring" opacity="0"
+                         content="M50,6 L88.1,28 L88.1,39 L76,39 L76,35 L50,20 L24,35 L24,65 L50,80 L76,65 L76,61 L88.1,61 L88.1,72 L50,94 L11.9,72 L11.9,28 Z"/>
+                <SVGPath fx:id="outline" styleClass="startup-outline" content="${ring.content}"/>
+                <SVGPath fx:id="key" styleClass="startup-key" opacity="0"
+                         content="M50,35 L61.5,46.5 L88.1,46.5 L88.1,53.5 L61.5,53.5 L50,65 L35,50 Z"/>
+            </Pane>
+            <VBox fx:id="title" styleClass="startup-title">
+                <HBox fx:id="wordmark" styleClass="startup-wordmark">
+                    <Label text="C" styleClass="wordmark" opacity="0"/>
+                    <Label text="I" styleClass="wordmark" opacity="0"/>
+                    <Label text="P" styleClass="wordmark" opacity="0"/>
+                    <Label text="H" styleClass="wordmark" opacity="0"/>
+                    <Label text="E" styleClass="wordmark" opacity="0"/>
+                    <Label text="R" styleClass="wordmark" opacity="0"/>
+                </HBox>
+                <Label fx:id="caption" text="PERSONAL DATA PROTECTION SYSTEM" styleClass="brand-caption" opacity="0"/>
+            </VBox>
+        </StackPane>
+    </center>
+    <bottom>
+        <HBox fx:id="statusBar" styleClass="status-bar" opacity="0"/>
+    </bottom>
+</fx:root>

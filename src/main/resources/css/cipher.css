@@ -194,9 +194,52 @@
     -fx-spacing: 10px;
 }
 
+/* ---- Startup ------------------------------------------------------------------------------------------------- */
+
+.startup-mark {
+    -fx-min-width: 100px;
+    -fx-max-width: 100px;
+    -fx-min-height: 100px;
+    -fx-max-height: 100px;
+}
+
+.startup-ring {
+    -fx-fill: -cipher-amber;
+}
+
+.startup-key {
+    -fx-fill: -cipher-amber-bright;
+}
+
+.startup-outline {
+    -fx-fill: transparent;
+    -fx-stroke: -cipher-amber-bright;
+}
+
+.startup-title {
+    -fx-alignment: center;
+    -fx-spacing: 6px;
+    -fx-translate-y: 118px;
+}
+
+.startup-wordmark {
+    -fx-alignment: center;
+}
+
+/* Letters of equal width keep the name in place while its symbols change. */
+.startup-wordmark .wordmark {
+    -fx-font-size: 40px;
+    -fx-min-width: 44px;
+    -fx-alignment: center;
+}
+
+.startup-title .brand-caption {
+    -fx-font-size: 12px;
+}
+
 /* ---- Login --------------------------------------------------------------------------------------------------- */
 
-.login {
+.startup, .login {
     -fx-background-color: -cipher-background;
 }
 
@@ -1015,7 +1058,7 @@
 
 /* ---- Motion -------------------------------------------------------------------------------------------------- */
 
-/* Changes of state ease over instead of switching. Motion.java contains all other movement. */
+/* Changes of state ease over instead of switching. Motion.java and StartupPane.java contain all other movement. */
 @media (prefers-reduced-motion: no-preference) {
     .nav-button, .primary-button, .secondary-button, .quiet-button, .icon-button, .key {
         transition: -fx-background-color 220ms ease-out, -fx-background-insets 220ms ease-out,

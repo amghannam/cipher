@@ -5,6 +5,7 @@ import com.cipher.ui.InterfaceContext;
 import com.cipher.ui.LoginController;
 import com.cipher.ui.Motion;
 import com.cipher.ui.ShellController;
+import com.cipher.ui.StartupPane;
 import java.nio.file.Path;
 import javafx.application.ColorScheme;
 import javafx.application.Platform;
@@ -20,7 +21,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Switches the main window between the login screen and the application.
+ * Switches the main window between the startup animation, the login screen, and the application.
  *
  * <p>Every session has its own components. Signing out discards them, so the queue, entered passphrases, and activity
  * history of one session cannot appear in the next.
@@ -64,22 +65,30 @@ final class SessionNavigator {
     }
 
     /**
+     * Shows the startup animation, unless the user has turned it off, followed by the login screen. The login screen is
+     * loaded before the animation plays, so that no delay interrupts the transition between them.
+     */
+    void showStartup() {
+        startSession();
+        if (!context().settings().current().startupAnimation()) {
+            present(loadLogin());
+            return;
+        }
+
+        var startup = new StartupPane(components.sounds());
+        FXMLLoader login = loadLogin();
+        scene.setRoot(startup);
+        startup.play(() -> present(login));
+    }
+
+    /**
      * Ends the current session, if there is one, and shows the login screen.
      *
      * @return the controller of the login screen
      */
     LoginController showLogin() {
-        close();
-        components = new CompositionRoot(stage, configurationDirectory);
-        scene.getAccelerators().clear();
-
-        FXMLLoader view = components.viewLoader().load(LOGIN_VIEW);
-        LoginController login = view.getController();
-        login.setOnAccessGranted(this::showApplication);
-        login.setOnExit(Platform::exit);
-        scene.setRoot(view.getRoot());
-        login.focusKeypad();
-        return login;
+        startSession();
+        return present(loadLogin());
     }
 
     /**
@@ -98,6 +107,27 @@ final class SessionNavigator {
         if (components != null) {
             components.runner().close();
         }
+    }
+
+    private void startSession() {
+        close();
+        components = new CompositionRoot(stage, configurationDirectory);
+        scene.getAccelerators().clear();
+    }
+
+    private FXMLLoader loadLogin() {
+        FXMLLoader view = components.viewLoader().load(LOGIN_VIEW);
+        LoginController login = view.getController();
+        login.setOnAccessGranted(this::showApplication);
+        login.setOnExit(Platform::exit);
+        return view;
+    }
+
+    private LoginController present(FXMLLoader view) {
+        LoginController login = view.getController();
+        scene.setRoot(view.getRoot());
+        login.focusKeypad();
+        return login;
     }
 
     private void showApplication() {

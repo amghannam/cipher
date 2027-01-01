@@ -50,7 +50,7 @@ public final class CipherApplication extends Application {
         Runtime.getRuntime().addShutdownHook(new Thread(navigator::close, "cipher-shutdown"));
 
         containerArgument().ifPresent(navigator::openAfterLogin);
-        navigator.showLogin();
+        navigator.showStartup();
         showWindow(stage);
         LOGGER.info("Application started");
     }

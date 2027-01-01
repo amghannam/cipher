@@ -1,6 +1,7 @@
 package com.cipher.application;
 
 import com.cipher.FxToolkit;
+import com.cipher.config.SettingsStore;
 import com.cipher.ui.ContainerSelectionController;
 import com.cipher.ui.EncryptionQueueController;
 import com.cipher.ui.LoginController;
@@ -14,6 +15,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
@@ -121,6 +123,19 @@ class UserInterfaceIntegrationTest {
                 assertEquals("", destination.textProperty().get());
             }
         });
+    }
+
+    @Test
+    void turningOffStartupAnimationIsSaved() throws Exception {
+        FXMLLoader view = load("/fxml/settings.fxml");
+
+        FxToolkit.run(() -> {
+            var startupAnimation = (CheckBox) view.getNamespace().get("startupAnimation");
+            assertTrue(startupAnimation.isSelected());
+            startupAnimation.fire();
+        });
+
+        assertFalse(new SettingsStore(directory.resolve("config")).load().startupAnimation());
     }
 
     @Test

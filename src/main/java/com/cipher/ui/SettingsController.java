@@ -25,6 +25,8 @@ public final class SettingsController {
     @FXML
     private DirectoryField decryptionDirectory;
     @FXML
+    private CheckBox startupAnimation;
+    @FXML
     private CheckBox soundsEnabled;
     @FXML
     private Node soundChoices;
@@ -60,7 +62,7 @@ public final class SettingsController {
         soundChoices.disableProperty().bind(soundsEnabled.selectedProperty().not());
         List.of(encryptionDirectory, decryptionDirectory)
                 .forEach(field -> field.textProperty().addListener(_ -> save()));
-        List.of(soundsEnabled, completionSound, failureSound, notificationSound, confirmClearQueue,
+        List.of(startupAnimation, soundsEnabled, completionSound, failureSound, notificationSound, confirmClearQueue,
                         confirmClearActivity)
                 .forEach(box -> box.selectedProperty().addListener(_ -> save()));
         previewWhenSelected(completionSound, SoundCue.COMPLETION);
@@ -82,6 +84,7 @@ public final class SettingsController {
         showing = true;
         encryptionDirectory.textProperty().set(settings.encryptionDirectory());
         decryptionDirectory.textProperty().set(settings.decryptionDirectory());
+        startupAnimation.setSelected(settings.startupAnimation());
         soundsEnabled.setSelected(settings.sounds().enabled());
         completionSound.setSelected(settings.sounds().completion());
         failureSound.setSelected(settings.sounds().failure());
@@ -113,6 +116,7 @@ public final class SettingsController {
         return new Settings(
                 encryptionDirectory.textProperty().get().strip(),
                 decryptionDirectory.textProperty().get().strip(),
+                startupAnimation.isSelected(),
                 new Settings.Sounds(soundsEnabled.isSelected(), completionSound.isSelected(),
                         failureSound.isSelected(), notificationSound.isSelected()),
                 new Settings.Confirmations(confirmClearQueue.isSelected(), confirmClearActivity.isSelected()));

@@ -142,6 +142,33 @@ public final class Motion {
                 offset(node, 360, 0)).play();
     }
 
+    /**
+     * Plays an animation as soon as the window of a node is showing. It stops with its window or view, because a
+     * running animation would keep a removed view in memory.
+     *
+     * @param node      the node
+     * @param animation the animation
+     */
+    static void playWhileShowing(Node node, Animation animation) {
+        node.sceneProperty().flatMap(Scene::windowProperty).flatMap(Window::showingProperty).orElse(false)
+                .subscribe(showing -> {
+                    if (showing) {
+                        animation.play();
+                    } else {
+                        animation.stop();
+                    }
+                });
+    }
+
+    /**
+     * Returns whether the operating system asks for reduced motion.
+     *
+     * @return {@code true} if nothing should move
+     */
+    static boolean isReduced() {
+        return Platform.getPreferences().isReducedMotion();
+    }
+
     private static Timeline createReveal(Node node, Duration duration, double offsetX, double offsetY) {
         node.setOpacity(0);
         return new Timeline(
@@ -168,23 +195,5 @@ public final class Motion {
 
     private static KeyFrame offset(Node node, double millis, double offset) {
         return new KeyFrame(Duration.millis(millis), new KeyValue(node.translateXProperty(), offset));
-    }
-
-    /**
-     * Stops the animation with its window or view, because a running animation would keep a removed view in memory.
-     */
-    private static void playWhileShowing(Node node, Animation animation) {
-        node.sceneProperty().flatMap(Scene::windowProperty).flatMap(Window::showingProperty).orElse(false)
-                .subscribe(showing -> {
-                    if (showing) {
-                        animation.play();
-                    } else {
-                        animation.stop();
-                    }
-                });
-    }
-
-    private static boolean isReduced() {
-        return Platform.getPreferences().isReducedMotion();
     }
 }

@@ -10,6 +10,12 @@ import java.util.function.Predicate;
 public enum SoundCue {
 
     /**
+     * The application started, and this sound accompanies its animation. The preference for successful operations
+     * applies.
+     */
+    STARTUP("/sounds/startup.wav", Settings.Sounds::completion),
+
+    /**
      * The user signed in. The preference for successful operations applies.
      */
     ACCESS_GRANTED("/sounds/access-granted.wav", Settings.Sounds::completion),

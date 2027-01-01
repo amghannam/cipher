@@ -38,6 +38,33 @@ public final class SoundPlayer {
         }
     }
 
+    /**
+     * Prepares a sound that accompanies an animation. It stays silent if the user has disabled it.
+     *
+     * @param cue the animation to accompany
+     * @return the sound, which waits for the start of the animation
+     */
+    Soundtrack prepare(SoundCue cue) {
+        var soundtrack = new Soundtrack(System::nanoTime);
+        if (cue.isEnabled(settings.current().sounds())) {
+            Thread.ofVirtual().name("cipher-soundtrack").start(() -> playNow(cue, soundtrack));
+        }
+
+        return soundtrack;
+    }
+
+    private static void playNow(SoundCue cue, Soundtrack soundtrack) {
+        try (var audio = AudioSystem.getAudioInputStream(SoundPlayer.class.getResource(cue.resource()));
+             var line = AudioSystem.getSourceDataLine(audio.getFormat())) {
+            line.open(audio.getFormat(), Soundtrack.bufferSize(audio.getFormat()));
+            line.start();
+            soundtrack.play(audio, line);
+            line.drain();
+        } catch (IOException | LineUnavailableException | UnsupportedAudioFileException | IllegalArgumentException e) {
+            logFailure(e);
+        }
+    }
+
     private static void playNow(SoundCue cue) {
         try (var audio = AudioSystem.getAudioInputStream(SoundPlayer.class.getResource(cue.resource()))) {
             Clip clip = AudioSystem.getClip();
@@ -49,7 +76,11 @@ public final class SoundPlayer {
             clip.open(audio);
             clip.start();
         } catch (IOException | LineUnavailableException | UnsupportedAudioFileException | IllegalArgumentException e) {
-            LOGGER.debug("A sound could not be played ({})", e.getClass().getSimpleName());
+            logFailure(e);
         }
+    }
+
+    private static void logFailure(Exception failure) {
+        LOGGER.debug("A sound could not be played ({})", failure.getClass().getSimpleName());
     }
 }

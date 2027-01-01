@@ -35,6 +35,10 @@ Java 25, JavaFX 27, Google Tink, Gson, SLF4J with Logback, JUnit 6, and Maven.
 
 ### Sign In and Out
 
+CIPHER opens with an animation of less than five seconds, accompanied by sound. Press any key or click to skip it. You
+can also start typing the access code right away, because the first digit already counts. The animation and the sounds
+can be turned off under **Settings**.
+
 Enter the access code `0451` on the keypad or the keyboard. It is checked after the fourth digit.
 
 Three wrong codes in a row lock the keypad for 30 minutes. Closing CIPHER neither ends the lockout nor resets the count
