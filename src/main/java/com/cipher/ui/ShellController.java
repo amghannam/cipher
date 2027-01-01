@@ -4,6 +4,11 @@ import com.cipher.operation.ProgressSnapshot;
 import com.cipher.ui.OperationCenter.ActiveOperation;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
+import java.nio.file.Path;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -13,12 +18,6 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
-
-import java.nio.file.Path;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 
 /**
  * Controls the main window: navigation, the status bar, and keyboard shortcuts.

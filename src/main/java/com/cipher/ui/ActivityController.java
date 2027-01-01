@@ -6,6 +6,9 @@ import com.cipher.operation.OperationStatus;
 import com.cipher.operation.OperationType;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -17,10 +20,6 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.util.StringConverter;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
 
 /**
  * Controls the Activity screen.

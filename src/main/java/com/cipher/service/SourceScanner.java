@@ -9,7 +9,6 @@ import com.cipher.exception.FileProblem;
 import com.cipher.exception.FileProcessingException;
 import com.cipher.operation.CancellationToken;
 import com.cipher.service.SourceTree.SourceFile;
-
 import java.io.IOException;
 import java.nio.file.DirectoryIteratorException;
 import java.nio.file.DirectoryStream;

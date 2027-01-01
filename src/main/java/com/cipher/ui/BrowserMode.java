@@ -1,7 +1,6 @@
 package com.cipher.ui;
 
 import com.cipher.container.ContainerEngine;
-
 import java.util.Locale;
 
 /**

@@ -1,6 +1,5 @@
 package com.cipher.ui;
 
-import javax.swing.filechooser.FileSystemView;
 import java.io.IOException;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
@@ -8,6 +7,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
+import javax.swing.filechooser.FileSystemView;
 
 /**
  * A starting point that the file browser offers, such as the Documents folder or a drive.

@@ -3,7 +3,6 @@ package com.cipher.ui;
 import com.cipher.exception.FileProblem;
 import com.cipher.exception.FileProcessingException;
 import com.cipher.operation.FailureDescription;
-
 import java.awt.Desktop;
 import java.io.IOException;
 import java.nio.file.Files;

@@ -8,9 +8,6 @@ import com.cipher.crypto.Passphrase;
 import com.cipher.exception.CipherException;
 import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.FileProcessingException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -18,6 +15,8 @@ import java.nio.channels.Channels;
 import java.nio.channels.FileChannel;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A container on disk that is open for reading.

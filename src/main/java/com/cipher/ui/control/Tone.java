@@ -1,9 +1,8 @@
 package com.cipher.ui.control;
 
+import java.util.Locale;
 import javafx.css.PseudoClass;
 import javafx.scene.Node;
-
-import java.util.Locale;
 
 /**
  * The meaning that a status conveys. Every tone has both a color and a distinct symbol, so that no status depends on

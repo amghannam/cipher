@@ -1,7 +1,6 @@
 package com.cipher.operation;
 
 import com.cipher.exception.OperationCancelledException;
-
 import java.time.Duration;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;

@@ -1,13 +1,12 @@
 package com.cipher.ui.control;
 
 import com.cipher.crypto.PassphraseStrength;
+import java.util.stream.IntStream;
 import javafx.css.PseudoClass;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
-
-import java.util.stream.IntStream;
 
 /**
  * Shows a passphrase strength rating as a row of segments and as text.

@@ -1,11 +1,10 @@
 package com.cipher.ui;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.util.Callback;
-
-import java.io.IOException;
-import java.io.UncheckedIOException;
 
 /**
  * Loads FXML views and supplies their controllers with constructor-injected dependencies.

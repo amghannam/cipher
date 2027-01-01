@@ -6,11 +6,10 @@ import com.cipher.operation.FailureDescription;
 import com.cipher.ui.control.DirectoryField;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
+import java.util.List;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.CheckBox;
-
-import java.util.List;
 
 /**
  * Controls the Settings screen. Every valid change takes effect and is saved immediately.

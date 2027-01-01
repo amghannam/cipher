@@ -4,7 +4,6 @@ import com.cipher.operation.CancellationToken;
 import com.cipher.operation.FailureDescription;
 import com.cipher.service.QueueItem;
 import com.cipher.service.SourceTree;
-
 import java.util.Optional;
 
 /**

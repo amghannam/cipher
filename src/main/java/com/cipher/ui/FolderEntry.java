@@ -1,7 +1,6 @@
 package com.cipher.ui;
 
 import com.cipher.exception.FileProcessingException;
-
 import java.io.IOException;
 import java.nio.file.DirectoryIteratorException;
 import java.nio.file.DirectoryStream;

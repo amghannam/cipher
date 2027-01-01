@@ -26,13 +26,12 @@ import com.cipher.ui.SettingsModel;
 import com.cipher.ui.ShellController;
 import com.cipher.ui.SoundPlayer;
 import com.cipher.ui.ViewLoader;
-import javafx.application.Platform;
-import javafx.stage.Stage;
-
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.Map;
 import java.util.function.Supplier;
+import javafx.application.Platform;
+import javafx.stage.Stage;
 
 /**
  * Creates the components of one session and supplies controllers with their dependencies.

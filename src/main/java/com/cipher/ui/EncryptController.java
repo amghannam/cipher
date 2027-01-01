@@ -12,17 +12,16 @@ import com.cipher.service.EncryptionService;
 import com.cipher.ui.control.DirectoryField;
 import com.cipher.ui.control.PassphraseField;
 import com.cipher.ui.control.StrengthMeter;
-import javafx.fxml.FXML;
-import javafx.scene.Node;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import javafx.fxml.FXML;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 
 /**
  * Controls the Encrypt screen.

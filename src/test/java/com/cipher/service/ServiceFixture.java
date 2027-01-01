@@ -5,7 +5,6 @@ import com.cipher.container.ContainerFixtures;
 import com.cipher.crypto.Passphrase;
 import com.cipher.operation.CancellationToken;
 import com.cipher.operation.OperationMonitor;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

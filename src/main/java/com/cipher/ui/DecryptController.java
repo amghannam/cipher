@@ -9,13 +9,12 @@ import com.cipher.service.DecryptionResult;
 import com.cipher.service.DecryptionService;
 import com.cipher.ui.control.DirectoryField;
 import com.cipher.ui.control.PassphraseField;
+import java.nio.file.Path;
+import java.util.Optional;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-
-import java.nio.file.Path;
-import java.util.Optional;
 
 /**
  * Controls the Decrypt screen.

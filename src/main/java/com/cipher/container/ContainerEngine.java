@@ -9,7 +9,6 @@ import com.cipher.exception.ContainerAuthenticationException;
 import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.ContainerProblem;
 import com.cipher.exception.IncorrectPassphraseException;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;

@@ -2,12 +2,11 @@ package com.cipher.ui;
 
 import com.cipher.operation.FailureDescription;
 import com.cipher.operation.FailureTrace;
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
 import javafx.application.Platform;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.util.concurrent.Callable;
-import java.util.function.Consumer;
 
 /**
  * Keeps short filesystem queries away from the JavaFX Application Thread.

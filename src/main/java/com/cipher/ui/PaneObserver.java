@@ -3,7 +3,6 @@ package com.cipher.ui;
 import com.cipher.operation.FailureDescription;
 import com.cipher.operation.OperationObserver;
 import com.cipher.operation.ProgressSnapshot;
-
 import java.util.function.Consumer;
 
 /**

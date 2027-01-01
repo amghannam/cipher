@@ -2,7 +2,6 @@ package com.cipher.container;
 
 import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.ContainerProblem;
-
 import java.util.Arrays;
 
 /**

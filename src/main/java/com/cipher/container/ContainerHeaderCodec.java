@@ -4,7 +4,6 @@ import com.cipher.crypto.KeyDerivationPolicy;
 import com.cipher.crypto.KeyDeriver;
 import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.ContainerProblem;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;

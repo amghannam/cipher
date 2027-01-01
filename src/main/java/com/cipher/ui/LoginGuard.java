@@ -2,11 +2,10 @@ package com.cipher.ui;
 
 import com.cipher.config.LoginAttemptStore;
 import com.cipher.config.LoginAttempts;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.time.Clock;
 import java.time.Duration;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Locks the login screen after repeated failures. Failures and lockouts persist when the application restarts.

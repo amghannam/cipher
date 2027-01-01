@@ -1,8 +1,5 @@
 package com.cipher;
 
-import javafx.application.Platform;
-import javafx.beans.value.ObservableValue;
-
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
@@ -10,6 +7,8 @@ import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
+import javafx.application.Platform;
+import javafx.beans.value.ObservableValue;
 
 /**
  * Runs user interface tests on JavaFX's headless platform, which the build selects, so they need no display.

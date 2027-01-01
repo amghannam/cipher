@@ -1,7 +1,6 @@
 package com.cipher.ui;
 
 import com.cipher.config.Settings;
-
 import java.util.function.Predicate;
 
 /**

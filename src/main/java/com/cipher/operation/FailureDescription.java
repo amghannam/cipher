@@ -6,7 +6,6 @@ import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.FileProblem;
 import com.cipher.exception.FileProcessingException;
 import com.cipher.exception.IncorrectPassphraseException;
-
 import java.util.Optional;
 
 /**

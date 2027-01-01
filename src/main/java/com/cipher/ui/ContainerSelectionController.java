@@ -8,14 +8,13 @@ import com.cipher.service.InspectionService;
 import com.cipher.ui.control.DropZone;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
+import java.nio.file.Path;
+import java.util.Optional;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
-
-import java.nio.file.Path;
-import java.util.Optional;
 
 /**
  * Controls the selection of a container and shows its public information. The Decrypt and Inspect screens share it.

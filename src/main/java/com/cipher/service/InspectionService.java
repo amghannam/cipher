@@ -11,7 +11,6 @@ import com.cipher.exception.FileProcessingException;
 import com.cipher.operation.OperationMonitor;
 import com.cipher.operation.OperationPhase;
 import com.cipher.service.ContentCopier.Endpoint;
-
 import java.io.OutputStream;
 import java.nio.file.Path;
 

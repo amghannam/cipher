@@ -1,7 +1,6 @@
 package com.cipher.service;
 
 import com.cipher.crypto.Passphrase;
-
 import java.nio.file.Path;
 
 /**
