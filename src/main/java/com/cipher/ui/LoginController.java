@@ -185,7 +185,7 @@ public final class LoginController {
         hint.setVisible(false);
         accessStatus.show(Tone.SUCCESS, "ACCESS GRANTED");
         terminalStatus.show(Tone.SUCCESS, "TERMINAL UNLOCKED");
-        sounds.play(SoundCue.COMPLETION);
+        sounds.play(SoundCue.ACCESS_GRANTED);
 
         PauseTransition confirmation = new PauseTransition(CONFIRMATION_TIME);
         confirmation.setOnFinished(_ -> accessGrantedHandler.run());

@@ -10,6 +10,11 @@ import java.util.function.Predicate;
 public enum SoundCue {
 
     /**
+     * The user signed in. The preference for successful operations applies.
+     */
+    ACCESS_GRANTED("/sounds/access-granted.wav", Settings.Sounds::completion),
+
+    /**
      * An operation completed successfully.
      */
     COMPLETION("/sounds/completion.wav", Settings.Sounds::completion),
