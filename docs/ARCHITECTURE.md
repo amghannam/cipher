@@ -36,7 +36,8 @@ Responsibilities within `ui` are divided as follows:
   inputs without overwriting what the user entered, and `ContainerName` in `service` holds the naming rules.
 - The file browser consists of `FileBrowserPane` for navigation and selection, `FolderTable` for the contents,
   `LocationList` for the starting points, and `NewFolderForm` for creating folders. It never opens a file.
-- `OperationCenter` only publishes the state of the running operation. `CompositionRoot` connects its outcomes to sounds.
+- `OperationCenter` only publishes the state of the running operation. `CompositionRoot` connects its outcomes to
+  sounds.
 
 ## Workflows
 
@@ -71,11 +72,11 @@ Verification performs the same reading steps and discards the contents.
 
 ## Threading
 
-| Thread                    | Work                                                         |
-|:--------------------------|:-------------------------------------------------------------|
-| JavaFX application thread | All interface state, including the activity history          |
-| `cipher-operation`        | One encryption, decryption, or verification at a time        |
-| Virtual threads           | Short queries: queued items, container headers, and folders  |
+| Thread                    | Work                                                        |
+|:--------------------------|:------------------------------------------------------------|
+| JavaFX application thread | All interface state, including the activity history         |
+| `cipher-operation`        | One encryption, decryption, or verification at a time       |
+| Virtual threads           | Short queries: queued items, container headers, and folders |
 
 - `OperationRunner` passes all notifications to the JavaFX thread. Progress is reported at most about every 80 ms.
 - Only one operation runs at a time. Parallel operations would compete for the same drive and complicate the interface.
