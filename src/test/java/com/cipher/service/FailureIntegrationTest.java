@@ -192,7 +192,7 @@ class FailureIntegrationTest {
 
     @Test
     void fileThatChangesDuringEncryptionIsReported() throws IOException {
-        OperationMonitor monitor = new OperationMonitor(new CancellationToken(), progress -> {
+        var monitor = new OperationMonitor(new CancellationToken(), progress -> {
             if (progress.phase() == OperationPhase.DERIVING_KEY) {
                 truncate(source, 10);
             }
@@ -212,7 +212,7 @@ class FailureIntegrationTest {
     }
 
     private static void truncate(Path file, long length) {
-        try (FileChannel channel = FileChannel.open(file, StandardOpenOption.WRITE)) {
+        try (var channel = FileChannel.open(file, StandardOpenOption.WRITE)) {
             channel.truncate(length);
         } catch (IOException e) {
             throw new FileProcessingException(e, file);
@@ -224,7 +224,7 @@ class FailureIntegrationTest {
     }
 
     private static OperationMonitor monitorCancelledDuring(OperationPhase phase) {
-        CancellationToken cancellation = new CancellationToken();
+        var cancellation = new CancellationToken();
         return new OperationMonitor(cancellation, progress -> {
             if (progress.phase() == phase) {
                 cancellation.cancel();

@@ -119,8 +119,7 @@ public final class ShellController {
      */
     public void installShortcuts(Scene scene) {
         for (Screen screen : Screen.values()) {
-            KeyCombination shortcut =
-                    new KeyCodeCombination(SCREEN_KEYS.get(screen.ordinal()), KeyCombination.SHORTCUT_DOWN);
+            var shortcut = new KeyCodeCombination(SCREEN_KEYS.get(screen.ordinal()), KeyCombination.SHORTCUT_DOWN);
             scene.getAccelerators().put(shortcut, () -> show(screen));
         }
 

@@ -46,9 +46,8 @@ final class ServiceFixture {
     }
 
     EncryptionResult encrypt(boolean replaceExisting, OperationMonitor monitor, Path... selection) {
-        try (Passphrase passphrase = Passphrase.copyOf(ContainerFixtures.PASSPHRASE)) {
-            EncryptionRequest request =
-                    new EncryptionRequest(List.of(selection), container, passphrase, replaceExisting);
+        try (var passphrase = Passphrase.copyOf(ContainerFixtures.PASSPHRASE)) {
+            var request = new EncryptionRequest(List.of(selection), container, passphrase, replaceExisting);
             return new EncryptionService(ENGINE, new SourceScanner()).encrypt(request, monitor);
         }
     }
@@ -58,14 +57,14 @@ final class ServiceFixture {
     }
 
     DecryptionResult decrypt(String passphraseText, OperationMonitor monitor) {
-        try (Passphrase passphrase = Passphrase.copyOf(passphraseText)) {
+        try (var passphrase = Passphrase.copyOf(passphraseText)) {
             return new DecryptionService(ENGINE)
                     .decrypt(new DecryptionRequest(container, output, passphrase), monitor);
         }
     }
 
     VerificationResult verify() {
-        try (Passphrase passphrase = Passphrase.copyOf(ContainerFixtures.PASSPHRASE)) {
+        try (var passphrase = Passphrase.copyOf(ContainerFixtures.PASSPHRASE)) {
             return new InspectionService(ENGINE).verify(container, passphrase, monitor());
         }
     }
@@ -87,7 +86,7 @@ final class ServiceFixture {
      * Maps every relative path below a directory to its contents, or to a marker for directories.
      */
     static Map<String, String> contentsOf(Path directory) throws IOException {
-        Map<String, String> contents = new TreeMap<>();
+        var contents = new TreeMap<String, String>();
         try (Stream<Path> files = Files.walk(directory)) {
             for (Path file : files.filter(path -> !path.equals(directory)).toList()) {
                 String name = directory.relativize(file).toString().replace('\\', '/');

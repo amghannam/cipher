@@ -38,7 +38,7 @@ public final class InspectionService {
      * @throws FileProcessingException if the file cannot be read
      */
     public ContainerInspection inspect(Path path) {
-        try (ContainerFile container = ContainerFile.open(engine, path)) {
+        try (var container = ContainerFile.open(engine, path)) {
             try {
                 return new ContainerInspection(path, container.length(), container.readHeader(), null);
             } catch (ContainerFormatException e) {
@@ -57,14 +57,14 @@ public final class InspectionService {
      * @throws CipherException if the container is not authentic, or the operation fails or is cancelled
      */
     public VerificationResult verify(Path path, Passphrase passphrase, OperationMonitor monitor) {
-        try (ContainerFile container = ContainerFile.open(engine, path)) {
+        try (var container = ContainerFile.open(engine, path)) {
             monitor.enterPhase(OperationPhase.DERIVING_KEY);
             ContainerReader reader = container.unlock(passphrase);
             Manifest manifest = reader.manifest();
 
             monitor.startProcessing(manifest.totalSize());
-            Endpoint<OutputStream> discarded = new Endpoint<>(OutputStream.nullOutputStream(), path);
-            ContentCopier copier = new ContentCopier(monitor);
+            var discarded = new Endpoint<OutputStream>(OutputStream.nullOutputStream(), path);
+            var copier = new ContentCopier(monitor);
             if (!copier.copy(new Endpoint<>(reader.contents(), path), discarded, manifest.totalSize())) {
                 throw new ContainerFormatException(ContainerProblem.TRUNCATED);
             }

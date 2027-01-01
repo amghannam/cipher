@@ -45,15 +45,15 @@ public final class Dialogs {
      * @return {@code true} if the user confirmed
      */
     public boolean confirm(String question, String consequence, String action) {
-        ButtonType confirmation = new ButtonType(action, ButtonData.OK_DONE);
-        ButtonType refusal = new ButtonType("Go back", ButtonData.CANCEL_CLOSE);
-        Alert alert = new Alert(AlertType.NONE, consequence, refusal, confirmation);
+        var confirmation = new ButtonType(action, ButtonData.OK_DONE);
+        var refusal = new ButtonType("Go back", ButtonData.CANCEL_CLOSE);
+        var alert = new Alert(AlertType.NONE, consequence, refusal, confirmation);
         alert.setHeaderText(question);
         prepare(alert);
 
         // The Enter key must not trigger the action, which cannot be undone.
         ((Button) alert.getDialogPane().lookupButton(confirmation)).setDefaultButton(false);
-        Button refusalButton = (Button) alert.getDialogPane().lookupButton(refusal);
+        var refusalButton = (Button) alert.getDialogPane().lookupButton(refusal);
         refusalButton.setDefaultButton(true);
         refusalButton.requestFocus();
 
@@ -65,8 +65,8 @@ public final class Dialogs {
      * Shows information about the application.
      */
     public void showAbout() {
-        Dialog<Void> dialog = new Dialog<>();
-        AboutPane content = new AboutPane();
+        var dialog = new Dialog<Void>();
+        var content = new AboutPane();
         dialog.getDialogPane().setContent(content);
         dialog.getDialogPane().getButtonTypes().add(new ButtonType("Close", ButtonData.CANCEL_CLOSE));
         prepare(dialog);
@@ -102,7 +102,7 @@ public final class Dialogs {
     }
 
     private List<Path> browse(BrowserMode mode, Path start) {
-        FileBrowserPane browser = new FileBrowserPane(mode);
+        var browser = new FileBrowserPane(mode);
         Dialog<List<Path>> dialog = createBrowserDialog(mode, browser);
         browser.open(Files.isDirectory(start) ? start : BrowserLocation.home());
 
@@ -112,8 +112,8 @@ public final class Dialogs {
     }
 
     private Dialog<List<Path>> createBrowserDialog(BrowserMode mode, FileBrowserPane browser) {
-        ButtonType action = new ButtonType(mode.action(), ButtonData.OK_DONE);
-        Dialog<List<Path>> dialog = new Dialog<>();
+        var action = new ButtonType(mode.action(), ButtonData.OK_DONE);
+        var dialog = new Dialog<List<Path>>();
         dialog.setHeaderText(mode.title());
         dialog.setResizable(true);
         dialog.setResultConverter(choice -> choice == action ? browser.selection() : List.of());

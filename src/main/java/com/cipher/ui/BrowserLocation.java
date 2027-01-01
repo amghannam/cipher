@@ -23,7 +23,7 @@ record BrowserLocation(String name, Path path) {
      * @return the locations in display order
      */
     static List<BrowserLocation> findAll() {
-        List<BrowserLocation> locations = new ArrayList<>();
+        var locations = new ArrayList<BrowserLocation>();
         personalFolders()
                 .filter(candidate -> Files.isDirectory(candidate.path()))
                 .filter(candidate -> locations.stream().noneMatch(candidate::duplicates))
@@ -50,7 +50,7 @@ record BrowserLocation(String name, Path path) {
      */
     private static Stream<BrowserLocation> personalFolders() {
         Path home = home();
-        FileSystemView system = FileSystemView.getFileSystemView();
+        var system = FileSystemView.getFileSystemView();
 
         // Windows may redirect these folders, for example to OneDrive. Other systems report the home folder instead.
         return Stream.of(

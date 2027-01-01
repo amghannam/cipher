@@ -30,7 +30,7 @@ public final class PassphraseField extends VBox {
      * Creates an empty field that masks its text.
      */
     public PassphraseField() {
-        HBox row = new HBox(input, createVisibilityToggle());
+        var row = new HBox(input, createVisibilityToggle());
         row.getStyleClass().add("input-group");
         HBox.setHgrow(input, Priority.ALWAYS);
         capsLockWarning.getStyleClass().add("warning-text");
@@ -116,7 +116,7 @@ public final class PassphraseField extends VBox {
     }
 
     private ToggleButton createVisibilityToggle() {
-        Region eye = new Region();
+        var eye = new Region();
         eye.getStyleClass().addAll("icon", "icon-eye");
         visibility.setGraphic(eye);
         visibility.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);

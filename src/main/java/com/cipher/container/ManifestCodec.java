@@ -95,7 +95,7 @@ public final class ManifestCodec {
         int count = input.readInt();
         requireWithinLimit(Integer.toUnsignedLong(count), MAXIMUM_ENTRIES);
 
-        List<ManifestEntry> entries = new ArrayList<>();
+        var entries = new ArrayList<ManifestEntry>();
         long consumed = Integer.BYTES;
         for (int i = 0; i < count; i++) {
             ManifestEntry entry = readEntry(input);
@@ -108,13 +108,13 @@ public final class ManifestCodec {
     }
 
     private static ManifestEntry readEntry(DataInputStream input) throws IOException {
-        EntryType type = EntryType.fromIdentifier(input.readUnsignedByte());
+        var type = EntryType.fromIdentifier(input.readUnsignedByte());
         long lastModifiedMillis = input.readLong();
         long size = input.readLong();
         int pathLength = input.readUnsignedShort();
         requireWithinLimit(pathLength, EntryPath.MAXIMUM_LENGTH_BYTES);
 
-        byte[] encodedPath = new byte[pathLength];
+        var encodedPath = new byte[pathLength];
         input.readFully(encodedPath);
         String path = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(encodedPath)).toString();
         return new ManifestEntry(type, EntryPath.parse(path), size, lastModifiedMillis);

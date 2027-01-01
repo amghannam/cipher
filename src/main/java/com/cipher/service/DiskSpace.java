@@ -43,7 +43,7 @@ final class DiskSpace {
      * @return the exception to throw
      */
     static FileProcessingException explainWriteFailure(IOException failure, Path output) {
-        FileProblem problem = FileProblem.classify(failure);
+        var problem = FileProblem.classify(failure);
         boolean exhausted = problem == FileProblem.INPUT_OUTPUT_FAILURE && isExhausted(output.getParent());
         return new FileProcessingException(exhausted ? FileProblem.INSUFFICIENT_SPACE : problem, output, failure);
     }

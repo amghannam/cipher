@@ -15,8 +15,7 @@ class ApplicationDirectoriesTest {
     void windowsUsesApplicationDataVariables() {
         Map<String, String> environment = Map.of("APPDATA", "roaming", "LOCALAPPDATA", "local");
 
-        ApplicationDirectories directories =
-                ApplicationDirectories.resolve("Windows 11", HOME, environment::get);
+        var directories = ApplicationDirectories.resolve("Windows 11", HOME, environment::get);
 
         assertEquals(Path.of("roaming", "CIPHER"), directories.configuration());
         assertEquals(Path.of("local", "CIPHER", "logs"), directories.logs());
@@ -24,7 +23,7 @@ class ApplicationDirectoriesTest {
 
     @Test
     void linuxFallsBackToHomeDirectory() {
-        ApplicationDirectories directories = ApplicationDirectories.resolve("Linux", HOME, _ -> null);
+        var directories = ApplicationDirectories.resolve("Linux", HOME, _ -> null);
 
         assertEquals(HOME.resolve(".config/cipher"), directories.configuration());
         assertEquals(HOME.resolve(".local/state/cipher/logs"), directories.logs());

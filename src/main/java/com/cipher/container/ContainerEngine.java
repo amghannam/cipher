@@ -62,11 +62,11 @@ public final class ContainerEngine {
      * @throws IOException if the destination fails
      */
     public ContainerWriter create(OutputStream output, Passphrase passphrase, Manifest manifest) throws IOException {
-        byte[] salt = new byte[ContainerHeaderCodec.SALT_LENGTH_BYTES];
+        var salt = new byte[ContainerHeaderCodec.SALT_LENGTH_BYTES];
         random.nextBytes(salt);
 
         try (ContainerKeys keys = keyDeriver.derive(passphrase, salt, policy.preferredIterations())) {
-            ContainerHeader header = new ContainerHeader(policy.preferredIterations(), salt, keys.commitment());
+            var header = new ContainerHeader(policy.preferredIterations(), salt, keys.commitment());
             byte[] encodedHeader = headerCodec.encode(header);
             output.write(encodedHeader);
             OutputStream payload = new PayloadCipher(keys).encryptTo(new UnclosedOutputStream(output), encodedHeader);

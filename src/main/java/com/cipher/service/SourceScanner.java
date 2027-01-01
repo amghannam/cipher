@@ -40,9 +40,9 @@ public final class SourceScanner {
      * @throws FileProcessingException if an item cannot be read or stored
      */
     public SourceTree scan(List<Path> selections, CancellationToken cancellation) {
-        Scan scan = new Scan(cancellation);
+        var scan = new Scan(cancellation);
         selections.forEach(scan::addSelection);
-        Manifest manifest = new Manifest(scan.entries);
+        var manifest = new Manifest(scan.entries);
 
         if (!ManifestCodec.isWithinLimits(manifest)) {
             throw new FileProcessingException(FileProblem.TOO_MANY_ENTRIES, selections.getFirst());
@@ -68,7 +68,7 @@ public final class SourceScanner {
 
         private void addSelection(Path selection) {
             Path source = selection.toAbsolutePath().normalize();
-            FileKind kind = FileKind.of(source, attributesOf(source));
+            var kind = FileKind.of(source, attributesOf(source));
             requireStorable(source, kind);
             add(source, EntryPath.parse(reserveName(source.getFileName().toString(), kind)));
         }
@@ -110,7 +110,7 @@ public final class SourceScanner {
 
         private void addFile(Path source, EntryPath path, BasicFileAttributes attributes) {
             long lastModified = attributes.lastModifiedTime().toMillis();
-            ManifestEntry entry = new ManifestEntry(EntryType.FILE, path, attributes.size(), lastModified);
+            var entry = new ManifestEntry(EntryType.FILE, path, attributes.size(), lastModified);
             entries.add(entry);
             files.add(new SourceFile(source, entry));
         }
@@ -119,7 +119,7 @@ public final class SourceScanner {
             long lastModified = attributes.lastModifiedTime().toMillis();
             entries.add(new ManifestEntry(EntryType.DIRECTORY, path, 0, lastModified));
 
-            Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+            var names = new TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
             for (Path child : childrenOf(source)) {
                 if (!names.add(child.getFileName().toString())) {
                     throw new FileProcessingException(FileProblem.DUPLICATE_NAME, child);
@@ -138,7 +138,7 @@ public final class SourceScanner {
         }
 
         private static List<Path> childrenOf(Path directory) {
-            List<Path> children = new ArrayList<>();
+            var children = new ArrayList<Path>();
             try (DirectoryStream<Path> stream = Files.newDirectoryStream(directory)) {
                 stream.forEach(children::add);
             } catch (DirectoryIteratorException e) {

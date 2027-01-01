@@ -30,7 +30,7 @@ public final class ViewLoader {
      * @throws UncheckedIOException if the view is missing or malformed
      */
     public FXMLLoader load(String resource) {
-        FXMLLoader loader = new FXMLLoader(ViewLoader.class.getResource(resource));
+        var loader = new FXMLLoader(ViewLoader.class.getResource(resource));
         loader.setControllerFactory(controllerFactory);
         load(loader);
         return loader;
@@ -44,7 +44,7 @@ public final class ViewLoader {
      * @throws UncheckedIOException if the view is missing or malformed
      */
     static void loadInto(Parent control, String resource) {
-        FXMLLoader loader = new FXMLLoader(ViewLoader.class.getResource(resource));
+        var loader = new FXMLLoader(ViewLoader.class.getResource(resource));
         loader.setRoot(control);
         loader.setController(control);
         load(loader);

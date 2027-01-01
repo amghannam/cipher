@@ -50,7 +50,7 @@ public final class FolderTable extends TableView<FolderEntry> {
                 Comparator.comparingLong(FolderEntry::size));
         size.getStyleClass().add("numeric");
 
-        SortedList<FolderEntry> sorted = new SortedList<>(matches);
+        var sorted = new SortedList<FolderEntry>(matches);
         sorted.comparatorProperty().bind(Bindings.createObjectBinding(
                 () -> FOLDERS_FIRST.thenComparing(Objects.requireNonNullElse(getComparator(), BY_NAME)),
                 comparatorProperty()));
@@ -101,7 +101,7 @@ public final class FolderTable extends TableView<FolderEntry> {
     }
 
     private TableRow<FolderEntry> createRow() {
-        TableRow<FolderEntry> row = new TableRow<>();
+        var row = new TableRow<FolderEntry>();
         row.setOnMouseClicked(event -> {
             if (row.isEmpty()) {
                 getSelectionModel().clearSelection();
@@ -114,7 +114,7 @@ public final class FolderTable extends TableView<FolderEntry> {
 
     private static TableColumn<FolderEntry, FolderEntry> createColumn(
             String title, Function<FolderEntry, String> text, Comparator<FolderEntry> order) {
-        TableColumn<FolderEntry, FolderEntry> column = new TableColumn<>(title);
+        var column = new TableColumn<FolderEntry, FolderEntry>(title);
         column.setCellValueFactory(features -> new SimpleObjectProperty<>(features.getValue()));
         column.setCellFactory(_ -> new TextCell(text));
         column.setComparator(order);

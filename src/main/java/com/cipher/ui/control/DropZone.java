@@ -32,11 +32,11 @@ public final class DropZone extends Button {
      * Creates a drop zone.
      */
     public DropZone() {
-        Region symbol = new Region();
+        var symbol = new Region();
         symbol.getStyleClass().addAll("icon", "icon-drop");
         title.getStyleClass().add("drop-zone-title");
         description.getStyleClass().add("drop-zone-description");
-        VBox content = new VBox(CONTENT_SPACING, symbol, title, description);
+        var content = new VBox(CONTENT_SPACING, symbol, title, description);
         content.setAlignment(Pos.CENTER);
 
         setGraphic(content);

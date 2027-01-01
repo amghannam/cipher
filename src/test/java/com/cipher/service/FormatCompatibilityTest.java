@@ -26,9 +26,9 @@ class FormatCompatibilityTest {
             Files.copy(sample, container);
         }
 
-        ContainerEngine engine = new ContainerEngine(KeyDerivationPolicy.standard());
-        try (Passphrase passphrase = Passphrase.copyOf("compatibility sample")) {
-            DecryptionRequest request = new DecryptionRequest(container, directory, passphrase);
+        var engine = new ContainerEngine(KeyDerivationPolicy.standard());
+        try (var passphrase = Passphrase.copyOf("compatibility sample")) {
+            var request = new DecryptionRequest(container, directory, passphrase);
             Path restored = new DecryptionService(engine).decrypt(request, ServiceFixture.monitor()).directory();
 
             Map<String, String> expected = Map.of(

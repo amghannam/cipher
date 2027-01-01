@@ -128,14 +128,14 @@ final class ContainerHeaderCodec {
             throw new ContainerFormatException(ContainerProblem.UNSUPPORTED_ALGORITHM);
         }
 
-        byte[] salt = new byte[SALT_LENGTH_BYTES];
-        byte[] keyCommitment = new byte[KeyDeriver.KEY_LENGTH_BYTES];
+        var salt = new byte[SALT_LENGTH_BYTES];
+        var keyCommitment = new byte[KeyDeriver.KEY_LENGTH_BYTES];
         fields.get(salt).get(keyCommitment);
         return new ContainerHeader((int) iterations, salt, keyCommitment);
     }
 
     private static int checksum(byte[] encodedHeader) {
-        CRC32 checksum = new CRC32();
+        var checksum = new CRC32();
         checksum.update(encodedHeader, 0, CHECKSUM_OFFSET);
         return (int) checksum.getValue();
     }

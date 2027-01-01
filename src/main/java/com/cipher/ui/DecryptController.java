@@ -84,7 +84,7 @@ public final class DecryptController {
         Path container = selectionController.validContainer().orElseThrow();
         Path destination = directoryField.directory().orElseThrow();
         Passphrase passphrase = passphraseField.copyPassphrase();
-        DecryptionRequest request = new DecryptionRequest(container, destination, passphrase);
+        var request = new DecryptionRequest(container, destination, passphrase);
         operationPane.begin();
         context.operations().start(new OperationTask<>(OperationType.DECRYPTION, monitor -> {
             try (passphrase) {

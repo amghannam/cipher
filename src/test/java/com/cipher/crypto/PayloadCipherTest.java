@@ -95,7 +95,7 @@ class PayloadCipherTest {
     }
 
     private byte[] encrypt(byte[] plaintext) throws IOException {
-        ByteArrayOutputStream ciphertext = new ByteArrayOutputStream();
+        var ciphertext = new ByteArrayOutputStream();
         try (OutputStream stream = cipher.encryptTo(ciphertext, ASSOCIATED_DATA)) {
             stream.write(plaintext);
         }
@@ -110,7 +110,7 @@ class PayloadCipherTest {
     }
 
     private static byte[] randomBytes(int length) {
-        byte[] bytes = new byte[length];
+        var bytes = new byte[length];
         new Random(length).nextBytes(bytes);
         return bytes;
     }

@@ -46,7 +46,7 @@ public final class LocationList extends VBox {
 
     private void show(List<BrowserLocation> found, Consumer<Path> onSelected) {
         for (BrowserLocation location : found) {
-            Button button = new Button(location.name());
+            var button = new Button(location.name());
             button.getStyleClass().addAll("quiet-button", "location");
             button.setMaxWidth(Double.MAX_VALUE);
             button.setUserData(location.path());

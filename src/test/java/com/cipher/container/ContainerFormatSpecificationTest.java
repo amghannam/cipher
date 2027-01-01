@@ -34,20 +34,20 @@ class ContainerFormatSpecificationTest {
 
     @Test
     void containerCanBeDecryptedFromSpecificationAlone() throws IOException, GeneralSecurityException {
-        byte[] contents = new byte[2 * SEGMENT + 12_345];
+        var contents = new byte[2 * SEGMENT + 12_345];
         new Random(1).nextBytes(contents);
         byte[] container = ContainerFixtures.containerWithSingleFile("data.bin", contents);
 
-        ByteBuffer payload = ByteBuffer.wrap(decryptPayload(container));
+        var payload = ByteBuffer.wrap(decryptPayload(container));
 
         assertEquals(1, payload.getInt());
         assertEquals(1, payload.get());
         assertEquals(0, payload.getLong());
         assertEquals(contents.length, payload.getLong());
-        byte[] path = new byte[payload.getShort()];
+        var path = new byte[payload.getShort()];
         payload.get(path);
         assertEquals("data.bin", new String(path, StandardCharsets.UTF_8));
-        byte[] restored = new byte[payload.remaining()];
+        var restored = new byte[payload.remaining()];
         payload.get(restored);
         assertArrayEquals(contents, restored);
     }
@@ -58,16 +58,16 @@ class ContainerFormatSpecificationTest {
         byte[] streamSalt = Arrays.copyOfRange(encrypted, 1, 33);
         byte[] noncePrefix = Arrays.copyOfRange(encrypted, 33, STREAM_HEADER);
         byte[] payloadKey = expand(rootKey(header), "CIPHER v1 payload key".getBytes(StandardCharsets.US_ASCII));
-        SecretKeySpec streamKey = new SecretKeySpec(KDF.getInstance("HKDF-SHA256").deriveData(
+        var streamKey = new SecretKeySpec(KDF.getInstance("HKDF-SHA256").deriveData(
                 HKDFParameterSpec.ofExtract().addIKM(payloadKey).addSalt(streamSalt).thenExpand(header, 32)), "AES");
 
-        ByteArrayOutputStream plaintext = new ByteArrayOutputStream();
+        var plaintext = new ByteArrayOutputStream();
         int start = STREAM_HEADER;
         for (int segment = 0; start < encrypted.length; segment++) {
             int end = Math.min((segment + 1) * SEGMENT, encrypted.length);
-            byte last = (byte) (end == encrypted.length ? 1 : 0);
+            var last = (byte) (end == encrypted.length ? 1 : 0);
             byte[] nonce = ByteBuffer.allocate(12).put(noncePrefix).putInt(segment).put(last).array();
-            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            var cipher = Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.DECRYPT_MODE, streamKey, new GCMParameterSpec(TAG * Byte.SIZE, nonce));
             plaintext.write(cipher.doFinal(encrypted, start, end - start));
             start = end;
@@ -79,12 +79,12 @@ class ContainerFormatSpecificationTest {
     private static byte[] rootKey(byte[] header) throws GeneralSecurityException {
         int iterations = ByteBuffer.wrap(header).getInt(16);
         byte[] salt = Arrays.copyOfRange(header, 20, 52);
-        PBEKeySpec specification = new PBEKeySpec(ContainerFixtures.PASSPHRASE.toCharArray(), salt, iterations, 256);
+        var specification = new PBEKeySpec(ContainerFixtures.PASSPHRASE.toCharArray(), salt, iterations, 256);
         return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(specification).getEncoded();
     }
 
     private static byte[] expand(byte[] rootKey, byte[] label) throws GeneralSecurityException {
-        SecretKeySpec pseudorandomKey = new SecretKeySpec(rootKey, "Generic");
+        var pseudorandomKey = new SecretKeySpec(rootKey, "Generic");
         return KDF.getInstance("HKDF-SHA256").deriveData(HKDFParameterSpec.expandOnly(pseudorandomKey, label, 32));
     }
 }

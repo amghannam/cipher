@@ -16,7 +16,7 @@ class AccessCodeEntryTest {
     @Test
     void onlyOneCombinationIsAccepted() {
         for (int combination = 0; combination < COMBINATIONS; combination++) {
-            String digits = String.format("%04d", combination);
+            var digits = String.format("%04d", combination);
 
             entry.clear();
             enter(digits);

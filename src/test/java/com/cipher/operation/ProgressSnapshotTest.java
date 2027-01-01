@@ -29,7 +29,7 @@ class ProgressSnapshotTest {
 
     @Test
     void unknownAmountOfWorkHasNoFraction() {
-        ProgressSnapshot scanning = new ProgressSnapshot(OperationPhase.SCANNING, 0, 0, Duration.ofSeconds(5));
+        var scanning = new ProgressSnapshot(OperationPhase.SCANNING, 0, 0, Duration.ofSeconds(5));
 
         assertTrue(scanning.fraction().isEmpty());
         assertTrue(scanning.estimatedRemaining().isEmpty());

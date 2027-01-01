@@ -193,7 +193,7 @@ public final class LoginController {
         terminalStatus.show(Tone.SUCCESS, "TERMINAL UNLOCKED");
         sounds.play(SoundCue.ACCESS_GRANTED);
 
-        PauseTransition confirmation = new PauseTransition(CONFIRMATION_TIME);
+        var confirmation = new PauseTransition(CONFIRMATION_TIME);
         confirmation.setOnFinished(_ -> accessGrantedHandler.run());
         confirmation.play();
     }

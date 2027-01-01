@@ -22,7 +22,7 @@ class PassphraseStrengthEstimatorTest {
             "xK9$vQ2!mZ7&pL4@, STRONG"
     })
     void ratingReflectsStructure(String text, PassphraseStrength expected) {
-        try (Passphrase passphrase = Passphrase.copyOf(text)) {
+        try (var passphrase = Passphrase.copyOf(text)) {
             assertEquals(expected, PassphraseStrengthEstimator.estimate(passphrase));
         }
     }

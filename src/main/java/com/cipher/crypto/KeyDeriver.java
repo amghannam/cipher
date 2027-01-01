@@ -56,8 +56,7 @@ public final class KeyDeriver {
      * @return the 256-bit root key
      */
     byte[] stretch(Passphrase passphrase, byte[] salt, int iterations) {
-        PBEKeySpec specification =
-                new PBEKeySpec(passphrase.characters(), salt, iterations, KEY_LENGTH_BYTES * Byte.SIZE);
+        var specification = new PBEKeySpec(passphrase.characters(), salt, iterations, KEY_LENGTH_BYTES * Byte.SIZE);
         try {
             return SecretKeyFactory.getInstance(PASSWORD_ALGORITHM).generateSecret(specification).getEncoded();
         } catch (GeneralSecurityException e) {
@@ -68,7 +67,7 @@ public final class KeyDeriver {
     }
 
     private static byte[] expand(byte[] rootKey, byte[] label) {
-        SecretKeySpec pseudorandomKey = new SecretKeySpec(rootKey, "Generic");
+        var pseudorandomKey = new SecretKeySpec(rootKey, "Generic");
         try {
             return KDF.getInstance(EXPANSION_ALGORITHM)
                     .deriveData(HKDFParameterSpec.expandOnly(pseudorandomKey, label, KEY_LENGTH_BYTES));

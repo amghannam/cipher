@@ -46,11 +46,11 @@ class DialogsTest {
 
     @Test
     void fileBrowserStartsInItsListAndReturnsNothingWhenClosed() throws Exception {
-        CompletableFuture<Boolean> listFocused = new CompletableFuture<>();
-        CompletableFuture<List<Path>> selected = new CompletableFuture<>();
+        var listFocused = new CompletableFuture<Boolean>();
+        var selected = new CompletableFuture<List<Path>>();
 
         Platform.runLater(() -> {
-            Stage owner = new Stage();
+            var owner = new Stage();
             owner.setScene(new Scene(new Pane()));
             owner.show();
             Platform.runLater(() -> {
@@ -67,9 +67,9 @@ class DialogsTest {
     }
 
     private static boolean answer(Consumer<Scene> response) throws Exception {
-        CompletableFuture<Boolean> answer = new CompletableFuture<>();
+        var answer = new CompletableFuture<Boolean>();
         Platform.runLater(() -> {
-            Stage owner = new Stage();
+            var owner = new Stage();
             owner.setScene(new Scene(new Pane()));
             owner.show();
             Platform.runLater(() -> response.accept(dialogOwnedBy(owner))); // Runs while the dialog blocks.

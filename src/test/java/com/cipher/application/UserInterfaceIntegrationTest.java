@@ -83,9 +83,9 @@ class UserInterfaceIntegrationTest {
         FXMLLoader view = load("/fxml/encrypt.fxml");
 
         FxToolkit.run(() -> {
-            EncryptionQueueController queue = (EncryptionQueueController) view.getNamespace().get("queueController");
-            TextField name = (TextField) view.getNamespace().get("nameField");
-            DirectoryField destination = (DirectoryField) view.getNamespace().get("directoryField");
+            var queue = (EncryptionQueueController) view.getNamespace().get("queueController");
+            var name = (TextField) view.getNamespace().get("nameField");
+            var destination = (DirectoryField) view.getNamespace().get("directoryField");
             queue.add(List.of(source));
             passphraseInputs(view).forEach(input -> input.setText(PASSPHRASE));
             name.setText("Other");
@@ -106,8 +106,7 @@ class UserInterfaceIntegrationTest {
         Path container = directory.resolve("sample.cph");
         Files.copy(Path.of("src/test/resources/containers/sample-v1.cph"), container);
         FXMLLoader view = load(resource);
-        ContainerSelectionController selection =
-                (ContainerSelectionController) view.getNamespace().get("selectionController");
+        var selection = (ContainerSelectionController) view.getNamespace().get("selectionController");
         FxToolkit.run(() -> selection.select(container));
         FxToolkit.await(() -> selection.inspectionProperty().isNotNull());
 
@@ -129,11 +128,11 @@ class UserInterfaceIntegrationTest {
         long end = System.currentTimeMillis() + 60_000;
         Files.writeString(directory.resolve("config/login.json"), "{\"lockedUntilMillis\": " + end + "}");
         FXMLLoader view = load("/fxml/login.fxml");
-        AtomicBoolean exited = new AtomicBoolean();
+        var exited = new AtomicBoolean();
 
         FxToolkit.run(() -> {
             view.<LoginController>getController().setOnExit(() -> exited.set(true));
-            Button exit = (Button) view.<Parent>getRoot().lookup(".quiet-button");
+            var exit = (Button) view.<Parent>getRoot().lookup(".quiet-button");
             assertFalse(exit.isDisabled());
             exit.fire();
         });
@@ -146,7 +145,7 @@ class UserInterfaceIntegrationTest {
         Files.createDirectory(directory.resolve("notes")); // Forces a numbered name for the restored folder.
         FXMLLoader view = load("/fxml/encrypt.fxml");
         FxToolkit.run(() -> {
-            EncryptionQueueController queue = (EncryptionQueueController) view.getNamespace().get("queueController");
+            var queue = (EncryptionQueueController) view.getNamespace().get("queueController");
             queue.add(List.of(source));
             passphraseInputs(view).forEach(input -> input.setText(PASSPHRASE));
         });

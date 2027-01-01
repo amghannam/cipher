@@ -43,7 +43,7 @@ final class MaskedTextField extends PasswordField {
          */
         @Override
         protected String maskText(String text) {
-            MaskedTextField field = (MaskedTextField) getSkinnable();
+            var field = (MaskedTextField) getSkinnable();
             if (field == null) {
                 return "";
             }

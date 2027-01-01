@@ -263,7 +263,7 @@ final class FileBrowserPane extends VBox {
         event.consume();
         String text = pathField.getText().strip().replace("\"", ""); // Windows copies paths with quotation marks.
         try {
-            Path path = Path.of(text);
+            var path = Path.of(text);
             if (path.isAbsolute()) {
                 open(path);
                 return;

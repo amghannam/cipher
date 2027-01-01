@@ -44,12 +44,12 @@ public final class ContainerFixtures {
     }
 
     public static byte[] containerWithPayload(PayloadAuthor author) throws IOException {
-        byte[] salt = new byte[ContainerHeaderCodec.SALT_LENGTH_BYTES];
+        var salt = new byte[ContainerHeaderCodec.SALT_LENGTH_BYTES];
         int iterations = FAST_POLICY.preferredIterations();
-        try (Passphrase passphrase = Passphrase.copyOf(PASSPHRASE);
+        try (var passphrase = Passphrase.copyOf(PASSPHRASE);
              ContainerKeys keys = new KeyDeriver().derive(passphrase, salt, iterations)) {
             byte[] header = HEADER_CODEC.encode(new ContainerHeader(iterations, salt, keys.commitment()));
-            ByteArrayOutputStream container = new ByteArrayOutputStream();
+            var container = new ByteArrayOutputStream();
             container.write(header);
             try (OutputStream encrypted = new PayloadCipher(keys).encryptTo(container, header)) {
                 author.write(new DataOutputStream(encrypted));
@@ -82,9 +82,9 @@ public final class ContainerFixtures {
     }
 
     static byte[] containerWithSingleFile(String name, byte[] contents) throws IOException {
-        Manifest manifest = new Manifest(List.of(file(name, contents.length)));
-        ByteArrayOutputStream container = new ByteArrayOutputStream();
-        try (Passphrase passphrase = Passphrase.copyOf(PASSPHRASE)) {
+        var manifest = new Manifest(List.of(file(name, contents.length)));
+        var container = new ByteArrayOutputStream();
+        try (var passphrase = Passphrase.copyOf(PASSPHRASE)) {
             ContainerWriter writer = new ContainerEngine(FAST_POLICY).create(container, passphrase, manifest);
             writer.contents().write(contents);
             writer.finish();
@@ -94,9 +94,9 @@ public final class ContainerFixtures {
     }
 
     static ContainerReader open(byte[] container, String passphraseText) throws IOException {
-        ContainerEngine engine = new ContainerEngine(FAST_POLICY);
-        ByteArrayInputStream input = new ByteArrayInputStream(container);
-        try (Passphrase passphrase = Passphrase.copyOf(passphraseText)) {
+        var engine = new ContainerEngine(FAST_POLICY);
+        var input = new ByteArrayInputStream(container);
+        try (var passphrase = Passphrase.copyOf(passphraseText)) {
             ContainerHeader header = engine.readHeader(input, container.length);
             return engine.open(header, passphrase, EncryptedPayload.following(input, container.length));
         }

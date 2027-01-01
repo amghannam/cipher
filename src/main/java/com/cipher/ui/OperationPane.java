@@ -154,7 +154,7 @@ public final class OperationPane extends VBox {
     }
 
     private static String describe(ProgressSnapshot progress) {
-        List<String> parts = new ArrayList<>();
+        var parts = new ArrayList<String>();
         parts.add(DisplayFormat.bytes(progress.processedBytes()) + " of " + DisplayFormat.bytes(progress.totalBytes()));
         parts.add("Elapsed " + DisplayFormat.duration(progress.elapsed()));
         progress.bytesPerSecond().ifPresent(rate -> parts.add(DisplayFormat.bytes(Math.round(rate)) + "/s"));

@@ -43,7 +43,7 @@ class ContainerEngineTest {
     void containerRevealsNeitherNamesNorContents() throws IOException {
         byte[] container = ContainerFixtures.containerWithSingleFile("note.txt", CONTENTS);
 
-        String visible = new String(container, StandardCharsets.ISO_8859_1);
+        var visible = new String(container, StandardCharsets.ISO_8859_1);
 
         assertFalse(visible.contains("note.txt"));
         assertFalse(visible.contains("private"));
@@ -52,7 +52,7 @@ class ContainerEngineTest {
     @Test
     void predictedLengthMatchesActualLength() throws IOException {
         byte[] container = ContainerFixtures.containerWithSingleFile("note.txt", CONTENTS);
-        Manifest manifest = new Manifest(List.of(ContainerFixtures.file("note.txt", CONTENTS.length)));
+        var manifest = new Manifest(List.of(ContainerFixtures.file("note.txt", CONTENTS.length)));
 
         assertEquals(container.length, ContainerEngine.containerLength(manifest));
     }
@@ -82,7 +82,7 @@ class ContainerEngineTest {
         for (int offset = 0; offset < 84; offset++) {
             byte[] forged = container.clone();
             forged[offset] ^= 1;
-            CRC32 checksum = new CRC32();
+            var checksum = new CRC32();
             checksum.update(forged, 0, 84);
             ByteBuffer.wrap(forged).putInt(84, (int) checksum.getValue());
 
@@ -101,10 +101,10 @@ class ContainerEngineTest {
 
     @Test
     void abandonedWriterLeavesRejectedContainer() throws IOException {
-        Manifest manifest = new Manifest(List.of(ContainerFixtures.file("note.txt", CONTENTS.length)));
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
-        try (Passphrase passphrase = Passphrase.copyOf(ContainerFixtures.PASSPHRASE)) {
-            ContainerEngine engine = new ContainerEngine(ContainerFixtures.FAST_POLICY);
+        var manifest = new Manifest(List.of(ContainerFixtures.file("note.txt", CONTENTS.length)));
+        var output = new ByteArrayOutputStream();
+        try (var passphrase = Passphrase.copyOf(ContainerFixtures.PASSPHRASE)) {
+            var engine = new ContainerEngine(ContainerFixtures.FAST_POLICY);
             engine.create(output, passphrase, manifest).contents().write(CONTENTS);
         }
 

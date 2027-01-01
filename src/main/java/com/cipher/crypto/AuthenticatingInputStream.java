@@ -20,7 +20,7 @@ final class AuthenticatingInputStream extends FilterInputStream {
 
     @Override
     public int read() throws IOException {
-        byte[] single = new byte[1];
+        var single = new byte[1];
         return read(single, 0, 1) < 0 ? -1 : Byte.toUnsignedInt(single[0]);
     }
 

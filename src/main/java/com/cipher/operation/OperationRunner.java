@@ -54,9 +54,9 @@ public final class OperationRunner implements AutoCloseable {
             throw new IllegalStateException("Another operation is active");
         }
 
-        CancellationToken cancellation = new CancellationToken();
+        var cancellation = new CancellationToken();
         activeOperation = cancellation;
-        ActivityRecord pending = ActivityRecord.pending(nextId++, task.type(), clock.instant());
+        var pending = ActivityRecord.pending(nextId++, task.type(), clock.instant());
         history.store(pending);
         worker.execute(() -> run(task, observer, new Execution(pending, cancellation)));
     }
@@ -100,7 +100,7 @@ public final class OperationRunner implements AutoCloseable {
             OperationTask<T> task, OperationObserver<T> observer, Execution execution) {
         ActivityRecord running = execution.pending().started(clock.instant());
         observerThread.execute(() -> history.store(running));
-        OperationMonitor monitor = new OperationMonitor(
+        var monitor = new OperationMonitor(
                 execution.cancellation(), progress -> observerThread.execute(() -> observer.onProgress(progress)));
         try {
             T result = task.work().perform(monitor);
@@ -108,7 +108,7 @@ public final class OperationRunner implements AutoCloseable {
         } catch (OperationCancelledException _) {
             finish(running.cancelled(clock.instant()), observer::onCancelled);
         } catch (Throwable e) { // The observer must learn about every failure, including errors.
-            FailureDescription description = FailureDescription.of(e);
+            var description = FailureDescription.of(e);
             finish(running.failed(clock.instant(), description.summary()), () -> observer.onFailure(description));
             LOGGER.warn("{} failed: {}", task.type(), FailureTrace.of(e));
         }

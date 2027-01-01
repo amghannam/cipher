@@ -21,7 +21,7 @@ public record ApplicationInfo(String version) {
      * @throws UncheckedIOException if the build is incomplete
      */
     public static ApplicationInfo load() {
-        Properties properties = new Properties();
+        var properties = new Properties();
         try (InputStream input = ApplicationInfo.class.getResourceAsStream(RESOURCE)) {
             properties.load(input);
         } catch (IOException e) {

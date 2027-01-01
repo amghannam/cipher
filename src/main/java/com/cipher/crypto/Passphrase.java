@@ -37,7 +37,7 @@ public final class Passphrase implements AutoCloseable {
         CharSequence normalized = Normalizer.isNormalized(text, Normalizer.Form.NFC)
                 ? text
                 : Normalizer.normalize(text, Normalizer.Form.NFC);
-        char[] characters = new char[normalized.length()];
+        var characters = new char[normalized.length()];
         for (int i = 0; i < characters.length; i++) {
             characters[i] = normalized.charAt(i);
         }

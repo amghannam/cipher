@@ -14,7 +14,7 @@ class ManifestTest {
 
     @Test
     void totalSizeSumsAllFiles() {
-        Manifest manifest = new Manifest(List.of(directory("d"), file("d/a", 3), file("b", 4)));
+        var manifest = new Manifest(List.of(directory("d"), file("d/a", 3), file("b", 4)));
 
         assertEquals(7, manifest.totalSize());
     }

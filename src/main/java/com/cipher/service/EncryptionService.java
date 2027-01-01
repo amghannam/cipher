@@ -51,7 +51,7 @@ public final class EncryptionService {
         requireSeparateOutput(tree, request.output());
 
         // The scan comes first because the output may be located inside a selected directory.
-        try (PendingFile pending = PendingFile.create(request.output(), request.replaceExisting())) {
+        try (var pending = PendingFile.create(request.output(), request.replaceExisting())) {
             Manifest manifest = tree.manifest();
             DiskSpace.require(request.output().getParent(), ContainerEngine.containerLength(manifest));
             writeContainer(request, tree, new Output(pending, monitor));
@@ -68,7 +68,7 @@ public final class EncryptionService {
             ContainerWriter writer =
                     engine.create(output.file().stream(), request.passphrase(), tree.manifest());
             output.monitor().startProcessing(tree.manifest().totalSize());
-            ContentCopier copier = new ContentCopier(output.monitor());
+            var copier = new ContentCopier(output.monitor());
             for (SourceFile file : tree.files()) {
                 copyFile(file, new Endpoint<>(writer.contents(), request.output()), copier);
             }

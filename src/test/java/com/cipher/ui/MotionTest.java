@@ -65,7 +65,7 @@ class MotionTest {
 
     @Test
     void ambientAnimationDoesNotKeepRemovedViewInMemory() throws Exception {
-        WeakReference<Node> removed = new WeakReference<>(FxToolkit.call(() -> show(new Region(), Motion::breathe)));
+        var removed = new WeakReference<Node>(FxToolkit.call(() -> show(new Region(), Motion::breathe)));
         FxToolkit.await(() -> removed.get().opacityProperty().map(opacity -> opacity.doubleValue() < 1));
 
         FxToolkit.run(() -> stage.getScene().setRoot(new Pane()));

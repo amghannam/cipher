@@ -3,7 +3,6 @@ package com.cipher.service;
 import com.cipher.exception.ContainerProblem;
 import java.io.BufferedOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
@@ -76,7 +75,7 @@ class RoundTripIntegrationTest {
 
     @Test
     void modificationTimesAreRestored() throws IOException {
-        FileTime time = FileTime.fromMillis(1_500_000_000_000L);
+        var time = FileTime.fromMillis(1_500_000_000_000L);
         Path file = fixture.writeSource("docs/a.txt", "a");
         Files.setLastModifiedTime(file, time);
         Files.setLastModifiedTime(file.getParent(), time);
@@ -128,9 +127,9 @@ class RoundTripIntegrationTest {
     }
 
     private static void writeRandomFile(Path file) throws IOException {
-        Random random = new Random(1);
-        byte[] chunk = new byte[CHUNK_BYTES];
-        try (OutputStream output = new BufferedOutputStream(Files.newOutputStream(file))) {
+        var random = new Random(1);
+        var chunk = new byte[CHUNK_BYTES];
+        try (var output = new BufferedOutputStream(Files.newOutputStream(file))) {
             for (long written = 0; written < LARGE_FILE_BYTES; written += CHUNK_BYTES) {
                 random.nextBytes(chunk);
                 output.write(chunk);

@@ -34,7 +34,7 @@ class OperationPaneTest {
             ((Button) pane.lookup("#openButton")).fire();
         });
 
-        Label status = (Label) find(pane, "#status");
+        var status = (Label) find(pane, "#status");
         FxToolkit.await(() -> status.textProperty().map("This folder no longer exists."::equals));
 
         String details = ((Label) find(pane, "#details")).getText();

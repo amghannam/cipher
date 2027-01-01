@@ -13,8 +13,8 @@ class PassphraseTest {
 
     @Test
     void composedAndDecomposedCharactersMatch() {
-        try (Passphrase composed = Passphrase.copyOf("caf\u00E9");
-             Passphrase decomposed = Passphrase.copyOf("cafe\u0301")) {
+        try (var composed = Passphrase.copyOf("caf\u00E9");
+             var decomposed = Passphrase.copyOf("cafe\u0301")) {
 
             assertTrue(composed.matches(decomposed));
         }
@@ -22,22 +22,22 @@ class PassphraseTest {
 
     @Test
     void comparisonIsCaseSensitive() {
-        try (Passphrase lower = Passphrase.copyOf("secret"); Passphrase upper = Passphrase.copyOf("Secret")) {
+        try (var lower = Passphrase.copyOf("secret"); var upper = Passphrase.copyOf("Secret")) {
             assertFalse(lower.matches(upper));
         }
     }
 
     @Test
     void lengthCountsCodePoints() {
-        try (Passphrase passphrase = Passphrase.copyOf("ab\uD83D\uDD12")) {
+        try (var passphrase = Passphrase.copyOf("ab\uD83D\uDD12")) {
             assertEquals(3, passphrase.length());
         }
     }
 
     @Test
     void minimumLengthIsInclusive() {
-        try (Passphrase tooShort = Passphrase.copyOf("a".repeat(Passphrase.MINIMUM_LENGTH - 1));
-             Passphrase longEnough = Passphrase.copyOf("a".repeat(Passphrase.MINIMUM_LENGTH))) {
+        try (var tooShort = Passphrase.copyOf("a".repeat(Passphrase.MINIMUM_LENGTH - 1));
+             var longEnough = Passphrase.copyOf("a".repeat(Passphrase.MINIMUM_LENGTH))) {
 
             assertFalse(tooShort.meetsMinimumLength());
             assertTrue(longEnough.meetsMinimumLength());
@@ -46,7 +46,7 @@ class PassphraseTest {
 
     @Test
     void closingOverwritesCharactersAndPreventsUse() {
-        Passphrase passphrase = Passphrase.copyOf("secret");
+        var passphrase = Passphrase.copyOf("secret");
         char[] buffer = passphrase.characters();
 
         passphrase.close();

@@ -25,9 +25,9 @@ public final class DirectoryField extends HBox {
      * Creates an empty field.
      */
     public DirectoryField() {
-        Region folder = new Region();
+        var folder = new Region();
         folder.getStyleClass().addAll("icon", "icon-folder");
-        Button browse = new Button();
+        var browse = new Button();
         browse.setGraphic(folder);
         browse.getStyleClass().add("icon-button");
         browse.setTooltip(new Tooltip("Select a folder"));

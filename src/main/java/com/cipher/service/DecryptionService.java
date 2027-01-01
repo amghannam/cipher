@@ -50,7 +50,7 @@ public final class DecryptionService {
      * @throws CipherException if the operation fails or is cancelled, in which case no output remains
      */
     public DecryptionResult decrypt(DecryptionRequest request, OperationMonitor monitor) {
-        try (ContainerFile container = ContainerFile.open(engine, request.container())) {
+        try (var container = ContainerFile.open(engine, request.container())) {
             monitor.enterPhase(OperationPhase.DERIVING_KEY);
             return restore(container, request, monitor);
         }
@@ -60,7 +60,7 @@ public final class DecryptionService {
             ContainerFile container, DecryptionRequest request, OperationMonitor monitor) {
         ContainerReader reader = container.unlock(request.passphrase());
         Manifest manifest = reader.manifest();
-        try (StagingDirectory staging = StagingDirectory.create(request.destination())) {
+        try (var staging = StagingDirectory.create(request.destination())) {
             DiskSpace.require(request.destination(), manifest.totalSize());
 
             monitor.startProcessing(manifest.totalSize());
@@ -75,7 +75,7 @@ public final class DecryptionService {
     }
 
     private static void restoreEntries(ContainerReader reader, Path container, Target target) {
-        Endpoint<InputStream> contents = new Endpoint<>(reader.contents(), container);
+        var contents = new Endpoint<InputStream>(reader.contents(), container);
         for (ManifestEntry entry : reader.manifest().entries()) {
             Path output = resolve(entry, target.directory());
             try {

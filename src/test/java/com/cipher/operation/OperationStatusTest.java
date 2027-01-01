@@ -32,7 +32,7 @@ class OperationStatusTest {
 
     @Test
     void recordMeasuresDurationAcrossTransitions() {
-        ActivityRecord pending = ActivityRecord.pending(1, OperationType.ENCRYPTION, START);
+        var pending = ActivityRecord.pending(1, OperationType.ENCRYPTION, START);
 
         ActivityRecord cancelled = pending.started(START.plusSeconds(1)).cancelled(START.plusSeconds(5));
 
@@ -42,7 +42,7 @@ class OperationStatusTest {
 
     @Test
     void recordRejectsInvalidTransition() {
-        ActivityRecord pending = ActivityRecord.pending(1, OperationType.ENCRYPTION, START);
+        var pending = ActivityRecord.pending(1, OperationType.ENCRYPTION, START);
 
         assertThrows(IllegalStateException.class, () -> pending.cancelled(START));
     }

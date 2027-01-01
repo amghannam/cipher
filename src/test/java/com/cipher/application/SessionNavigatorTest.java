@@ -133,7 +133,7 @@ class SessionNavigatorTest {
     void excessiveLockoutIsShortenedOnDisk() throws Exception {
         closeWindow();
         long tomorrow = System.currentTimeMillis() + Duration.ofDays(1).toMillis();
-        LoginAttemptStore store = new LoginAttemptStore(directory);
+        var store = new LoginAttemptStore(directory);
         store.save(new LoginAttempts(0, tomorrow));
 
         showLogin();
@@ -155,7 +155,7 @@ class SessionNavigatorTest {
 
         signIn();
 
-        Label filename = (Label) find("#filename");
+        var filename = (Label) find("#filename");
         FxToolkit.await(() -> filename.textProperty().map("sample-v1.cph"::equals));
         assertTrue(FxToolkit.call(() -> stage.getScene().getFocusOwner().getStyleClass().contains("password-field")));
     }
@@ -178,7 +178,7 @@ class SessionNavigatorTest {
     void applicationIgnoresInputWhileItFadesAway() throws Exception {
         signIn();
         FxToolkit.run(() -> stage.getScene().lookup(".password-field").requestFocus());
-        TextField passphrase = (TextField) find(".password-field");
+        var passphrase = (TextField) find(".password-field");
 
         FxToolkit.run(() -> {
             signOutButton().fire();
@@ -192,7 +192,7 @@ class SessionNavigatorTest {
     @Test
     void signingOutIsUnavailableWhileOperationRuns() throws Exception {
         signIn();
-        CountDownLatch release = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
 
         FxToolkit.run(() -> navigator.context().operations().start(blockingTask(release), new SilentObserver()));
         assertTrue(FxToolkit.call(() -> signOutButton().isDisabled()));

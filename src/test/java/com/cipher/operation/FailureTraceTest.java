@@ -13,8 +13,8 @@ class FailureTraceTest {
 
     @Test
     void traceNamesExceptionTypesButNotFiles() {
-        NoSuchFileException cause = new NoSuchFileException("C:\\Users\\adam\\secret-plans.txt");
-        FileProcessingException failure = new FileProcessingException(cause, Path.of("secret-plans.txt"));
+        var cause = new NoSuchFileException("C:\\Users\\adam\\secret-plans.txt");
+        var failure = new FileProcessingException(cause, Path.of("secret-plans.txt"));
 
         String trace = FailureTrace.of(failure);
 

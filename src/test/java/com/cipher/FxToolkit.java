@@ -23,7 +23,7 @@ public final class FxToolkit {
     }
 
     public static synchronized void start() throws InterruptedException {
-        CountDownLatch started = new CountDownLatch(1);
+        var started = new CountDownLatch(1);
         try {
             Platform.startup(started::countDown);
         } catch (IllegalStateException _) {
@@ -39,7 +39,7 @@ public final class FxToolkit {
      * Runs an action and also fails if JavaFX swallowed an exception, for example one thrown by a listener.
      */
     public static <T> T call(Callable<T> action) throws InterruptedException, ExecutionException, TimeoutException {
-        FutureTask<T> task = new FutureTask<>(action);
+        var task = new FutureTask<T>(action);
         Platform.runLater(task);
         T result = task.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
 
@@ -63,7 +63,7 @@ public final class FxToolkit {
      */
     public static void await(Callable<ObservableValue<Boolean>> condition)
             throws InterruptedException, ExecutionException, TimeoutException {
-        CountDownLatch fulfilled = new CountDownLatch(1);
+        var fulfilled = new CountDownLatch(1);
         ObservableValue<Boolean> value = call(() -> {
             ObservableValue<Boolean> observed = condition.call();
             observed.subscribe(current -> {

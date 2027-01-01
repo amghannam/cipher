@@ -90,7 +90,7 @@ public final class PassphraseStrengthEstimator {
     private record Run(char[] text, int start, int end, Kind kind) {
 
         private static List<Run> split(char[] text) {
-            List<Run> runs = new ArrayList<>();
+            var runs = new ArrayList<Run>();
             int start = 0;
             for (int i = 1; i <= text.length; i++) {
                 if (i == text.length || Kind.of(text[i]) != Kind.of(text[start])) {

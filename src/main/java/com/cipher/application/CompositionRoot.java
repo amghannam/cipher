@@ -56,11 +56,10 @@ final class CompositionRoot {
      * @param configurationDirectory the directory for settings and sign-in attempts
      */
     CompositionRoot(Stage stage, Path configurationDirectory) {
-        SettingsModel settings = new SettingsModel(new SettingsStore(configurationDirectory));
-        LoginGuard loginGuard = new LoginGuard(new LoginAttemptStore(configurationDirectory), clock);
+        var settings = new SettingsModel(new SettingsStore(configurationDirectory));
+        var loginGuard = new LoginGuard(new LoginAttemptStore(configurationDirectory), clock);
         sounds = new SoundPlayer(settings);
-        OperationCenter operations =
-                new OperationCenter(runner, outcome -> sounds.play(SoundCue.forOutcome(outcome)));
+        var operations = new OperationCenter(runner, outcome -> sounds.play(SoundCue.forOutcome(outcome)));
         context = new InterfaceContext(operations, settings, new Dialogs(stage));
         controllers = Map.of(
                 LoginController.class, () -> new LoginController(loginGuard, sounds),

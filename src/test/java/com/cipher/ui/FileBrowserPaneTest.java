@@ -100,7 +100,7 @@ class FileBrowserPaneTest {
 
     @Test
     void enterKeyConfirmsFile() throws Exception {
-        AtomicBoolean confirmed = new AtomicBoolean();
+        var confirmed = new AtomicBoolean();
         open(BrowserMode.FILES);
         FxToolkit.run(() -> browser.setOnConfirmed(() -> confirmed.set(true)));
         select(1);
@@ -172,7 +172,7 @@ class FileBrowserPaneTest {
     }
 
     private void awaitFolder(Path expected) throws Exception {
-        TextField path = (TextField) FxToolkit.call(() -> browser.lookup("#pathField"));
+        var path = (TextField) FxToolkit.call(() -> browser.lookup("#pathField"));
         FxToolkit.await(() -> path.textProperty().map(expected.toString()::equals));
         FxToolkit.await(() -> status().textProperty().map(text -> !text.equals("Opening folder")));
     }
@@ -199,7 +199,7 @@ class FileBrowserPaneTest {
     }
 
     private void submit(String selector, String text) {
-        TextField field = (TextField) browser.lookup(selector);
+        var field = (TextField) browser.lookup(selector);
         field.setText(text);
         field.fireEvent(new ActionEvent());
     }

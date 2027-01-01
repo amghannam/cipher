@@ -36,7 +36,7 @@ final class BackgroundTasks {
                 Platform.runLater(() -> onSuccess.accept(result));
             } catch (Exception e) {
                 LOGGER.debug("A background query failed: {}", FailureTrace.of(e));
-                FailureDescription failure = FailureDescription.of(e);
+                var failure = FailureDescription.of(e);
                 Platform.runLater(() -> onFailure.accept(failure));
             }
         });

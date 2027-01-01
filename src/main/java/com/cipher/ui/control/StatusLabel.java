@@ -12,7 +12,7 @@ public final class StatusLabel extends Label {
      * Creates an empty neutral status.
      */
     public StatusLabel() {
-        Region symbol = new Region();
+        var symbol = new Region();
         symbol.getStyleClass().add("status-symbol");
         setGraphic(symbol);
         getStyleClass().add("status-label");

@@ -82,7 +82,7 @@ public record ActivityRecord(
      * @return the updated entry
      */
     ActivityRecord completed(Instant now, OperationOutcome outcome) {
-        Totals processed = new Totals(outcome.itemCount(), outcome.processedBytes());
+        var processed = new Totals(outcome.itemCount(), outcome.processedBytes());
         return transition(OperationStatus.COMPLETED, now, processed, null);
     }
 

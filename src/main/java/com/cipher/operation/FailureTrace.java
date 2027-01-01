@@ -1,7 +1,6 @@
 package com.cipher.operation;
 
 import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Renders failures for the persistent log without their messages.
@@ -24,7 +23,7 @@ public final class FailureTrace {
      * @return the exception types with their origins, from the outermost to the innermost
      */
     public static String of(Throwable failure) {
-        List<String> parts = new ArrayList<>();
+        var parts = new ArrayList<String>();
         Throwable current = failure;
         while (current != null && parts.size() < MAXIMUM_CAUSES) {
             StackTraceElement[] frames = current.getStackTrace();

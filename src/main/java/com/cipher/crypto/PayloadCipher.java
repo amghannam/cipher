@@ -43,7 +43,7 @@ public final class PayloadCipher {
                     .setHkdfHashType(HashType.SHA256)
                     .setCiphertextSegmentSizeBytes(SEGMENT_LENGTH_BYTES)
                     .build();
-            SecretBytes keyMaterial = SecretBytes.copyFrom(keys.payloadKey(), InsecureSecretKeyAccess.get());
+            var keyMaterial = SecretBytes.copyFrom(keys.payloadKey(), InsecureSecretKeyAccess.get());
             streamingAead = AesGcmHkdfStreaming.create(AesGcmHkdfStreamingKey.create(parameters, keyMaterial));
         } catch (GeneralSecurityException e) {
             throw new CryptographyException(e);

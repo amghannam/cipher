@@ -66,7 +66,7 @@ public final class Motion {
             return;
         }
 
-        Timeline fade = new Timeline(
+        var fade = new Timeline(
                 new KeyFrame(FADE_OUT, new KeyValue(node.opacityProperty(), 0, Interpolator.EASE_BOTH)));
         fade.setOnFinished(_ -> next.run());
         replaceReveal(node, fade).play();
@@ -93,7 +93,7 @@ public final class Motion {
             return;
         }
 
-        Timeline breath = new Timeline(AMBIENT_FRAME_RATE,
+        var breath = new Timeline(AMBIENT_FRAME_RATE,
                 new KeyFrame(Duration.ZERO, new KeyValue(node.opacityProperty(), 1, Interpolator.EASE_BOTH)),
                 new KeyFrame(HALF_BREATH,
                         new KeyValue(node.opacityProperty(), EXHALED_OPACITY, Interpolator.EASE_BOTH)));
@@ -115,7 +115,7 @@ public final class Motion {
             return;
         }
 
-        Timeline blink = new Timeline(
+        var blink = new Timeline(
                 new KeyFrame(Duration.ZERO, _ -> node.pseudoClassStateChanged(cursor, true)),
                 new KeyFrame(HALF_BLINK, _ -> node.pseudoClassStateChanged(cursor, false)),
                 new KeyFrame(HALF_BLINK.multiply(2)));

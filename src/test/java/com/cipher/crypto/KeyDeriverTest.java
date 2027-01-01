@@ -27,7 +27,7 @@ class KeyDeriverTest {
             "Password, NaCl, 80000, 4ddcd8f60b98be21830cee5ef22701f9641a4418d04c0414aeff08876b34ab56"
     })
     void stretchMatchesPublishedVectors(String password, String salt, int iterations, String expected) {
-        try (Passphrase passphrase = Passphrase.copyOf(password)) {
+        try (var passphrase = Passphrase.copyOf(password)) {
             byte[] key = deriver.stretch(passphrase, salt.getBytes(StandardCharsets.US_ASCII), iterations);
 
             assertArrayEquals(HexFormat.of().parseHex(expected), key);
@@ -36,7 +36,7 @@ class KeyDeriverTest {
 
     @Test
     void equalInputsProduceEqualKeys() {
-        try (Passphrase passphrase = Passphrase.copyOf("correct horse battery");
+        try (var passphrase = Passphrase.copyOf("correct horse battery");
              ContainerKeys first = deriver.derive(passphrase, SALT, FEW_ITERATIONS);
              ContainerKeys second = deriver.derive(passphrase, SALT, FEW_ITERATIONS)) {
 
@@ -50,7 +50,7 @@ class KeyDeriverTest {
         byte[] otherSalt = SALT.clone();
         otherSalt[0]++;
 
-        try (Passphrase passphrase = Passphrase.copyOf("correct horse battery");
+        try (var passphrase = Passphrase.copyOf("correct horse battery");
              ContainerKeys first = deriver.derive(passphrase, SALT, FEW_ITERATIONS);
              ContainerKeys second = deriver.derive(passphrase, otherSalt, FEW_ITERATIONS)) {
 
@@ -60,7 +60,7 @@ class KeyDeriverTest {
 
     @Test
     void commitmentDoesNotRevealPayloadKey() {
-        try (Passphrase passphrase = Passphrase.copyOf("correct horse battery");
+        try (var passphrase = Passphrase.copyOf("correct horse battery");
              ContainerKeys keys = deriver.derive(passphrase, SALT, FEW_ITERATIONS)) {
 
             assertFalse(keys.matchesCommitment(keys.payloadKey()));
@@ -69,7 +69,7 @@ class KeyDeriverTest {
 
     @Test
     void closingKeysOverwritesPayloadKey() {
-        try (Passphrase passphrase = Passphrase.copyOf("correct horse battery")) {
+        try (var passphrase = Passphrase.copyOf("correct horse battery")) {
             ContainerKeys keys = deriver.derive(passphrase, SALT, FEW_ITERATIONS);
 
             keys.close();

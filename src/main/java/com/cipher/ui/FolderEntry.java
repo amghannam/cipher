@@ -31,7 +31,7 @@ record FolderEntry(Path path, boolean folder, boolean hidden, long size, Instant
      * @throws FileProcessingException if the folder cannot be read
      */
     static List<FolderEntry> list(Path folder) {
-        List<FolderEntry> entries = new ArrayList<>();
+        var entries = new ArrayList<FolderEntry>();
         try (DirectoryStream<Path> paths = Files.newDirectoryStream(folder)) {
             paths.forEach(path -> read(path).ifPresent(entries::add));
         } catch (DirectoryIteratorException e) {
