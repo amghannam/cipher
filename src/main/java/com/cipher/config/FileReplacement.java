@@ -19,7 +19,7 @@ final class FileReplacement {
     /**
      * Creates or replaces a file, and creates its directory if necessary.
      *
-     * @param file the file
+     * @param file     the file
      * @param contents the new contents
      * @throws IOException if the file cannot be written
      */

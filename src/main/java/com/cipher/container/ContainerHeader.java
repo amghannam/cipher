@@ -8,7 +8,9 @@ package com.cipher.container;
  */
 public final class ContainerHeader {
 
-    /** The format version that this release writes and reads. */
+    /**
+     * The format version that this release writes and reads.
+     */
     public static final int CURRENT_VERSION = 1;
 
     private final int iterations;
@@ -18,8 +20,8 @@ public final class ContainerHeader {
     /**
      * Creates a header of the current version.
      *
-     * @param iterations the PBKDF2 iteration count
-     * @param salt the key derivation salt
+     * @param iterations    the PBKDF2 iteration count
+     * @param salt          the key derivation salt
      * @param keyCommitment the public commitment to the container keys
      */
     ContainerHeader(int iterations, byte[] salt, byte[] keyCommitment) {

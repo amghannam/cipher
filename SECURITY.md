@@ -35,13 +35,13 @@ example on a lost drive, in cloud storage, or in transit:
 
 ## Cryptographic Design
 
-| Purpose | Choice |
-| :--- | :--- |
+| Purpose                       | Choice                                                      |
+|:------------------------------|:------------------------------------------------------------|
 | Encryption and authentication | AES-256-GCM-HKDF streaming from Google Tink, 1 MiB segments |
-| Passphrase stretching | PBKDF2-HMAC-SHA256 with 1,000,000 iterations |
-| Key separation | HKDF-SHA256 with distinct labels |
-| Salt | 256 random bits from `SecureRandom` for each container |
-| Wrong passphrase detection | Key commitment, compared in constant time |
+| Passphrase stretching         | PBKDF2-HMAC-SHA256 with 1,000,000 iterations                |
+| Key separation                | HKDF-SHA256 with distinct labels                            |
+| Salt                          | 256 random bits from `SecureRandom` for each container      |
+| Wrong passphrase detection    | Key commitment, compared in constant time                   |
 
 - Every container has its own salt, and every encrypted stream its own derived key and nonce prefix. Encrypting the same
   files twice produces unrelated containers.

@@ -1,13 +1,14 @@
 package com.cipher.operation;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import java.time.Duration;
-import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import java.time.Duration;
+import java.time.Instant;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class OperationStatusTest {
 
@@ -15,15 +16,15 @@ class OperationStatusTest {
 
     @ParameterizedTest
     @CsvSource({
-        "PENDING, IN_PROGRESS, true",
-        "PENDING, COMPLETED, false",
-        "IN_PROGRESS, COMPLETED, true",
-        "IN_PROGRESS, FAILED, true",
-        "IN_PROGRESS, CANCELLED, true",
-        "IN_PROGRESS, PENDING, false",
-        "COMPLETED, IN_PROGRESS, false",
-        "FAILED, COMPLETED, false",
-        "CANCELLED, IN_PROGRESS, false"
+            "PENDING, IN_PROGRESS, true",
+            "PENDING, COMPLETED, false",
+            "IN_PROGRESS, COMPLETED, true",
+            "IN_PROGRESS, FAILED, true",
+            "IN_PROGRESS, CANCELLED, true",
+            "IN_PROGRESS, PENDING, false",
+            "COMPLETED, IN_PROGRESS, false",
+            "FAILED, COMPLETED, false",
+            "CANCELLED, IN_PROGRESS, false"
     })
     void transitionsFollowLifeCycle(OperationStatus from, OperationStatus to, boolean allowed) {
         assertEquals(allowed, from.canTransitionTo(to));

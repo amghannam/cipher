@@ -5,16 +5,24 @@ package com.cipher.crypto;
  */
 public enum PassphraseStrength {
 
-    /** Automated guessing would probably succeed. */
+    /**
+     * Automated guessing would probably succeed.
+     */
     WEAK("Weak", 0),
 
-    /** The passphrase resists casual guessing only. */
+    /**
+     * The passphrase resists casual guessing only.
+     */
     FAIR("Fair", 30),
 
-    /** The passphrase makes automated guessing expensive. */
+    /**
+     * The passphrase makes automated guessing expensive.
+     */
     GOOD("Good", 50),
 
-    /** The passphrase makes automated guessing impractical. */
+    /**
+     * The passphrase makes automated guessing impractical.
+     */
     STRONG("Strong", 70);
 
     private final String displayName;

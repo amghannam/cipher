@@ -3,7 +3,7 @@ package com.cipher.operation;
 /**
  * A unit of work that can be submitted to an {@link OperationRunner}.
  *
- * @param <T> the type of the successful result
+ * @param <T>  the type of the successful result
  * @param type the kind of operation
  * @param work the work to perform on the background thread
  */

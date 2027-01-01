@@ -5,18 +5,28 @@ package com.cipher.ui;
  */
 public enum Screen {
 
-    /** Packages files into a new container. */
+    /**
+     * Packages files into a new container.
+     */
     ENCRYPT,
 
-    /** Restores the contents of a container. */
+    /**
+     * Restores the contents of a container.
+     */
     DECRYPT,
 
-    /** Examines a container. */
+    /**
+     * Examines a container.
+     */
     INSPECT,
 
-    /** Lists the operations of the session. */
+    /**
+     * Lists the operations of the session.
+     */
     ACTIVITY,
 
-    /** Changes preferences. */
+    /**
+     * Changes preferences.
+     */
     SETTINGS
 }

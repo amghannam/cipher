@@ -1,10 +1,11 @@
 package com.cipher.ui;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.util.Callback;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
 
 /**
  * Loads FXML views and supplies their controllers with constructor-injected dependencies.
@@ -39,7 +40,7 @@ public final class ViewLoader {
     /**
      * Loads the contents of a custom control that acts as its own root and controller.
      *
-     * @param control the control
+     * @param control  the control
      * @param resource the location of the FXML file on the class path
      * @throws UncheckedIOException if the view is missing or malformed
      */

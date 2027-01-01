@@ -1,13 +1,14 @@
 package com.cipher.operation;
 
 import com.cipher.exception.OperationCancelledException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.time.Clock;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Runs operations on a dedicated background thread, one at a time, and records them in the activity history.
@@ -32,8 +33,8 @@ public final class OperationRunner implements AutoCloseable {
      * Creates a runner.
      *
      * @param observerThread the executor that runs callbacks and history updates
-     * @param history the history that receives every operation
-     * @param clock the source of timestamps
+     * @param history        the history that receives every operation
+     * @param clock          the source of timestamps
      */
     public OperationRunner(Executor observerThread, ActivityHistory history, Clock clock) {
         this.observerThread = observerThread;
@@ -44,8 +45,8 @@ public final class OperationRunner implements AutoCloseable {
     /**
      * Starts an operation.
      *
-     * @param <T> the type of the successful result
-     * @param task the operation
+     * @param <T>      the type of the successful result
+     * @param task     the operation
      * @param observer the receiver of events
      * @throws IllegalStateException if another operation is active
      */

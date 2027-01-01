@@ -22,7 +22,7 @@ public final class ContainerWriter {
      * Creates a writer and writes the manifest.
      *
      * @param encryptingStream the payload encryption stream, whose closure completes the payload
-     * @param manifest the manifest
+     * @param manifest         the manifest
      * @throws IOException if the destination fails
      */
     ContainerWriter(OutputStream encryptingStream, Manifest manifest) throws IOException {

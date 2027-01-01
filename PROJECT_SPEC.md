@@ -4,13 +4,17 @@
 
 Develop a standalone Java desktop application named **CIPHER**, a personal file encryption and decryption utility.
 
-CIPHER should allow users to encrypt individual files, multiple files, and entire directories into portable, password-protected containers, which can subsequently be decrypted using the correct passphrase.
+CIPHER should allow users to encrypt individual files, multiple files, and entire directories into portable,
+password-protected containers, which can subsequently be decrypted using the correct passphrase.
 
 The application must be genuinely functional, polished, secure by design, and suitable for everyday personal use.
 
-The visual identity should be heavily inspired by the computer interfaces found in *Deus Ex: Human Revolution* and *Deus Ex: Mankind Divided*. Imagine a commercially available personal data protection utility installed on Adam Jensen's apartment computer.
+The visual identity should be heavily inspired by the computer interfaces found in *Deus Ex: Human Revolution* and *Deus
+Ex: Mankind Divided*. Imagine a commercially available personal data protection utility installed on Adam Jensen's
+apartment computer.
 
-The application should feel like a mature piece of near-future commercial software, not a video game interface, student project, or generic Java desktop application.
+The application should feel like a mature piece of near-future commercial software, not a video game interface, student
+project, or generic Java desktop application.
 
 - **Application name:** CIPHER
 - **Tagline:** Your data. Your control.
@@ -91,7 +95,8 @@ Should produce a single portable file:
 Personal.cph
 ```
 
-The original files must remain completely untouched. Preserve the original directory hierarchy inside the encrypted container.
+The original files must remain completely untouched. Preserve the original directory hierarchy inside the encrypted
+container.
 
 ### 3.2. Decryption
 
@@ -135,11 +140,13 @@ Display publicly available container information, including:
 - Key derivation parameters.
 - Structural validation status.
 
-Without the correct passphrase, the application must not reveal the original filenames, directory structure, document contents, or other encrypted metadata.
+Without the correct passphrase, the application must not reveal the original filenames, directory structure, document
+contents, or other encrypted metadata.
 
 Clearly distinguish between **structural validation** and **authenticated integrity verification**.
 
-Optionally allow the user to provide a passphrase to perform a complete integrity verification without extracting the contents.
+Optionally allow the user to provide a passphrase to perform a complete integrity verification without extracting the
+contents.
 
 ### 3.4. Activity History
 
@@ -165,7 +172,8 @@ Supported operation statuses should include:
 
 Provide filtering and a mechanism to clear the activity history.
 
-Do not persist activity history by default. Never include passphrases, encryption keys, decrypted contents, or sensitive filenames in persistent application logs.
+Do not persist activity history by default. Never include passphrases, encryption keys, decrypted contents, or sensitive
+filenames in persistent application logs.
 
 ### 3.5. Settings
 
@@ -178,7 +186,8 @@ Provide a settings screen containing:
 - Confirmation dialog preferences for non-security-critical actions.
 - Option to restore default settings.
 
-Persist non-sensitive settings in a local JSON configuration file located in an appropriate application configuration directory.
+Persist non-sensitive settings in a local JSON configuration file located in an appropriate application configuration
+directory.
 
 Never persist passphrases or encryption keys in configuration files.
 
@@ -225,9 +234,11 @@ The container format must:
 
 Document the exact container format in a dedicated Markdown specification.
 
-Do not invent cryptographic algorithms or casually implement a custom cryptographic protocol. Prefer established and reviewed cryptographic constructions.
+Do not invent cryptographic algorithms or casually implement a custom cryptographic protocol. Prefer established and
+reviewed cryptographic constructions.
 
-If a streaming authenticated encryption construction is necessary, evaluate established implementations rather than improvising one. Document the selected approach and its security implications before implementation.
+If a streaming authenticated encryption construction is necessary, evaluate established implementations rather than
+improvising one. Document the selected approach and its security implications before implementation.
 
 ---
 
@@ -278,13 +289,15 @@ Do not claim that deleting temporary files guarantees forensic erasure, particul
 
 ### 5.4. Password Recovery
 
-There must be no password recovery mechanism, master password, backdoor, or alternative means of decrypting a container without the correct passphrase.
+There must be no password recovery mechanism, master password, backdoor, or alternative means of decrypting a container
+without the correct passphrase.
 
 Clearly communicate this limitation to users.
 
 ### 5.5. Security Transparency
 
-Do not market the application as independently audited, unbreakable, or suitable for protecting highly sensitive information unless such claims can be substantiated.
+Do not market the application as independently audited, unbreakable, or suitable for protecting highly sensitive
+information unless such claims can be substantiated.
 
 Document security assumptions, limitations, dependencies, and the need for independent security review in `SECURITY.md`.
 
@@ -300,7 +313,8 @@ The application should have five primary screens:
 4. **Activity**
 5. **Settings**
 
-Provide consistent navigation between these screens. The main application window should be resizable, with sensible minimum dimensions and responsive layouts.
+Provide consistent navigation between these screens. The main application window should be resizable, with sensible
+minimum dimensions and responsive layouts.
 
 ### 6.1. Encrypt Screen
 
@@ -370,7 +384,8 @@ Include:
 
 Present container information in a clean, technical, read-only interface.
 
-Use appropriately styled status indicators to distinguish structural validation, authenticated integrity verification, unsupported formats, and corrupted containers.
+Use appropriately styled status indicators to distinguish structural validation, authenticated integrity verification,
+unsupported formats, and corrupted containers.
 
 ### 6.4. Activity Screen
 
@@ -382,7 +397,8 @@ Allow users to inspect additional non-sensitive details about individual operati
 
 ### 6.5. Settings Screen
 
-Group settings into logical categories. Use consistent controls, descriptive labels, and appropriate validation. Keep this screen simple.
+Group settings into logical categories. Use consistent controls, descriptive labels, and appropriate validation. Keep
+this screen simple.
 
 ### 6.6. About Dialog
 
@@ -400,9 +416,11 @@ Include:
 
 ## 7. Visual Identity and Design Language
 
-The visual design is a major component of this project. The application should resemble sophisticated personal cybersecurity software from a believable near-future setting.
+The visual design is a major component of this project. The application should resemble sophisticated personal
+cybersecurity software from a believable near-future setting.
 
-Draw inspiration from the restrained black-and-gold aesthetic of *Deus Ex: Human Revolution*, combined with the mature industrial appearance of *Deus Ex: Mankind Divided*.
+Draw inspiration from the restrained black-and-gold aesthetic of *Deus Ex: Human Revolution*, combined with the mature
+industrial appearance of *Deus Ex: Mankind Divided*.
 
 Do not directly copy proprietary game assets, logos, fonts, or interface elements.
 
@@ -410,16 +428,16 @@ Do not directly copy proprietary game assets, logos, fonts, or interface element
 
 Use the following initial color palette:
 
-| Purpose | Color |
-| :--- | :--- |
-| Primary background | `#111411` |
-| Secondary surface | `#1C211C` |
+| Purpose              | Color     |
+|:---------------------|:----------|
+| Primary background   | `#111411` |
+| Secondary surface    | `#1C211C` |
 | Primary amber accent | `#C5AA73` |
-| Bright accent text | `#D6BB85` |
-| Muted text | `#A99B7F` |
-| Border | `#554B37` |
-| Success | `#92A78A` |
-| Error | `#B86154` |
+| Bright accent text   | `#D6BB85` |
+| Muted text           | `#A99B7F` |
+| Border               | `#554B37` |
+| Success              | `#92A78A` |
+| Error                | `#B86154` |
 
 Adjust individual colors where necessary to ensure appropriate contrast and readability.
 
@@ -485,7 +503,8 @@ Treat UX design as an engineering responsibility, not an afterthought.
 
 ## 8. Software Architecture
 
-Follow the Java coding standards available to the agent throughout development. Use a clean, modular architecture with clearly defined responsibilities.
+Follow the Java coding standards available to the agent throughout development. Use a clean, modular architecture with
+clearly defined responsibilities.
 
 A suggested initial project structure is:
 
@@ -570,7 +589,8 @@ Display useful operation statistics where appropriate:
 - Processing throughput.
 - Estimated remaining time, when reliably calculable.
 
-Do not fabricate progress estimates when the total workload is unknown. Prefer correctness, reliability, and security over premature performance optimization.
+Do not fabricate progress estimates when the total workload is unknown. Prefer correctness, reliability, and security
+over premature performance optimization.
 
 ---
 
@@ -585,7 +605,8 @@ Introduce meaningful domain-specific exceptions where justified. Examples includ
 - `ContainerAuthenticationException`
 - `FileProcessingException`
 
-Use a consistent mechanism for translating application exceptions into user-friendly notifications. Do not expose raw stack traces to ordinary users.
+Use a consistent mechanism for translating application exceptions into user-friendly notifications. Do not expose raw
+stack traces to ordinary users.
 
 Use SLF4J and Logback for diagnostic logging. Logging must:
 
@@ -645,9 +666,11 @@ Cover at least:
 - Temporary file cleanup.
 - Compatibility between containers produced by supported format versions.
 
-Verify that decrypted files are byte-for-byte identical to the original files. Use established cryptographic test vectors where applicable.
+Verify that decrypted files are byte-for-byte identical to the original files. Use established cryptographic test
+vectors where applicable.
 
-Use temporary directories for filesystem tests and ensure they are cleaned up afterward. Add focused UI tests where justified, without making the entire test suite dependent on a graphical environment.
+Use temporary directories for filesystem tests and ensure they are cleaned up afterward. Add focused UI tests where
+justified, without making the entire test suite dependent on a graphical environment.
 
 ---
 
@@ -675,7 +698,9 @@ Do not introduce optional enhancements at the expense of core quality.
 Maintain accurate, useful documentation throughout development.
 
 ### `README.md`
+
 Include:
+
 - Application overview.
 - Screenshots when available.
 - Feature summary.
@@ -690,7 +715,9 @@ Include:
 - Known limitations.
 
 ### `SECURITY.md`
+
 Include:
+
 - Threat model.
 - Cryptographic design.
 - Security assumptions.
@@ -701,7 +728,9 @@ Include:
 - Guidance for responsible vulnerability reporting.
 
 ### `ARCHITECTURE.md`
+
 Include:
+
 - Major application components.
 - Responsibilities and dependencies.
 - Encryption and decryption workflows.
@@ -710,7 +739,9 @@ Include:
 - Architectural decisions and their rationale.
 
 ### `CONTAINER_FORMAT.md`
+
 Include:
+
 - Binary format specification.
 - Field definitions.
 - Encoding rules.
@@ -719,7 +750,8 @@ Include:
 - Validation requirements.
 - Compatibility considerations.
 
-Documentation must describe actual, verified application behavior. Remove outdated documentation, comments, and tests as the implementation evolves. Use American English throughout the project.
+Documentation must describe actual, verified application behavior. Remove outdated documentation, comments, and tests as
+the implementation evolves. Use American English throughout the project.
 
 ---
 
@@ -746,6 +778,7 @@ Prefer a straightforward installation and removal experience.
 Develop the application incrementally.
 
 ### Phase 1 — Project Foundation
+
 - Initialize the Maven project.
 - Configure Java 25 and JavaFX.
 - Establish package structure.
@@ -753,6 +786,7 @@ Develop the application incrementally.
 - Establish the application window and visual design system.
 
 ### Phase 2 — Cryptographic Engine
+
 - Establish the threat model.
 - Implement secure key derivation.
 - Implement authenticated encryption and decryption.
@@ -760,6 +794,7 @@ Develop the application incrementally.
 - Implement comprehensive cryptographic tests.
 
 ### Phase 3 — Container Format
+
 - Define and document the `.cph` specification.
 - Implement container writing and reading.
 - Implement format versioning and validation.
@@ -767,6 +802,7 @@ Develop the application incrementally.
 - Add comprehensive container tests.
 
 ### Phase 4 — Encryption and Decryption UI
+
 - Implement the primary application screens.
 - Implement drag-and-drop functionality.
 - Implement file and directory selection.
@@ -775,6 +811,7 @@ Develop the application incrementally.
 - Implement background operations, progress reporting, and cancellation.
 
 ### Phase 5 — Filesystem and Reliability
+
 - Support nested directories.
 - Handle large files.
 - Implement extraction safeguards.
@@ -782,6 +819,7 @@ Develop the application incrementally.
 - Address filesystem edge cases.
 
 ### Phase 6 — Secondary Screens
+
 - Implement the Inspect screen.
 - Implement the Activity screen.
 - Implement the Settings screen.
@@ -789,6 +827,7 @@ Develop the application incrementally.
 - Implement local configuration persistence.
 
 ### Phase 7 — UX and Security Refinement
+
 - Review every screen for consistency.
 - Improve accessibility and keyboard navigation.
 - Refine typography, spacing, and iconography.
@@ -798,6 +837,7 @@ Develop the application incrementally.
 - Remove unnecessary complexity and dead code.
 
 ### Phase 8 — Release Preparation
+
 - Complete documentation.
 - Verify all automated tests.
 - Perform end-to-end testing.
@@ -851,16 +891,22 @@ After each development phase:
 - Update relevant documentation.
 - Resolve defects before proceeding.
 
-Make reasonable engineering decisions independently. Do not repeatedly request approval for routine implementation details.
+Make reasonable engineering decisions independently. Do not repeatedly request approval for routine implementation
+details.
 
-If a requirement introduces a significant security risk, architectural conflict, or technical limitation, explain the issue and adopt a defensible alternative rather than implementing it blindly.
+If a requirement introduces a significant security risk, architectural conflict, or technical limitation, explain the
+issue and adopt a defensible alternative rather than implementing it blindly.
 
-Do not substitute mock functionality for actual functionality. Do not leave placeholder implementations, unnecessary TODOs, fabricated statistics, or nonfunctional UI controls in the completed application.
+Do not substitute mock functionality for actual functionality. Do not leave placeholder implementations, unnecessary
+TODOs, fabricated statistics, or nonfunctional UI controls in the completed application.
 
 Do not introduce dependencies without justification.
 
-The final product should demonstrate excellent software engineering fundamentals, a carefully considered user experience, and a consistent visual identity.
+The final product should demonstrate excellent software engineering fundamentals, a carefully considered user
+experience, and a consistent visual identity.
 
-Above all, remember that CIPHER is intended to be a small, focused desktop utility. It should do one thing exceptionally well.
+Above all, remember that CIPHER is intended to be a small, focused desktop utility. It should do one thing exceptionally
+well.
 
-Build something that Adam Jensen would plausibly have installed on his personal computer — and that a real person would genuinely want to use today.
+Build something that Adam Jensen would plausibly have installed on his personal computer — and that a real person would
+genuinely want to use today.

@@ -26,12 +26,13 @@ import com.cipher.ui.SettingsModel;
 import com.cipher.ui.ShellController;
 import com.cipher.ui.SoundPlayer;
 import com.cipher.ui.ViewLoader;
+import javafx.application.Platform;
+import javafx.stage.Stage;
+
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.Map;
 import java.util.function.Supplier;
-import javafx.application.Platform;
-import javafx.stage.Stage;
 
 /**
  * Creates the components of one session and supplies controllers with their dependencies.
@@ -51,7 +52,7 @@ final class CompositionRoot {
     /**
      * Connects the components.
      *
-     * @param stage the main window
+     * @param stage                  the main window
      * @param configurationDirectory the directory for settings and sign-in attempts
      */
     CompositionRoot(Stage stage, Path configurationDirectory) {
@@ -63,11 +64,11 @@ final class CompositionRoot {
                 LoginController.class, () -> new LoginController(loginGuard, sounds),
                 ShellController.class, () -> new ShellController(context),
                 EncryptController.class,
-                        () -> new EncryptController(context, new EncryptionService(engine, scanner)),
+                () -> new EncryptController(context, new EncryptionService(engine, scanner)),
                 EncryptionQueueController.class, () -> new EncryptionQueueController(context, scanner),
                 DecryptController.class, () -> new DecryptController(context, new DecryptionService(engine)),
                 ContainerSelectionController.class,
-                        () -> new ContainerSelectionController(context, inspectionService),
+                () -> new ContainerSelectionController(context, inspectionService),
                 InspectController.class, () -> new InspectController(context, inspectionService),
                 ActivityController.class, () -> new ActivityController(context, history),
                 SettingsController.class, () -> new SettingsController(context, sounds));

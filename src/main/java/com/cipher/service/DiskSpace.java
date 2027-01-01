@@ -2,6 +2,7 @@ package com.cipher.service;
 
 import com.cipher.exception.FileProblem;
 import com.cipher.exception.FileProcessingException;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,7 +21,7 @@ final class DiskSpace {
     /**
      * Requires that a directory has room for additional data.
      *
-     * @param directory the destination directory
+     * @param directory     the destination directory
      * @param requiredBytes the number of bytes that will be written
      * @throws FileProcessingException if the volume has less free space than required
      */
@@ -39,7 +40,7 @@ final class DiskSpace {
      * measured instead.
      *
      * @param failure the failure reported by the filesystem
-     * @param output the file that was being written
+     * @param output  the file that was being written
      * @return the exception to throw
      */
     static FileProcessingException explainWriteFailure(IOException failure, Path output) {

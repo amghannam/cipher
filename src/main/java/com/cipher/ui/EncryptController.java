@@ -12,16 +12,17 @@ import com.cipher.service.EncryptionService;
 import com.cipher.ui.control.DirectoryField;
 import com.cipher.ui.control.PassphraseField;
 import com.cipher.ui.control.StrengthMeter;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Controls the Encrypt screen.
@@ -152,7 +153,7 @@ public final class EncryptController {
 
     private Optional<String> passphraseBlocker() {
         try (Passphrase passphrase = passphraseField.copyPassphrase();
-                Passphrase confirmation = confirmationField.copyPassphrase()) {
+             Passphrase confirmation = confirmationField.copyPassphrase()) {
             if (!passphrase.meetsMinimumLength()) {
                 return Optional.of(
                         "Enter a passphrase of at least " + Passphrase.MINIMUM_LENGTH + " characters.");
@@ -190,7 +191,9 @@ public final class EncryptController {
         return hasExtension ? name : name + ContainerEngine.FILE_EXTENSION;
     }
 
-    /** Proposes an output for the current selection, but never replaces text that the user has entered. */
+    /**
+     * Proposes an output for the current selection, but never replaces text that the user has entered.
+     */
     private void suggestOutput() {
         List<Path> paths = queueController.paths();
         String name = paths.isEmpty() ? "" : suggestName(paths);

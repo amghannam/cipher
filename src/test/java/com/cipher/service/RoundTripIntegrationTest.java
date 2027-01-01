@@ -1,10 +1,10 @@
 package com.cipher.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import com.cipher.exception.ContainerProblem;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
 import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -14,9 +14,10 @@ import java.nio.file.attribute.FileTime;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RoundTripIntegrationTest {
 
@@ -110,7 +111,9 @@ class RoundTripIntegrationTest {
         assertEquals(1, fixture.outputNames().size());
     }
 
-    /** The build limits test memory to less than the size of this file. */
+    /**
+     * The build limits test memory to less than the size of this file.
+     */
     @Test
     void fileLargerThanMemoryIsProcessed() throws IOException {
         assertTrue(Runtime.getRuntime().maxMemory() < LARGE_FILE_BYTES);

@@ -1,21 +1,22 @@
 package com.cipher.ui;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import java.time.Duration;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import java.time.Duration;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class DisplayFormatTest {
 
     @ParameterizedTest
     @CsvSource({
-        "0, 0 bytes",
-        "1, 1 byte",
-        "1023, '1,023 bytes'",
-        "1024, 1.0 KB",
-        "26004685, 24.8 MB",
-        "9223372036854775807, 8.0 EB"
+            "0, 0 bytes",
+            "1, 1 byte",
+            "1023, '1,023 bytes'",
+            "1024, 1.0 KB",
+            "26004685, 24.8 MB",
+            "9223372036854775807, 8.0 EB"
     })
     void bytesUseBinaryUnits(long bytes, String expected) {
         assertEquals(expected, DisplayFormat.bytes(bytes));

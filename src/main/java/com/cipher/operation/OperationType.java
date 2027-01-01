@@ -5,13 +5,19 @@ package com.cipher.operation;
  */
 public enum OperationType {
 
-    /** Files are packaged into a new container. */
+    /**
+     * Files are packaged into a new container.
+     */
     ENCRYPTION("Encryption"),
 
-    /** The contents of a container are restored. */
+    /**
+     * The contents of a container are restored.
+     */
     DECRYPTION("Decryption"),
 
-    /** A container is authenticated without restoring its contents. */
+    /**
+     * A container is authenticated without restoring its contents.
+     */
     VERIFICATION("Verification");
 
     private final String displayName;

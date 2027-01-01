@@ -1,25 +1,28 @@
 package com.cipher.ui;
 
+import javafx.application.ColorScheme;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.DialogPane;
+import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.ButtonBar.ButtonData;
+import javafx.stage.Stage;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
-import javafx.application.ColorScheme;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Alert.AlertType;
-import javafx.scene.control.Button;
-import javafx.scene.control.ButtonBar.ButtonData;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Dialog;
-import javafx.scene.control.DialogPane;
-import javafx.stage.Stage;
 
 /**
  * Shows modal dialogs in the style of the application.
  */
 public final class Dialogs {
 
-    /** The style sheet shared by all windows. */
+    /**
+     * The style sheet shared by all windows.
+     */
     public static final String STYLE_SHEET = "/css/cipher.css";
 
     private final Stage owner;
@@ -37,9 +40,9 @@ public final class Dialogs {
     /**
      * Asks the user to confirm an action. Keeping the current state is the default choice.
      *
-     * @param question the question in a few words
+     * @param question    the question in a few words
      * @param consequence what will happen if the user confirms
-     * @param action the label of the confirming button
+     * @param action      the label of the confirming button
      * @return {@code true} if the user confirmed
      */
     public boolean confirm(String question, String consequence, String action) {

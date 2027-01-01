@@ -1,14 +1,15 @@
 package com.cipher.crypto;
 
 import com.cipher.exception.CryptographyException;
-import java.nio.charset.StandardCharsets;
-import java.security.GeneralSecurityException;
-import java.util.Arrays;
+
 import javax.crypto.KDF;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.HKDFParameterSpec;
 import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.util.Arrays;
 
 /**
  * Derives container keys from a passphrase.
@@ -19,7 +20,9 @@ import javax.crypto.spec.SecretKeySpec;
  */
 public final class KeyDeriver {
 
-    /** The length of a derived key and of a key commitment. */
+    /**
+     * The length of a derived key and of a key commitment.
+     */
     public static final int KEY_LENGTH_BYTES = 32;
 
     private static final String PASSWORD_ALGORITHM = "PBKDF2WithHmacSHA256";
@@ -31,7 +34,7 @@ public final class KeyDeriver {
      * Derives the keys for a container. This is deliberately slow.
      *
      * @param passphrase the passphrase, which is neither modified nor retained
-     * @param salt the random salt of the container
+     * @param salt       the random salt of the container
      * @param iterations the PBKDF2 iteration count
      * @return the derived keys, which the caller must close
      * @throws CryptographyException if the runtime lacks a required algorithm
@@ -49,7 +52,7 @@ public final class KeyDeriver {
      * Applies PBKDF2-HMAC-SHA256 to a passphrase.
      *
      * @param passphrase the passphrase
-     * @param salt the salt
+     * @param salt       the salt
      * @param iterations the iteration count
      * @return the 256-bit root key
      */

@@ -5,12 +5,6 @@ import com.cipher.service.EncryptionQueue;
 import com.cipher.service.QueueItem;
 import com.cipher.service.SourceScanner;
 import com.cipher.ui.control.DropZone;
-import java.nio.file.Path;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -24,6 +18,13 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
 /**
  * Controls the selection of files and directories to encrypt.
  */
@@ -32,7 +33,8 @@ public final class EncryptionQueueController {
     private final InterfaceContext context;
     private final SourceScanner scanner;
     private final EncryptionQueue queue = new EncryptionQueue();
-    private Runnable changeListener = () -> { };
+    private Runnable changeListener = () -> {
+    };
 
     @FXML
     private Node root;
@@ -169,7 +171,9 @@ public final class EncryptionQueueController {
         }
     }
 
-    /** Rebuilds the rows from the queue and keeps the measurements of items that are still present. */
+    /**
+     * Rebuilds the rows from the queue and keeps the measurements of items that are still present.
+     */
     private void synchronize() {
         Map<QueueItem, QueueRow> existing =
                 table.getItems().stream().collect(Collectors.toMap(QueueRow::item, Function.identity()));
@@ -235,7 +239,9 @@ public final class EncryptionQueueController {
         column.setCellValueFactory(features -> new ReadOnlyStringWrapper(value.apply(features.getValue())));
     }
 
-    /** Explains in a tooltip where an item is located and why it may be unavailable. */
+    /**
+     * Explains in a tooltip where an item is located and why it may be unavailable.
+     */
     private static final class QueueTableRow extends TableRow<QueueRow> {
 
         private static final String UNAVAILABLE_STYLE = "unavailable";

@@ -1,6 +1,7 @@
 package com.cipher.ui;
 
 import com.cipher.config.Settings;
+
 import java.util.function.Predicate;
 
 /**
@@ -8,13 +9,19 @@ import java.util.function.Predicate;
  */
 public enum SoundCue {
 
-    /** An operation completed successfully. */
+    /**
+     * An operation completed successfully.
+     */
     COMPLETION("/sounds/completion.wav", Settings.Sounds::completion),
 
-    /** An operation failed. */
+    /**
+     * An operation failed.
+     */
     FAILURE("/sounds/failure.wav", Settings.Sounds::failure),
 
-    /** Something else needs the attention of the user. */
+    /**
+     * Something else needs the attention of the user.
+     */
     NOTIFICATION("/sounds/notification.wav", Settings.Sounds::notification);
 
     private final String resource;

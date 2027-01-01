@@ -1,16 +1,16 @@
 package com.cipher.container;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
 import com.cipher.crypto.Passphrase;
 import com.cipher.exception.CipherException;
 import com.cipher.exception.ContainerAuthenticationException;
 import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.ContainerProblem;
 import com.cipher.exception.IncorrectPassphraseException;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -18,10 +18,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.zip.CRC32;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ContainerEngineTest {
 
@@ -71,7 +72,9 @@ class ContainerEngineTest {
         assertFalse(Arrays.equals(first, 20, 52, second, 20, 52));
     }
 
-    /** Recomputes the checksum after each change, as an attacker would, so that only cryptography can object. */
+    /**
+     * Recomputes the checksum after each change, as an attacker would, so that only cryptography can object.
+     */
     @Test
     void everyForgedHeaderByteIsRejected() throws IOException {
         byte[] container = ContainerFixtures.containerWithSingleFile("note.txt", CONTENTS);
@@ -111,7 +114,7 @@ class ContainerEngineTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"../evil.txt", "a/../../evil.txt", "/evil.txt", "C:/evil.txt", "..\\evil.txt", "NUL",
-        "file.txt:stream", ""})
+            "file.txt:stream", ""})
     void authenticContainerWithUnsafePathIsRejected(String path) throws IOException {
         assertMalformed(ContainerFixtures.containerWithRawEntry(1, path, 0));
     }

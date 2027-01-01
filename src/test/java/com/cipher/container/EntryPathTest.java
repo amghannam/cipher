@@ -1,31 +1,32 @@
 package com.cipher.container;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.nio.file.Path;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.nio.file.Path;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 class EntryPathTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", "/", "/etc/passwd", "a/", "a//b", ".", "..", "../a", "a/../b", "a/..", "a/./b",
-        "C:/a", "C:", "a\\b", "..\\a", "\\\\server\\share", "a:stream", "a*", "a?", "a\"", "a<", "a>", "a|",
-        "a\u0000b", "a\nb", "a\u007F", " ", "a ", "a.", "...", "CON", "con.txt", "nul", "NUL .txt", "COM1",
-        "lpt9.log", "COM\u00B9", "CONIN$", "a/AUX/b", "\uD800"})
+            "C:/a", "C:", "a\\b", "..\\a", "\\\\server\\share", "a:stream", "a*", "a?", "a\"", "a<", "a>", "a|",
+            "a\u0000b", "a\nb", "a\u007F", " ", "a ", "a.", "...", "CON", "con.txt", "nul", "NUL .txt", "COM1",
+            "lpt9.log", "COM\u00B9", "CONIN$", "a/AUX/b", "\uD800"})
     void unsafePathsAreRejected(String path) {
         assertThrows(IllegalArgumentException.class, () -> EntryPath.parse(path));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"a.txt", ".gitignore", "a/b/c", "..a", "a..b", "console.txt", "COM10", "COM", " a",
-        "\u65E5\u672C\u8A9E/\u0444\u0430\u0439\u043B.txt", "\uD83D\uDD12.pdf", "a'b (1) [2] {3} #%&.txt"})
+            "\u65E5\u672C\u8A9E/\u0444\u0430\u0439\u043B.txt", "\uD83D\uDD12.pdf", "a'b (1) [2] {3} #%&.txt"})
     void ordinaryPathsAreAccepted(String path) {
         assertEquals(path, assertDoesNotThrow(() -> EntryPath.parse(path)).toString());
     }

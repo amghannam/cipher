@@ -9,6 +9,7 @@ import com.google.crypto.tink.streamingaead.AesGcmHkdfStreamingParameters;
 import com.google.crypto.tink.streamingaead.AesGcmHkdfStreamingParameters.HashType;
 import com.google.crypto.tink.subtle.AesGcmHkdfStreaming;
 import com.google.crypto.tink.util.SecretBytes;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -95,7 +96,7 @@ public final class PayloadCipher {
      * <p>Closing the returned stream writes the final segment and thereby declares the payload complete. A caller that
      * abandons an operation must not close it, and must discard what was written instead.
      *
-     * @param ciphertext the stream that receives the encrypted payload
+     * @param ciphertext     the stream that receives the encrypted payload
      * @param associatedData the public data to authenticate together with the payload
      * @return the encrypting stream
      * @throws IOException if the underlying stream fails
@@ -114,7 +115,7 @@ public final class PayloadCipher {
      * <p>The payload as a whole is authentic only after the returned stream reports its end. Authentication failures
      * surface as {@link ContainerAuthenticationException}.
      *
-     * @param ciphertext the stream that supplies the encrypted payload
+     * @param ciphertext     the stream that supplies the encrypted payload
      * @param associatedData the public data that was authenticated together with the payload
      * @return the decrypting stream
      * @throws IOException if the underlying stream fails

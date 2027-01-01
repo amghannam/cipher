@@ -1,15 +1,16 @@
 package com.cipher.service;
 
 import com.cipher.crypto.Passphrase;
+
 import java.nio.file.Path;
 import java.util.List;
 
 /**
  * The input of an encryption operation.
  *
- * @param sources the selected files and directories
- * @param output the container to create
- * @param passphrase the passphrase, which the caller remains responsible for clearing
+ * @param sources         the selected files and directories
+ * @param output          the container to create
+ * @param passphrase      the passphrase, which the caller remains responsible for clearing
  * @param replaceExisting whether the user explicitly approved replacing an existing container
  */
 public record EncryptionRequest(List<Path> sources, Path output, Passphrase passphrase, boolean replaceExisting) {

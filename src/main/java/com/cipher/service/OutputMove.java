@@ -26,11 +26,11 @@ final class OutputMove {
     /**
      * Renames a file or directory within its volume.
      *
-     * @param source the current location
-     * @param target the final location
+     * @param source  the current location
+     * @param target  the final location
      * @param options the move options
      * @throws FileAlreadyExistsException if the target exists and the options do not allow replacing it
-     * @throws IOException if the move keeps failing
+     * @throws IOException                if the move keeps failing
      */
     static void move(Path source, Path target, CopyOption... options) throws IOException {
         for (int attempt = 1; true; attempt++) {

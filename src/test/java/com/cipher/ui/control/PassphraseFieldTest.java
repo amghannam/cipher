@@ -1,8 +1,5 @@
 package com.cipher.ui.control;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import com.cipher.FxToolkit;
 import com.cipher.crypto.Passphrase;
 import javafx.scene.Scene;
@@ -11,6 +8,9 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.text.Text;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PassphraseFieldTest {
 

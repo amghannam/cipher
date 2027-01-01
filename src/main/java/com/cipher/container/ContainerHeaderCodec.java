@@ -4,6 +4,7 @@ import com.cipher.crypto.KeyDerivationPolicy;
 import com.cipher.crypto.KeyDeriver;
 import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.ContainerProblem;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
@@ -18,10 +19,14 @@ import java.util.zip.CRC32;
  */
 final class ContainerHeaderCodec {
 
-    /** The length of a version 1 header. */
+    /**
+     * The length of a version 1 header.
+     */
     static final int HEADER_LENGTH_BYTES = 88;
 
-    /** The length of the key derivation salt. */
+    /**
+     * The length of the key derivation salt.
+     */
     static final int SALT_LENGTH_BYTES = 32;
 
     /**
@@ -30,7 +35,9 @@ final class ContainerHeaderCodec {
      */
     private static final byte[] SIGNATURE = {(byte) 0x89, 'C', 'P', 'H', '\r', '\n', 0x1A, '\n'};
 
-    /** The signature, version, and header length, whose positions are the same in every format version. */
+    /**
+     * The signature, version, and header length, whose positions are the same in every format version.
+     */
     private static final int PREAMBLE_LENGTH_BYTES = SIGNATURE.length + 2 * Short.BYTES;
 
     private static final int CHECKSUM_OFFSET = HEADER_LENGTH_BYTES - Integer.BYTES;
@@ -71,7 +78,7 @@ final class ContainerHeaderCodec {
      * @param input the stream, positioned at the start of a container
      * @return the header
      * @throws ContainerFormatException if the header is invalid or unsupported
-     * @throws IOException if the stream fails
+     * @throws IOException              if the stream fails
      */
     ContainerHeader read(InputStream input) throws IOException {
         byte[] encoded = Arrays.copyOf(readPreamble(input), HEADER_LENGTH_BYTES);

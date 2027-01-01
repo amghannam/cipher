@@ -84,7 +84,9 @@ public final class PassphraseStrengthEstimator {
         }
     }
 
-    /** A view of adjacent characters of the same kind. It copies nothing out of the passphrase buffer. */
+    /**
+     * A view of adjacent characters of the same kind. It copies nothing out of the passphrase buffer.
+     */
     private record Run(char[] text, int start, int end, Kind kind) {
 
         private static List<Run> split(char[] text) {
@@ -118,7 +120,9 @@ public final class PassphraseStrengthEstimator {
             return true;
         }
 
-        /** Recognizes constant steps such as {@code aaaa}, {@code 7890}, and {@code fedc}. */
+        /**
+         * Recognizes constant steps such as {@code aaaa}, {@code 7890}, and {@code fedc}.
+         */
         private boolean isSequence() {
             int step = stepTo(start + 1);
             for (int i = start + 2; i < end; i++) {
@@ -130,7 +134,9 @@ public final class PassphraseStrengthEstimator {
             return Math.abs(step) <= 1;
         }
 
-        /** Returns the distance from the previous character, where nine and zero count as neighbors. */
+        /**
+         * Returns the distance from the previous character, where nine and zero count as neighbors.
+         */
         private int stepTo(int position) {
             int step = text[position] - text[position - 1];
             boolean wrapsAround = kind == Kind.DIGITS && Math.abs(step) == LARGEST_DIGIT;

@@ -2,6 +2,9 @@ package com.cipher.service;
 
 import com.cipher.exception.FileProblem;
 import com.cipher.exception.FileProcessingException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileVisitResult;
@@ -12,8 +15,6 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileAttribute;
 import java.nio.file.attribute.PosixFilePermissions;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * A temporary directory that becomes the extraction result in a single rename.
@@ -106,8 +107,8 @@ final class StagingDirectory implements AutoCloseable {
     private static FileAttribute<?>[] permissionsFor(Path destination) {
         boolean isPosix = destination.getFileSystem().supportedFileAttributeViews().contains("posix");
         return isPosix
-                ? new FileAttribute<?>[] {
-                    PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString(OWNER_ONLY))}
+                ? new FileAttribute<?>[]{
+                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString(OWNER_ONLY))}
                 : new FileAttribute<?>[0];
     }
 

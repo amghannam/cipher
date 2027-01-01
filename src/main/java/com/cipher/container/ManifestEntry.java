@@ -5,9 +5,9 @@ import java.util.Objects;
 /**
  * The private metadata of one stored file or directory.
  *
- * @param type the kind of entry
- * @param path the location of the entry inside the container
- * @param size the length of the contents in bytes, which is zero for directories
+ * @param type               the kind of entry
+ * @param path               the location of the entry inside the container
+ * @param size               the length of the contents in bytes, which is zero for directories
  * @param lastModifiedMillis the modification time in milliseconds since the Unix epoch
  */
 public record ManifestEntry(EntryType type, EntryPath path, long size, long lastModifiedMillis) {

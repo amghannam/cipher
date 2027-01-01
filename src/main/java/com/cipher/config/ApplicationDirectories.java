@@ -8,7 +8,7 @@ import java.util.function.UnaryOperator;
  * The per-user locations for application files. None of them requires administrator privileges.
  *
  * @param configuration the directory for settings
- * @param logs the directory for diagnostic logs
+ * @param logs          the directory for diagnostic logs
  */
 public record ApplicationDirectories(Path configuration, Path logs) {
 
@@ -28,8 +28,8 @@ public record ApplicationDirectories(Path configuration, Path logs) {
      * Determines the locations for an operating system by following its conventions.
      *
      * @param operatingSystem the name of the operating system, as reported by the Java runtime
-     * @param home the home directory of the user
-     * @param environment the lookup for environment variables, which returns {@code null} for undefined variables
+     * @param home            the home directory of the user
+     * @param environment     the lookup for environment variables, which returns {@code null} for undefined variables
      * @return the directories
      */
     static ApplicationDirectories resolve(String operatingSystem, Path home, UnaryOperator<String> environment) {

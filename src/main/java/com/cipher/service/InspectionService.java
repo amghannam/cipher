@@ -11,6 +11,7 @@ import com.cipher.exception.FileProcessingException;
 import com.cipher.operation.OperationMonitor;
 import com.cipher.operation.OperationPhase;
 import com.cipher.service.ContentCopier.Endpoint;
+
 import java.io.OutputStream;
 import java.nio.file.Path;
 
@@ -50,9 +51,9 @@ public final class InspectionService {
     /**
      * Authenticates the complete contents of a container. Decrypted data is discarded and never written to disk.
      *
-     * @param path the container
+     * @param path       the container
      * @param passphrase the passphrase, which the caller remains responsible for clearing
-     * @param monitor the receiver of progress and source of cancellation requests
+     * @param monitor    the receiver of progress and source of cancellation requests
      * @return the result, which exists only if every byte authenticated
      * @throws CipherException if the container is not authentic, or the operation fails or is cancelled
      */

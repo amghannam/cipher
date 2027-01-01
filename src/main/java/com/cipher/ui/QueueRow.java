@@ -4,6 +4,7 @@ import com.cipher.operation.CancellationToken;
 import com.cipher.operation.FailureDescription;
 import com.cipher.service.QueueItem;
 import com.cipher.service.SourceTree;
+
 import java.util.Optional;
 
 /**
@@ -23,9 +24,9 @@ final class QueueRow {
     /**
      * The measured contents of an item.
      *
-     * @param files the number of files
-     * @param entries the number of files and directories
-     * @param bytes the combined file size
+     * @param files        the number of files
+     * @param entries      the number of files and directories
+     * @param bytes        the combined file size
      * @param skippedLinks the number of links that will be left out
      */
     record Totals(int files, int entries, long bytes, int skippedLinks) {

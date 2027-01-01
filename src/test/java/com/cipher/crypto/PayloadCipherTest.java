@@ -1,13 +1,10 @@
 package com.cipher.crypto;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import com.cipher.exception.ContainerAuthenticationException;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -16,9 +13,13 @@ import java.io.OutputStream;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.Random;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PayloadCipherTest {
 
@@ -30,7 +31,7 @@ class PayloadCipherTest {
 
     @ParameterizedTest
     @ValueSource(ints = {0, 1, FIRST_SEGMENT_CAPACITY - 1, FIRST_SEGMENT_CAPACITY, FIRST_SEGMENT_CAPACITY + 1,
-        FIRST_SEGMENT_CAPACITY + SEGMENT - 16, 3 * SEGMENT})
+            FIRST_SEGMENT_CAPACITY + SEGMENT - 16, 3 * SEGMENT})
     void roundTripPreservesDataAndLengthFormulas(int length) throws IOException {
         byte[] plaintext = randomBytes(length);
 
@@ -74,7 +75,7 @@ class PayloadCipherTest {
     void differentAssociatedDataIsDetected() throws IOException {
         byte[] ciphertext = encrypt(randomBytes(10));
 
-        assertThrows(ContainerAuthenticationException.class, () -> decrypt(ciphertext, new byte[] {1, 2, 4}));
+        assertThrows(ContainerAuthenticationException.class, () -> decrypt(ciphertext, new byte[]{1, 2, 4}));
     }
 
     @Test

@@ -12,7 +12,9 @@ import java.util.Arrays;
  */
 public final class Passphrase implements AutoCloseable {
 
-    /** The fewest characters accepted when a new container is created. */
+    /**
+     * The fewest characters accepted when a new container is created.
+     */
     public static final int MINIMUM_LENGTH = 12;
 
     private final char[] characters;

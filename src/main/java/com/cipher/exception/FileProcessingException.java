@@ -19,7 +19,7 @@ public final class FileProcessingException extends CipherException {
      * Creates an exception for a problem that CIPHER detected itself.
      *
      * @param problem the filesystem problem
-     * @param path the affected file or folder
+     * @param path    the affected file or folder
      */
     public FileProcessingException(FileProblem problem, Path path) {
         super(Objects.requireNonNull(problem).description());
@@ -31,7 +31,7 @@ public final class FileProcessingException extends CipherException {
      * Creates an exception for a failure that the filesystem reported.
      *
      * @param failure the failure reported by the filesystem
-     * @param path the affected file or folder
+     * @param path    the affected file or folder
      */
     public FileProcessingException(IOException failure, Path path) {
         this(FileProblem.classify(failure), path, failure);
@@ -41,7 +41,7 @@ public final class FileProcessingException extends CipherException {
      * Creates an exception for a filesystem failure whose problem is already known.
      *
      * @param problem the filesystem problem
-     * @param path the affected file or folder
+     * @param path    the affected file or folder
      * @param failure the failure reported by the filesystem
      */
     public FileProcessingException(FileProblem problem, Path path, IOException failure) {

@@ -7,9 +7,9 @@ package com.cipher.crypto;
  * protected containers from being accepted silently, and the upper bound keeps a crafted header from occupying the
  * processor indefinitely.
  *
- * @param minimumIterations the lowest accepted iteration count
+ * @param minimumIterations   the lowest accepted iteration count
  * @param preferredIterations the iteration count for new containers
- * @param maximumIterations the highest accepted iteration count
+ * @param maximumIterations   the highest accepted iteration count
  */
 public record KeyDerivationPolicy(int minimumIterations, int preferredIterations, int maximumIterations) {
 

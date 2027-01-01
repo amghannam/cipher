@@ -19,7 +19,9 @@ import java.util.regex.Pattern;
  */
 public record EntryPath(List<String> names) {
 
-    /** The longest accepted path in UTF-8 bytes. */
+    /**
+     * The longest accepted path in UTF-8 bytes.
+     */
     static final int MAXIMUM_LENGTH_BYTES = 8192;
 
     private static final char SEPARATOR = '/';

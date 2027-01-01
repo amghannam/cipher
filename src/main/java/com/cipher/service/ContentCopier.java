@@ -2,6 +2,7 @@ package com.cipher.service;
 
 import com.cipher.exception.FileProcessingException;
 import com.cipher.operation.OperationMonitor;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -27,9 +28,9 @@ final class ContentCopier {
     /**
      * A stream together with the file it belongs to.
      *
-     * @param <S> the stream type
+     * @param <S>    the stream type
      * @param stream the stream
-     * @param file the file to name in failure reports
+     * @param file   the file to name in failure reports
      */
     record Endpoint<S>(S stream, Path file) {
     }
@@ -37,8 +38,8 @@ final class ContentCopier {
     /**
      * Copies up to a given number of bytes.
      *
-     * @param source the stream to read
-     * @param target the stream to write
+     * @param source    the stream to read
+     * @param target    the stream to write
      * @param byteCount the number of bytes to copy
      * @return {@code true} if all bytes were copied, or {@code false} if the source ended early
      * @throws FileProcessingException if reading or writing fails

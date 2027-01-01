@@ -32,7 +32,7 @@ public final class OperationCenter {
     /**
      * The operation that is currently running.
      *
-     * @param task the operation
+     * @param task     the operation
      * @param progress the latest progress, or {@code null} before the first report
      */
     public record ActiveOperation(OperationTask<?> task, ProgressSnapshot progress) {
@@ -59,8 +59,8 @@ public final class OperationCenter {
     /**
      * Starts an operation.
      *
-     * @param <T> the type of the successful result
-     * @param task the operation
+     * @param <T>      the type of the successful result
+     * @param task     the operation
      * @param observer the receiver of events
      * @throws IllegalStateException if another operation is running
      */

@@ -1,10 +1,5 @@
 package com.cipher.application;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import com.cipher.FxToolkit;
 import com.cipher.operation.FailureDescription;
 import com.cipher.operation.OperationObserver;
@@ -12,9 +7,6 @@ import com.cipher.operation.OperationOutcome;
 import com.cipher.operation.OperationTask;
 import com.cipher.operation.OperationType;
 import com.cipher.operation.ProgressSnapshot;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.concurrent.CountDownLatch;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -28,7 +20,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Exercises signing in and out with the real views. */
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.CountDownLatch;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Exercises signing in and out with the real views.
+ */
 class SessionNavigatorTest {
 
     private static final String SAMPLE = "src/test/resources/containers/sample-v1.cph";

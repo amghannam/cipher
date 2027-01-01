@@ -42,7 +42,7 @@ public final class Motion {
     /**
      * Fades in a node that has just become visible while it moves into place.
      *
-     * @param node the node
+     * @param node    the node
      * @param offsetX the horizontal distance from which the node arrives
      * @param offsetY the vertical distance from which the node arrives
      */
@@ -133,7 +133,9 @@ public final class Motion {
                         new KeyValue(node.translateYProperty(), 0, Interpolator.EASE_OUT)));
     }
 
-    /** Stops an unfinished reveal of the same node, because two animations would compete for its opacity. */
+    /**
+     * Stops an unfinished reveal of the same node, because two animations would compete for its opacity.
+     */
     private static Animation replaceReveal(Node node, Animation animation) {
         if (node.getProperties().put(Motion.class, animation) instanceof Animation previous) {
             previous.stop();
@@ -146,7 +148,9 @@ public final class Motion {
         return new KeyFrame(Duration.millis(millis), new KeyValue(node.translateXProperty(), offset));
     }
 
-    /** Stops the animation with its window or view, because a running animation would keep a removed view in memory. */
+    /**
+     * Stops the animation with its window or view, because a running animation would keep a removed view in memory.
+     */
     private static void playWhileShowing(Node node, Animation animation) {
         node.sceneProperty().flatMap(Scene::windowProperty).flatMap(Window::showingProperty).orElse(false)
                 .subscribe(showing -> {

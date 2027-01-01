@@ -1,5 +1,6 @@
 package com.cipher.ui;
 
+import javax.swing.filechooser.FileSystemView;
 import java.io.IOException;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
@@ -7,7 +8,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
-import javax.swing.filechooser.FileSystemView;
 
 /**
  * A starting point that the file browser offers, such as the Documents folder or a drive.
@@ -45,7 +45,9 @@ record BrowserLocation(String name, Path path) {
         return Path.of(System.getProperty("user.home")).toAbsolutePath();
     }
 
-    /** Lists candidates, of which the first usable one of each name counts. */
+    /**
+     * Lists candidates, of which the first usable one of each name counts.
+     */
     private static Stream<BrowserLocation> personalFolders() {
         Path home = home();
         FileSystemView system = FileSystemView.getFileSystemView();

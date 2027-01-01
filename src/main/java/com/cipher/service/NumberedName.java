@@ -17,7 +17,7 @@ final class NumberedName {
      * Returns the first available variation of a filename. The number is placed before the extension.
      *
      * @param filename the preferred name
-     * @param isTaken the test for names that are already in use
+     * @param isTaken  the test for names that are already in use
      * @return the preferred name if it is available, or a numbered variation
      */
     static String forFile(String filename, Predicate<String> isTaken) {
@@ -30,7 +30,7 @@ final class NumberedName {
      * Returns the first available variation of a directory name. The number is placed at the end.
      *
      * @param directoryName the preferred name
-     * @param isTaken the test for names that are already in use
+     * @param isTaken       the test for names that are already in use
      * @return the preferred name if it is available, or a numbered variation
      */
     static String forDirectory(String directoryName, Predicate<String> isTaken) {

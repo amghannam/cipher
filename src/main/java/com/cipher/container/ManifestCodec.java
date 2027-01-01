@@ -2,6 +2,7 @@ package com.cipher.container;
 
 import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.ContainerProblem;
+
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.EOFException;
@@ -20,10 +21,14 @@ import java.util.List;
  */
 public final class ManifestCodec {
 
-    /** The largest number of entries in one container. */
+    /**
+     * The largest number of entries in one container.
+     */
     public static final int MAXIMUM_ENTRIES = 1_000_000;
 
-    /** The largest encoded manifest in bytes. */
+    /**
+     * The largest encoded manifest in bytes.
+     */
     public static final long MAXIMUM_LENGTH_BYTES = 128L << 20;
 
     private static final int FIXED_ENTRY_LENGTH_BYTES = Byte.BYTES + 2 * Long.BYTES + Short.BYTES;
@@ -56,7 +61,7 @@ public final class ManifestCodec {
      * Writes a manifest.
      *
      * @param manifest the manifest
-     * @param output the destination
+     * @param output   the destination
      * @throws IOException if the destination fails
      */
     static void write(Manifest manifest, DataOutputStream output) throws IOException {
@@ -77,7 +82,7 @@ public final class ManifestCodec {
      * @param input the source
      * @return the manifest
      * @throws ContainerFormatException if the manifest is malformed or exceeds a limit
-     * @throws IOException if the source fails
+     * @throws IOException              if the source fails
      */
     static Manifest read(DataInputStream input) throws IOException {
         try {

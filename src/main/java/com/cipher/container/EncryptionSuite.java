@@ -2,6 +2,7 @@ package com.cipher.container;
 
 import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.ContainerProblem;
+
 import java.util.Arrays;
 
 /**
@@ -11,7 +12,9 @@ import java.util.Arrays;
  */
 public enum EncryptionSuite {
 
-    /** AES-256-GCM in Tink's HKDF-based streaming construction with segments of one mebibyte. */
+    /**
+     * AES-256-GCM in Tink's HKDF-based streaming construction with segments of one mebibyte.
+     */
     AES_256_GCM_HKDF_STREAMING(1, "AES-256-GCM");
 
     private final int identifier;

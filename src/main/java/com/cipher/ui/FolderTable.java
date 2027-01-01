@@ -1,11 +1,5 @@
 package com.cipher.ui;
 
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Predicate;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
@@ -18,6 +12,13 @@ import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.Region;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Lists the contents of a folder. Folders always come first, whichever column determines the order.
@@ -33,7 +34,8 @@ public final class FolderTable extends TableView<FolderEntry> {
 
     private final ObservableList<FolderEntry> entries = FXCollections.observableArrayList();
     private final FilteredList<FolderEntry> matches = new FilteredList<>(entries);
-    private Consumer<FolderEntry> activationHandler = _ -> { };
+    private Consumer<FolderEntry> activationHandler = _ -> {
+    };
 
     /**
      * Creates an empty table.
@@ -121,7 +123,9 @@ public final class FolderTable extends TableView<FolderEntry> {
         return column;
     }
 
-    /** Shows one detail of an entry. */
+    /**
+     * Shows one detail of an entry.
+     */
     private static class TextCell extends TableCell<FolderEntry, FolderEntry> {
 
         private final Function<FolderEntry, String> text;
@@ -137,7 +141,9 @@ public final class FolderTable extends TableView<FolderEntry> {
         }
     }
 
-    /** Shows the name behind a symbol that tells folders from files. */
+    /**
+     * Shows the name behind a symbol that tells folders from files.
+     */
     private static final class NameCell extends TextCell {
 
         private final Region symbol = new Region();

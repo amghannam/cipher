@@ -5,6 +5,7 @@ import com.cipher.crypto.KeyDerivationPolicy;
 import com.cipher.crypto.KeyDeriver;
 import com.cipher.crypto.Passphrase;
 import com.cipher.crypto.PayloadCipher;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
@@ -18,10 +19,14 @@ import java.util.List;
  */
 public final class ContainerFixtures {
 
-    /** A policy that keeps tests fast. Production code uses {@link KeyDerivationPolicy#standard()}. */
+    /**
+     * A policy that keeps tests fast. Production code uses {@link KeyDerivationPolicy#standard()}.
+     */
     public static final KeyDerivationPolicy FAST_POLICY = new KeyDerivationPolicy(10, 20, 1_000);
 
-    /** The passphrase of every fixture. */
+    /**
+     * The passphrase of every fixture.
+     */
     public static final String PASSPHRASE = "correct horse battery staple";
 
     private static final ContainerHeaderCodec HEADER_CODEC = new ContainerHeaderCodec(FAST_POLICY);
@@ -30,7 +35,9 @@ public final class ContainerFixtures {
         // Prevents instantiation because all builders are static.
     }
 
-    /** Writes the payload of a handcrafted container. */
+    /**
+     * Writes the payload of a handcrafted container.
+     */
     @FunctionalInterface
     public interface PayloadAuthor {
 
@@ -41,7 +48,7 @@ public final class ContainerFixtures {
         byte[] salt = new byte[ContainerHeaderCodec.SALT_LENGTH_BYTES];
         int iterations = FAST_POLICY.preferredIterations();
         try (Passphrase passphrase = Passphrase.copyOf(PASSPHRASE);
-                ContainerKeys keys = new KeyDeriver().derive(passphrase, salt, iterations)) {
+             ContainerKeys keys = new KeyDeriver().derive(passphrase, salt, iterations)) {
             byte[] header = HEADER_CODEC.encode(new ContainerHeader(iterations, salt, keys.commitment()));
             ByteArrayOutputStream container = new ByteArrayOutputStream();
             container.write(header);

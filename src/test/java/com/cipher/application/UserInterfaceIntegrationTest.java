@@ -1,19 +1,11 @@
 package com.cipher.application;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import com.cipher.FxToolkit;
 import com.cipher.ui.ContainerSelectionController;
 import com.cipher.ui.EncryptionQueueController;
 import com.cipher.ui.LoginController;
 import com.cipher.ui.ShellController;
 import com.cipher.ui.control.DirectoryField;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -29,7 +21,18 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** Exercises the real views, controllers, and services together. */
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Exercises the real views, controllers, and services together.
+ */
 class UserInterfaceIntegrationTest {
 
     private static final String PASSPHRASE = "copper lantern orbit";

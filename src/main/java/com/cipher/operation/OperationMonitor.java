@@ -1,6 +1,7 @@
 package com.cipher.operation;
 
 import com.cipher.exception.OperationCancelledException;
+
 import java.time.Duration;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
@@ -28,7 +29,7 @@ public final class OperationMonitor {
      * Creates a monitor that measures time with the system clock.
      *
      * @param cancellation the signal to observe
-     * @param listener the receiver of progress, which is called on the thread of the operation
+     * @param listener     the receiver of progress, which is called on the thread of the operation
      */
     public OperationMonitor(CancellationToken cancellation, Consumer<ProgressSnapshot> listener) {
         this(cancellation, listener, System::nanoTime);
@@ -38,8 +39,8 @@ public final class OperationMonitor {
      * Creates a monitor with an explicit time source.
      *
      * @param cancellation the signal to observe
-     * @param listener the receiver of progress
-     * @param nanoClock a monotonic clock in nanoseconds
+     * @param listener     the receiver of progress
+     * @param nanoClock    a monotonic clock in nanoseconds
      */
     OperationMonitor(
             CancellationToken cancellation, Consumer<ProgressSnapshot> listener, LongSupplier nanoClock) {

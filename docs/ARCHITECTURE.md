@@ -18,17 +18,17 @@ flowchart TD
 The diagram shows the main direction of dependencies. No package depends on one above it. All packages may use
 `exception`.
 
-| Package | Responsibility |
-| :--- | :--- |
-| `application` | Startup, shutdown, sessions, and construction of all components in `CompositionRoot` |
-| `ui` | Views, controllers, and presentation state |
-| `ui.control` | Reusable controls, such as the passphrase field and drop zone |
-| `service` | Use cases: encrypt, decrypt, inspect, and verify, including all access to user files |
-| `operation` | Background execution, progress, cancellation, and activity history, independent of JavaFX |
-| `container` | The `.cph` format on top of streams, without access to the filesystem |
-| `crypto` | Passphrases, key derivation, and authenticated encryption |
-| `config` | Settings and the locations of application files |
-| `exception` | The failures that CIPHER can explain to the user |
+| Package       | Responsibility                                                                            |
+|:--------------|:------------------------------------------------------------------------------------------|
+| `application` | Startup, shutdown, sessions, and construction of all components in `CompositionRoot`      |
+| `ui`          | Views, controllers, and presentation state                                                |
+| `ui.control`  | Reusable controls, such as the passphrase field and drop zone                             |
+| `service`     | Use cases: encrypt, decrypt, inspect, and verify, including all access to user files      |
+| `operation`   | Background execution, progress, cancellation, and activity history, independent of JavaFX |
+| `container`   | The `.cph` format on top of streams, without access to the filesystem                     |
+| `crypto`      | Passphrases, key derivation, and authenticated encryption                                 |
+| `config`      | Settings and the locations of application files                                           |
+| `exception`   | The failures that CIPHER can explain to the user                                          |
 
 ## Workflows
 
@@ -63,11 +63,11 @@ Verification performs the same reading steps and discards the contents.
 
 ## Threading
 
-| Thread | Work |
-| :--- | :--- |
-| JavaFX application thread | All interface state, including the activity history |
-| `cipher-operation` | One encryption, decryption, or verification at a time |
-| Virtual threads | Short queries: measuring queued items and inspecting headers |
+| Thread                    | Work                                                         |
+|:--------------------------|:-------------------------------------------------------------|
+| JavaFX application thread | All interface state, including the activity history          |
+| `cipher-operation`        | One encryption, decryption, or verification at a time        |
+| Virtual threads           | Short queries: measuring queued items and inspecting headers |
 
 - `OperationRunner` passes all notifications to the JavaFX thread. Progress is reported at most about every 80 ms.
 - Only one operation runs at a time. Parallel operations would compete for the same drive and complicate the interface.
@@ -80,16 +80,17 @@ entries, because the manifest is held in memory. An integration test processes a
 
 ## Configuration
 
-| System | Settings | Logs |
-| :--- | :--- | :--- |
-| Windows | `%APPDATA%\CIPHER` | `%LOCALAPPDATA%\CIPHER\logs` |
-| macOS | `~/Library/Application Support/CIPHER` | `~/Library/Logs/CIPHER` |
-| Linux | `$XDG_CONFIG_HOME/cipher` | `$XDG_STATE_HOME/cipher/logs` |
+| System  | Settings                               | Logs                          |
+|:--------|:---------------------------------------|:------------------------------|
+| Windows | `%APPDATA%\CIPHER`                     | `%LOCALAPPDATA%\CIPHER\logs`  |
+| macOS   | `~/Library/Application Support/CIPHER` | `~/Library/Logs/CIPHER`       |
+| Linux   | `$XDG_CONFIG_HOME/cipher`              | `$XDG_STATE_HOME/cipher/logs` |
 
 `LoginAttemptStore` keeps the number of failed sign-in attempts and the end of a lockout in `login.json`, next to the
 settings. The file is read for every attempt, so several running instances share one count.
 
-`SettingsStore` saves `settings.json` on every change by replacing the file. Missing or invalid values fall back to their
+`SettingsStore` saves `settings.json` on every change by replacing the file. Missing or invalid values fall back to
+their
 defaults individually, so a damaged file never prevents startup. Logs rotate daily and at 1 MB, and are limited to
 14 days and 10 MB.
 
@@ -101,17 +102,17 @@ types and code locations, because exception messages often include paths.
 
 ## Decisions
 
-| Decision | Reason |
-| :--- | :--- |
-| Tink streaming encryption | Segmenting, nonces, and truncation detection are easy to get wrong. |
-| Custom container instead of encrypted ZIP | Hides names and sizes, and allows strict validation with a small parser. |
-| Manifest before contents | Validates all names and sizes before the first file is written. |
-| Key commitment | Distinguishes a wrong passphrase from damage, and ties a container to one key. |
-| PBKDF2 from the JDK | Avoids another cryptographic library. See [SECURITY.md](../SECURITY.md). |
-| New folder for every decryption | Removes the need to merge with or overwrite existing files. |
-| Explicit `ContainerWriter.finish()` | Closing a Tink stream completes it, so an aborted container must never be closed. |
-| No Java module descriptor | Some dependencies are not modules. JavaFX itself is packaged as modules in the runtime. |
-| Own file browser instead of the system dialog | An application cannot change the theme of the system dialog. |
-| New components for every session | Nothing has to be reset on sign-out, so no state can be forgotten. |
-| Motion only in `Motion` and the last section of the style sheet | Keeps animations brief, and lets both honor reduced motion. |
-| Session-only activity history | A persistent list of protected files would itself be sensitive. |
+| Decision                                                        | Reason                                                                                  |
+|:----------------------------------------------------------------|:----------------------------------------------------------------------------------------|
+| Tink streaming encryption                                       | Segmenting, nonces, and truncation detection are easy to get wrong.                     |
+| Custom container instead of encrypted ZIP                       | Hides names and sizes, and allows strict validation with a small parser.                |
+| Manifest before contents                                        | Validates all names and sizes before the first file is written.                         |
+| Key commitment                                                  | Distinguishes a wrong passphrase from damage, and ties a container to one key.          |
+| PBKDF2 from the JDK                                             | Avoids another cryptographic library. See [SECURITY.md](../SECURITY.md).                |
+| New folder for every decryption                                 | Removes the need to merge with or overwrite existing files.                             |
+| Explicit `ContainerWriter.finish()`                             | Closing a Tink stream completes it, so an aborted container must never be closed.       |
+| No Java module descriptor                                       | Some dependencies are not modules. JavaFX itself is packaged as modules in the runtime. |
+| Own file browser instead of the system dialog                   | An application cannot change the theme of the system dialog.                            |
+| New components for every session                                | Nothing has to be reset on sign-out, so no state can be forgotten.                      |
+| Motion only in `Motion` and the last section of the style sheet | Keeps animations brief, and lets both honor reduced motion.                             |
+| Session-only activity history                                   | A persistent list of protected files would itself be sensitive.                         |

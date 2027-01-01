@@ -1,20 +1,21 @@
 package com.cipher.container;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
 import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.ContainerProblem;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.zip.CRC32;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ContainerHeaderCodecTest {
 
@@ -57,13 +58,13 @@ class ContainerHeaderCodecTest {
 
     @ParameterizedTest
     @CsvSource({
-        "9, 2, UNSUPPORTED_VERSION",
-        "11, 89, MALFORMED",
-        "13, 9, UNSUPPORTED_ALGORITHM",
-        "15, 9, UNSUPPORTED_ALGORITHM",
-        "19, 1, UNSUPPORTED_ALGORITHM",
-        "16, 127, UNSUPPORTED_ALGORITHM",
-        "16, 255, UNSUPPORTED_ALGORITHM"
+            "9, 2, UNSUPPORTED_VERSION",
+            "11, 89, MALFORMED",
+            "13, 9, UNSUPPORTED_ALGORITHM",
+            "15, 9, UNSUPPORTED_ALGORITHM",
+            "19, 1, UNSUPPORTED_ALGORITHM",
+            "16, 127, UNSUPPORTED_ALGORITHM",
+            "16, 255, UNSUPPORTED_ALGORITHM"
     })
     void unsupportedValuesAreRejectedEvenWithValidChecksum(int offset, int value, ContainerProblem expected) {
         byte[] modified = codec.encode(header);

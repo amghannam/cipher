@@ -9,6 +9,7 @@ import com.cipher.exception.FileProblem;
 import com.cipher.exception.FileProcessingException;
 import com.cipher.operation.CancellationToken;
 import com.cipher.service.SourceTree.SourceFile;
+
 import java.io.IOException;
 import java.nio.file.DirectoryIteratorException;
 import java.nio.file.DirectoryStream;
@@ -34,7 +35,7 @@ public final class SourceScanner {
      *
      * <p>Selected items that share a name receive numbered names inside the container.
      *
-     * @param selections the selected files and directories
+     * @param selections   the selected files and directories
      * @param cancellation the signal that stops the scan
      * @return the files to store
      * @throws FileProcessingException if an item cannot be read or stored
@@ -51,7 +52,9 @@ public final class SourceScanner {
         return new SourceTree(manifest, scan.files, scan.skippedLinks);
     }
 
-    /** The state of one scan. */
+    /**
+     * The state of one scan.
+     */
     private static final class Scan {
 
         private final CancellationToken cancellation;

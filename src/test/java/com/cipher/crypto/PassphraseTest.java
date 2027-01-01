@@ -1,19 +1,19 @@
 package com.cipher.crypto;
 
+import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.jupiter.api.Test;
-
 class PassphraseTest {
 
     @Test
     void composedAndDecomposedCharactersMatch() {
         try (Passphrase composed = Passphrase.copyOf("caf\u00E9");
-                Passphrase decomposed = Passphrase.copyOf("cafe\u0301")) {
+             Passphrase decomposed = Passphrase.copyOf("cafe\u0301")) {
 
             assertTrue(composed.matches(decomposed));
         }
@@ -36,7 +36,7 @@ class PassphraseTest {
     @Test
     void minimumLengthIsInclusive() {
         try (Passphrase tooShort = Passphrase.copyOf("a".repeat(Passphrase.MINIMUM_LENGTH - 1));
-                Passphrase longEnough = Passphrase.copyOf("a".repeat(Passphrase.MINIMUM_LENGTH))) {
+             Passphrase longEnough = Passphrase.copyOf("a".repeat(Passphrase.MINIMUM_LENGTH))) {
 
             assertFalse(tooShort.meetsMinimumLength());
             assertTrue(longEnough.meetsMinimumLength());

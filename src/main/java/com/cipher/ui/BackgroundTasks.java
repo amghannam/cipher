@@ -2,11 +2,12 @@ package com.cipher.ui;
 
 import com.cipher.operation.FailureDescription;
 import com.cipher.operation.FailureTrace;
-import java.util.concurrent.Callable;
-import java.util.function.Consumer;
 import javafx.application.Platform;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
 
 /**
  * Keeps short filesystem queries away from the JavaFX Application Thread.
@@ -24,8 +25,8 @@ final class BackgroundTasks {
     /**
      * Runs a query on a background thread and delivers its outcome on the JavaFX Application Thread.
      *
-     * @param <T> the type of the result
-     * @param query the query
+     * @param <T>       the type of the result
+     * @param query     the query
      * @param onSuccess the receiver of the result
      * @param onFailure the receiver of a failure
      */

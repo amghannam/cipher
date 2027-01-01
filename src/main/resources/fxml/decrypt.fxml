@@ -1,14 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import com.cipher.ui.OperationPane?>
 <?import com.cipher.ui.control.DirectoryField?>
 <?import com.cipher.ui.control.PassphraseField?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.control.Tooltip?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
+<?import com.cipher.ui.OperationPane?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="com.cipher.ui.DecryptController" styleClass="screen">
     <HBox styleClass="columns" VBox.vgrow="ALWAYS">
@@ -35,7 +31,9 @@
                         HBox.hgrow="ALWAYS" styleClass="primary-button"/>
                 <Button id="resetButton" text="RESET" onAction="#reset" maxHeight="Infinity"
                         minWidth="-Infinity" styleClass="secondary-button">
-                    <tooltip><Tooltip text="Empty all fields and deselect the container"/></tooltip>
+                    <tooltip>
+                        <Tooltip text="Empty all fields and deselect the container"/>
+                    </tooltip>
                 </Button>
             </HBox>
             <Label fx:id="hint" styleClass="hint" wrapText="true" minHeight="-Infinity"/>

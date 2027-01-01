@@ -5,7 +5,7 @@ import java.nio.file.Path;
 /**
  * A file or directory that is waiting to be encrypted.
  *
- * @param path the absolute, normalized location
+ * @param path      the absolute, normalized location
  * @param directory whether the item is a directory
  */
 public record QueueItem(Path path, boolean directory) {

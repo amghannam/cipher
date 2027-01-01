@@ -43,7 +43,7 @@ public final class DisplayFormat {
     /**
      * Formats a number of things.
      *
-     * @param count the number
+     * @param count    the number
      * @param singular the singular noun, whose plural must end in <i>s</i>
      * @return the formatted count, such as {@code 1,204 items}
      */

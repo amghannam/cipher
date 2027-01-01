@@ -13,7 +13,7 @@ public record EncryptedPayload(InputStream stream, long length) {
     /**
      * Describes the payload of a container whose header was already consumed.
      *
-     * @param stream the stream, positioned immediately after the header
+     * @param stream          the stream, positioned immediately after the header
      * @param containerLength the length of the whole container in bytes
      * @return the payload
      */

@@ -1,15 +1,16 @@
 package com.cipher.ui;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import com.cipher.config.LoginAttemptStore;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class LoginGuardTest {
 
@@ -77,7 +78,9 @@ class LoginGuardTest {
         }
     }
 
-    /** Creates a new guard for the same file, as a restart does. */
+    /**
+     * Creates a new guard for the same file, as a restart does.
+     */
     private LoginGuard guardAfter(Duration elapsed) {
         return new LoginGuard(new LoginAttemptStore(directory), Clock.fixed(START.plus(elapsed), ZoneOffset.UTC));
     }

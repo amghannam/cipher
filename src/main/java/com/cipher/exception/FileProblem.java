@@ -10,43 +10,69 @@ import java.nio.file.NoSuchFileException;
  */
 public enum FileProblem {
 
-    /** A file or folder does not exist. */
+    /**
+     * A file or folder does not exist.
+     */
     NOT_FOUND("A file or folder could not be found."),
 
-    /** The operating system refused access. */
+    /**
+     * The operating system refused access.
+     */
     ACCESS_DENIED("Access to a file or folder was denied."),
 
-    /** The output already exists and replacing it was not approved. */
+    /**
+     * The output already exists and replacing it was not approved.
+     */
     ALREADY_EXISTS("The output already exists."),
 
-    /** The destination volume does not have enough free space. */
+    /**
+     * The destination volume does not have enough free space.
+     */
     INSUFFICIENT_SPACE("There is not enough free disk space at the destination."),
 
-    /** A source file changed while it was being read. */
+    /**
+     * A source file changed while it was being read.
+     */
     CHANGED_DURING_READ("A file changed while it was being encrypted."),
 
-    /** A name cannot be stored safely in a portable container. */
+    /**
+     * A name cannot be stored safely in a portable container.
+     */
     UNSUPPORTED_NAME("A file or folder has a name that cannot be stored safely in a container."),
 
-    /** Two entries would occupy the same path on a case-insensitive filesystem. */
+    /**
+     * Two entries would occupy the same path on a case-insensitive filesystem.
+     */
     DUPLICATE_NAME("Two items have names that differ only by letter case."),
 
-    /** The selection contains more entries or metadata than a container allows. */
+    /**
+     * The selection contains more entries or metadata than a container allows.
+     */
     TOO_MANY_ENTRIES("The selection contains too many files for a single container."),
 
-    /** The output container would replace one of the files being encrypted. */
+    /**
+     * The output container would replace one of the files being encrypted.
+     */
     OUTPUT_IS_SOURCE("The output container would replace one of the selected files."),
 
-    /** A selected item is a link or another special file. */
+    /**
+     * A selected item is a link or another special file.
+     */
     UNSUPPORTED_FILE_TYPE("Links and special files cannot be encrypted."),
 
-    /** The folder with the result of an earlier operation is gone. */
+    /**
+     * The folder with the result of an earlier operation is gone.
+     */
     FOLDER_MISSING("This folder no longer exists."),
 
-    /** The file manager of the operating system could not open a folder. */
+    /**
+     * The file manager of the operating system could not open a folder.
+     */
     FOLDER_NOT_OPENED("The folder could not be opened."),
 
-    /** Reading or writing failed for another reason. */
+    /**
+     * Reading or writing failed for another reason.
+     */
     INPUT_OUTPUT_FAILURE("A file could not be read or written. It may be in use by another program.");
 
     private final String description;

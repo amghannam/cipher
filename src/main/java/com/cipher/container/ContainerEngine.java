@@ -9,6 +9,7 @@ import com.cipher.exception.ContainerAuthenticationException;
 import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.ContainerProblem;
 import com.cipher.exception.IncorrectPassphraseException;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -21,7 +22,9 @@ import java.security.SecureRandom;
  */
 public final class ContainerEngine {
 
-    /** The filename extension of containers, including the leading dot. */
+    /**
+     * The filename extension of containers, including the leading dot.
+     */
     public static final String FILE_EXTENSION = ".cph";
 
     private final KeyDerivationPolicy policy;
@@ -53,9 +56,9 @@ public final class ContainerEngine {
     /**
      * Starts a new container with a fresh random salt.
      *
-     * @param output the destination, which the caller keeps responsibility for closing
+     * @param output     the destination, which the caller keeps responsibility for closing
      * @param passphrase the passphrase, which the caller keeps responsibility for clearing
-     * @param manifest the description of the contents that will follow
+     * @param manifest   the description of the contents that will follow
      * @return the writer for the contents
      * @throws IOException if the destination fails
      */
@@ -77,11 +80,11 @@ public final class ContainerEngine {
      *
      * <p>A successful result means that the container is well formed. It does not show that the container is authentic.
      *
-     * @param input the stream, positioned at the start of the container
+     * @param input           the stream, positioned at the start of the container
      * @param containerLength the length of the whole container in bytes
      * @return the public header
      * @throws ContainerFormatException if the structure is invalid or unsupported
-     * @throws IOException if the source fails
+     * @throws IOException              if the source fails
      */
     public ContainerHeader readHeader(InputStream input, long containerLength) throws IOException {
         ContainerHeader header = headerCodec.read(input);
@@ -96,14 +99,14 @@ public final class ContainerEngine {
     /**
      * Opens the encrypted payload of a container whose header was already read.
      *
-     * @param header the header returned by {@link #readHeader(InputStream, long)}
+     * @param header     the header returned by {@link #readHeader(InputStream, long)}
      * @param passphrase the passphrase, which the caller keeps responsibility for clearing
-     * @param payload the encrypted payload and its length
+     * @param payload    the encrypted payload and its length
      * @return the reader for the manifest and contents
-     * @throws IncorrectPassphraseException if the passphrase does not match the container
+     * @throws IncorrectPassphraseException     if the passphrase does not match the container
      * @throws ContainerAuthenticationException if the header or the start of the payload was modified
-     * @throws ContainerFormatException if the manifest is invalid
-     * @throws IOException if the source fails
+     * @throws ContainerFormatException         if the manifest is invalid
+     * @throws IOException                      if the source fails
      */
     public ContainerReader open(ContainerHeader header, Passphrase passphrase, EncryptedPayload payload)
             throws IOException {

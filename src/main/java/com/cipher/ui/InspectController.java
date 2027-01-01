@@ -11,12 +11,13 @@ import com.cipher.service.VerificationResult;
 import com.cipher.ui.control.PassphraseField;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
-import java.nio.file.Path;
-import java.util.Optional;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+
+import java.nio.file.Path;
+import java.util.Optional;
 
 /**
  * Controls the Inspect screen.
@@ -115,7 +116,9 @@ public final class InspectController {
                 : Optional.empty();
     }
 
-    /** Reflects the outcome in the integrity status in addition to the operation pane. */
+    /**
+     * Reflects the outcome in the integrity status in addition to the operation pane.
+     */
     private final class VerificationObserver implements OperationObserver<VerificationResult> {
 
         @Override

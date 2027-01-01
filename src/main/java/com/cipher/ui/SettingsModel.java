@@ -3,6 +3,7 @@ package com.cipher.ui;
 import com.cipher.config.Settings;
 import com.cipher.config.SettingsStore;
 import com.cipher.exception.FileProcessingException;
+
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;

@@ -5,7 +5,6 @@ import com.cipher.ui.InterfaceContext;
 import com.cipher.ui.LoginController;
 import com.cipher.ui.Motion;
 import com.cipher.ui.ShellController;
-import java.nio.file.Path;
 import javafx.application.ColorScheme;
 import javafx.application.Platform;
 import javafx.event.Event;
@@ -18,6 +17,8 @@ import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.nio.file.Path;
 
 /**
  * Switches the main window between the login screen and the application.
@@ -43,7 +44,7 @@ final class SessionNavigator {
     /**
      * Prepares the scene of the main window.
      *
-     * @param stage the main window
+     * @param stage                  the main window
      * @param configurationDirectory the directory for settings and sign-in attempts
      */
     SessionNavigator(Stage stage, Path configurationDirectory) {
@@ -116,7 +117,9 @@ final class SessionNavigator {
         }
     }
 
-    /** Lets the application fade away before the login screen appears. It accepts no more input in the meantime. */
+    /**
+     * Lets the application fade away before the login screen appears. It accepts no more input in the meantime.
+     */
     private void signOut() {
         Parent application = scene.getRoot();
         application.addEventFilter(InputEvent.ANY, Event::consume);

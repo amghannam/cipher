@@ -1,6 +1,7 @@
 package com.cipher.ui;
 
 import com.cipher.container.ContainerEngine;
+
 import java.util.Locale;
 
 /**
@@ -8,13 +9,19 @@ import java.util.Locale;
  */
 enum BrowserMode {
 
-    /** One or more files of any type. */
+    /**
+     * One or more files of any type.
+     */
     FILES("Add files", "Add files", "This folder is empty."),
 
-    /** A single folder. */
+    /**
+     * A single folder.
+     */
     FOLDER("Select a folder", "Select folder", "There are no folders in here."),
 
-    /** A single container. */
+    /**
+     * A single container.
+     */
     CONTAINER("Select a container", "Open container", "There are no containers in this folder.");
 
     private final String title;
@@ -57,7 +64,7 @@ enum BrowserMode {
     /**
      * Returns whether an entry is relevant. Folders always are, because they lead to other entries.
      *
-     * @param entry the entry
+     * @param entry    the entry
      * @param allTypes whether to include files that do not have the expected extension
      * @return {@code true} if the entry should be listed
      */

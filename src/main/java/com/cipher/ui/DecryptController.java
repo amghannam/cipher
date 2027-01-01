@@ -9,12 +9,13 @@ import com.cipher.service.DecryptionResult;
 import com.cipher.service.DecryptionService;
 import com.cipher.ui.control.DirectoryField;
 import com.cipher.ui.control.PassphraseField;
-import java.nio.file.Path;
-import java.util.Optional;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+
+import java.nio.file.Path;
+import java.util.Optional;
 
 /**
  * Controls the Decrypt screen.
@@ -134,7 +135,9 @@ public final class DecryptController {
                 : Optional.of("Select an existing destination folder.");
     }
 
-    /** Proposes a destination for the selected container, but never replaces text that the user has entered. */
+    /**
+     * Proposes a destination for the selected container, but never replaces text that the user has entered.
+     */
     private void suggestDirectory(ContainerInspection inspection) {
         if (inspection == null) {
             return;

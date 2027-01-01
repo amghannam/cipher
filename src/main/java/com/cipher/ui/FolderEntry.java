@@ -1,6 +1,7 @@
 package com.cipher.ui;
 
 import com.cipher.exception.FileProcessingException;
+
 import java.io.IOException;
 import java.nio.file.DirectoryIteratorException;
 import java.nio.file.DirectoryStream;
@@ -15,10 +16,10 @@ import java.util.Optional;
 /**
  * A file or folder as the file browser shows it.
  *
- * @param path the absolute path
- * @param folder whether the entry can be opened as a folder
- * @param hidden whether the operating system hides the entry by default
- * @param size the number of bytes of a file, or zero for a folder
+ * @param path     the absolute path
+ * @param folder   whether the entry can be opened as a folder
+ * @param hidden   whether the operating system hides the entry by default
+ * @param size     the number of bytes of a file, or zero for a folder
  * @param modified the time of the last change
  */
 record FolderEntry(Path path, boolean folder, boolean hidden, long size, Instant modified) {

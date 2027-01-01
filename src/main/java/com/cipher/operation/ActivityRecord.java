@@ -8,12 +8,12 @@ import java.util.Optional;
 /**
  * An immutable history entry. It contains no filenames, paths, or secrets.
  *
- * @param id the identity of the operation within the session
- * @param type the kind of operation
- * @param startedAt the time at which the operation was submitted
- * @param status the current state
- * @param duration the time from submission to the last recorded transition
- * @param totals the processed totals, or {@code null} unless the operation completed
+ * @param id             the identity of the operation within the session
+ * @param type           the kind of operation
+ * @param startedAt      the time at which the operation was submitted
+ * @param status         the current state
+ * @param duration       the time from submission to the last recorded transition
+ * @param totals         the processed totals, or {@code null} unless the operation completed
  * @param failureSummary the sanitized failure description, or {@code null} unless the operation failed
  */
 public record ActivityRecord(
@@ -28,7 +28,7 @@ public record ActivityRecord(
     /**
      * The processed totals of a completed operation.
      *
-     * @param itemCount the number of files and directories
+     * @param itemCount      the number of files and directories
      * @param processedBytes the number of content bytes
      */
     public record Totals(int itemCount, long processedBytes) {
@@ -55,8 +55,8 @@ public record ActivityRecord(
     /**
      * Creates an entry for an operation that was just submitted.
      *
-     * @param id the identity of the operation within the session
-     * @param type the kind of operation
+     * @param id        the identity of the operation within the session
+     * @param type      the kind of operation
      * @param startedAt the submission time
      * @return the pending entry
      */
@@ -77,7 +77,7 @@ public record ActivityRecord(
     /**
      * Returns this entry after its operation completed.
      *
-     * @param now the current time
+     * @param now     the current time
      * @param outcome the processed totals
      * @return the updated entry
      */
@@ -89,7 +89,7 @@ public record ActivityRecord(
     /**
      * Returns this entry after its operation failed.
      *
-     * @param now the current time
+     * @param now     the current time
      * @param summary the sanitized failure description
      * @return the updated entry
      */

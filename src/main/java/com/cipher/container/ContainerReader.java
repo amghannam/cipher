@@ -3,6 +3,7 @@ package com.cipher.container;
 import com.cipher.exception.ContainerAuthenticationException;
 import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.ContainerProblem;
+
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -26,9 +27,9 @@ public final class ContainerReader {
      * Creates a reader and reads the manifest.
      *
      * @param decryptingStream the authenticated payload stream
-     * @param payloadLength the number of plaintext bytes that the payload holds
+     * @param payloadLength    the number of plaintext bytes that the payload holds
      * @throws ContainerFormatException if the manifest is invalid or does not account for the whole payload
-     * @throws IOException if the source fails
+     * @throws IOException              if the source fails
      */
     ContainerReader(InputStream decryptingStream, long payloadLength) throws IOException {
         this.payload = new BufferedInputStream(decryptingStream, BUFFER_LENGTH_BYTES);
@@ -59,8 +60,8 @@ public final class ContainerReader {
      * Confirms that the payload ends where the manifest says it does and that its final segment is authentic.
      *
      * @throws ContainerAuthenticationException if the payload was truncated or modified
-     * @throws ContainerFormatException if data follows the last file
-     * @throws IOException if the source fails
+     * @throws ContainerFormatException         if data follows the last file
+     * @throws IOException                      if the source fails
      */
     public void verifyEnd() throws IOException {
         if (payload.read() >= 0) {

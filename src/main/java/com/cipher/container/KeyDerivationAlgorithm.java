@@ -2,6 +2,7 @@ package com.cipher.container;
 
 import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.ContainerProblem;
+
 import java.util.Arrays;
 
 /**
@@ -11,7 +12,9 @@ import java.util.Arrays;
  */
 public enum KeyDerivationAlgorithm {
 
-    /** PBKDF2 with HMAC-SHA256, followed by HKDF-SHA256 expansion. */
+    /**
+     * PBKDF2 with HMAC-SHA256, followed by HKDF-SHA256 expansion.
+     */
     PBKDF2_HMAC_SHA256(1, "PBKDF2-HMAC-SHA256");
 
     private final int identifier;

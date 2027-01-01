@@ -1,8 +1,9 @@
 package com.cipher.ui.control;
 
-import java.util.Locale;
 import javafx.css.PseudoClass;
 import javafx.scene.Node;
+
+import java.util.Locale;
 
 /**
  * The meaning that a status conveys. Every tone has both a color and a distinct symbol, so that no status depends on
@@ -10,19 +11,29 @@ import javafx.scene.Node;
  */
 public enum Tone {
 
-    /** Nothing has been determined, or no action is needed. */
+    /**
+     * Nothing has been determined, or no action is needed.
+     */
     NEUTRAL,
 
-    /** Work is in progress. */
+    /**
+     * Work is in progress.
+     */
     ACTIVE,
 
-    /** Something succeeded or is confirmed. */
+    /**
+     * Something succeeded or is confirmed.
+     */
     SUCCESS,
 
-    /** Something deserves attention but is not a failure. */
+    /**
+     * Something deserves attention but is not a failure.
+     */
     WARNING,
 
-    /** Something failed or is invalid. */
+    /**
+     * Something failed or is invalid.
+     */
     ERROR;
 
     private final PseudoClass pseudoClass = PseudoClass.getPseudoClass(name().toLowerCase(Locale.ROOT));

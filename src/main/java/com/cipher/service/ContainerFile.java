@@ -8,6 +8,9 @@ import com.cipher.crypto.Passphrase;
 import com.cipher.exception.CipherException;
 import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.FileProcessingException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -15,8 +18,6 @@ import java.nio.channels.Channels;
 import java.nio.channels.FileChannel;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * A container on disk that is open for reading.
@@ -52,7 +53,7 @@ final class ContainerFile implements AutoCloseable {
      * Opens a container file without examining its contents.
      *
      * @param engine the container engine
-     * @param path the container
+     * @param path   the container
      * @return the open file
      * @throws FileProcessingException if the file cannot be opened
      */
@@ -78,7 +79,7 @@ final class ContainerFile implements AutoCloseable {
      *
      * @return the header
      * @throws ContainerFormatException if the structure is invalid or unsupported
-     * @throws FileProcessingException if the file cannot be read
+     * @throws FileProcessingException  if the file cannot be read
      */
     ContainerHeader readHeader() {
         try {

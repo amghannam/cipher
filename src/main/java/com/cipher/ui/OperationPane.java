@@ -5,15 +5,16 @@ import com.cipher.operation.OperationPhase;
 import com.cipher.operation.ProgressSnapshot;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.OptionalDouble;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.VBox;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.OptionalDouble;
 
 /**
  * Shows the progress of an operation and, afterward, its outcome. The pane takes no space while it has nothing to show.
@@ -99,9 +100,9 @@ public final class OperationPane extends VBox {
     /**
      * Shows a successful outcome.
      *
-     * @param summary what was achieved
+     * @param summary     what was achieved
      * @param explanation further details
-     * @param directory the directory to offer for opening
+     * @param directory   the directory to offer for opening
      */
     public void showSuccess(String summary, String explanation, Path directory) {
         showOutcome(Tone.SUCCESS, summary, explanation);

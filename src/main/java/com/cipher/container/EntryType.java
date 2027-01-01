@@ -10,10 +10,14 @@ import com.cipher.exception.ContainerProblem;
  */
 public enum EntryType {
 
-    /** A regular file with contents. */
+    /**
+     * A regular file with contents.
+     */
     FILE(1),
 
-    /** A directory, which has no contents of its own. */
+    /**
+     * A directory, which has no contents of its own.
+     */
     DIRECTORY(2);
 
     private final int identifier;

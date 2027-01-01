@@ -5,16 +5,24 @@ package com.cipher.operation;
  */
 public enum OperationPhase {
 
-    /** Files and folders are being enumerated. The amount of work is unknown. */
+    /**
+     * Files and folders are being enumerated. The amount of work is unknown.
+     */
     SCANNING("Scanning files"),
 
-    /** The key is being derived from the passphrase. This stage reports no measurable progress. */
+    /**
+     * The key is being derived from the passphrase. This stage reports no measurable progress.
+     */
     DERIVING_KEY("Deriving key"),
 
-    /** File contents are being processed. Progress is measured in bytes. */
+    /**
+     * File contents are being processed. Progress is measured in bytes.
+     */
     PROCESSING("Processing data"),
 
-    /** Completed output is being moved to its destination. */
+    /**
+     * Completed output is being moved to its destination.
+     */
     FINALIZING("Finalizing output");
 
     private final String displayName;

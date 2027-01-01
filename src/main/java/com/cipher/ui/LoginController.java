@@ -32,8 +32,10 @@ public final class LoginController {
     private final SoundPlayer sounds;
     private final AccessCodeEntry entry = new AccessCodeEntry();
     private final Timeline countdown = new Timeline(new KeyFrame(COUNTDOWN_INTERVAL, _ -> showLockout()));
-    private Runnable accessGrantedHandler = () -> { };
-    private Runnable exitHandler = () -> { };
+    private Runnable accessGrantedHandler = () -> {
+    };
+    private Runnable exitHandler = () -> {
+    };
 
     @FXML
     private Parent root;
@@ -57,7 +59,7 @@ public final class LoginController {
     /**
      * Creates the controller.
      *
-     * @param guard the protection against repeated failures
+     * @param guard  the protection against repeated failures
      * @param sounds the player for the access signals
      */
     public LoginController(LoginGuard guard, SoundPlayer sounds) {
@@ -128,7 +130,8 @@ public final class LoginController {
         switch (event.getCode()) {
             case BACK_SPACE -> removeLast();
             case DELETE, ESCAPE -> clear();
-            default -> { } // Digits arrive as typed characters, independent of the keyboard layout.
+            default -> {
+            } // Digits arrive as typed characters, independent of the keyboard layout.
         }
     }
 

@@ -1,9 +1,10 @@
 package com.cipher.application;
 
 import com.cipher.config.ApplicationDirectories;
+import javafx.application.Application;
+
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
-import javafx.application.Application;
 
 /**
  * The entry point of CIPHER.

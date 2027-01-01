@@ -1,17 +1,18 @@
 package com.cipher.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import com.cipher.container.ContainerEngine;
 import com.cipher.crypto.KeyDerivationPolicy;
 import com.cipher.crypto.Passphrase;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Opens containers that were written by earlier releases. The sample files must never be regenerated.

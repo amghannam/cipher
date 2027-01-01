@@ -5,19 +5,29 @@ package com.cipher.operation;
  */
 public enum OperationStatus {
 
-    /** The operation was accepted but has not started. */
+    /**
+     * The operation was accepted but has not started.
+     */
     PENDING("Pending"),
 
-    /** The operation is running. */
+    /**
+     * The operation is running.
+     */
     IN_PROGRESS("In progress"),
 
-    /** The operation finished successfully. */
+    /**
+     * The operation finished successfully.
+     */
     COMPLETED("Completed"),
 
-    /** The operation stopped because of a failure. */
+    /**
+     * The operation stopped because of a failure.
+     */
     FAILED("Failed"),
 
-    /** The operation stopped because the user cancelled it. */
+    /**
+     * The operation stopped because the user cancelled it.
+     */
     CANCELLED("Cancelled");
 
     private final String displayName;

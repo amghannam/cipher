@@ -23,8 +23,8 @@ It works entirely offline, without accounts, servers, or telemetry.
 - Follow the system setting for reduced motion, which turns off all interface animations.
 - Review the operations of the current session, filtered by type and status.
 
-| Inspect | Activity |
-| :--- | :--- |
+| Inspect                                                            | Activity                                                          |
+|:-------------------------------------------------------------------|:------------------------------------------------------------------|
 | ![Inspect screen with verified integrity](docs/images/inspect.png) | ![Activity screen with four operations](docs/images/activity.png) |
 
 ## Technology
@@ -53,8 +53,8 @@ while an operation is running.
 2. Enter a passphrase of at least 12 characters twice. Several unrelated words work well.
 3. Check the container name and destination, then select **Initiate Encryption**.
 
-**Reset** empties the passphrase fields and suggests the name and destination again. It keeps the queue, which has its own
-**Clear** button.
+**Reset** empties the passphrase fields and suggests the name and destination again. It keeps the queue, which has its
+own **Clear** button.
 
 ### Decrypt
 
@@ -72,20 +72,21 @@ Select a container to see its format and algorithms. This only validates its str
 ### Select Files and Folders
 
 CIPHER has its own file browser. Open folders with a double-click, or paste a full path into the field at the top. Type
-while the list has the focus to filter it by name. When you select a destination, **New Folder** creates one on the spot.
+while the list has the focus to filter it by name. When you select a destination, **New Folder** creates one on the
+spot.
 Shortcuts pinned to the Windows file dialog, and devices without a drive letter such as phones, are not listed.
 
 ### Keyboard
 
-| Key | Action |
-| :--- | :--- |
-| `0` to `9`, `Backspace`, `Esc` on the keypad | Enter, correct, or clear the access code |
-| `Ctrl`+`1` to `Ctrl`+`5` | Switch screens |
-| `Enter` in a passphrase field | Start the operation |
-| `Delete` in the queue | Remove the selected items |
-| `Enter`, `Backspace` in the file browser | Open the selected item, or go to the parent folder |
-| `F1` | Open the About dialog |
-| `Ctrl`+`L` | Sign out |
+| Key                                          | Action                                             |
+|:---------------------------------------------|:---------------------------------------------------|
+| `0` to `9`, `Backspace`, `Esc` on the keypad | Enter, correct, or clear the access code           |
+| `Ctrl`+`1` to `Ctrl`+`5`                     | Switch screens                                     |
+| `Enter` in a passphrase field                | Start the operation                                |
+| `Delete` in the queue                        | Remove the selected items                          |
+| `Enter`, `Backspace` in the file browser     | Open the selected item, or go to the parent folder |
+| `F1`                                         | Open the About dialog                              |
+| `Ctrl`+`L`                                   | Sign out                                           |
 
 ## Development
 
@@ -98,12 +99,12 @@ Shortcuts pinned to the Windows file dialog, and devices without a drive letter 
 
 Use `.\mvnw.cmd` in PowerShell and the Windows command prompt, and `./mvnw` in other shells.
 
-| Command | Purpose |
-| :--- | :--- |
-| `./mvnw compile javafx:run` | Start the application |
-| `./mvnw test` | Run all tests |
-| `./mvnw verify` | Run all tests and the code style checks |
-| `./mvnw clean verify -Pdist` | Build the standalone application |
+| Command                      | Purpose                                 |
+|:-----------------------------|:----------------------------------------|
+| `./mvnw compile javafx:run`  | Start the application                   |
+| `./mvnw test`                | Run all tests                           |
+| `./mvnw verify`              | Run all tests and the code style checks |
+| `./mvnw clean verify -Pdist` | Build the standalone application        |
 
 The tests include the user interface and need no display. They temporarily require about 1.5 GB of free disk space.
 
@@ -119,7 +120,8 @@ Start `CipherLauncher` rather than `CipherApplication`, which cannot be started 
 ### Packaging
 
 The `dist` profile uses `jpackage` to create `target/dist/CIPHER`. This folder includes the Java runtime and runs on
-computers without Java. Start `CIPHER.exe`, and delete the folder to remove the application. Settings and logs are stored
+computers without Java. Start `CIPHER.exe`, and delete the folder to remove the application. Settings and logs are
+stored
 separately, as listed in [ARCHITECTURE.md](docs/ARCHITECTURE.md#configuration).
 
 To build an installer that adds a Start menu entry and opens `.cph` files with CIPHER, install the
@@ -129,7 +131,8 @@ To build an installer that adds a Start menu entry and opens `.cph` files with C
 ./mvnw clean verify -Pdist -Dpackage.type=msi
 ```
 
-Packages can only be built for the operating system that runs the build. The included runtime comes from the JDK used for
+Packages can only be built for the operating system that runs the build. The included runtime comes from the JDK used
+for
 the build, so check its license before distributing the result.
 
 ### Documentation

@@ -1,5 +1,8 @@
 package com.cipher;
 
+import javafx.application.Platform;
+import javafx.beans.value.ObservableValue;
+
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
@@ -7,8 +10,6 @@ import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
-import javafx.application.Platform;
-import javafx.beans.value.ObservableValue;
 
 /**
  * Runs user interface tests on JavaFX's headless platform, which the build selects, so they need no display.
@@ -35,7 +36,9 @@ public final class FxToolkit {
         Platform.runLater(() -> Thread.currentThread().setUncaughtExceptionHandler((_, e) -> UNCAUGHT.set(e)));
     }
 
-    /** Runs an action and also fails if JavaFX swallowed an exception, for example one thrown by a listener. */
+    /**
+     * Runs an action and also fails if JavaFX swallowed an exception, for example one thrown by a listener.
+     */
     public static <T> T call(Callable<T> action) throws InterruptedException, ExecutionException, TimeoutException {
         FutureTask<T> task = new FutureTask<>(action);
         Platform.runLater(task);
@@ -56,7 +59,9 @@ public final class FxToolkit {
         });
     }
 
-    /** Waits until an observable boolean becomes true. */
+    /**
+     * Waits until an observable boolean becomes true.
+     */
     public static void await(Callable<ObservableValue<Boolean>> condition)
             throws InterruptedException, ExecutionException, TimeoutException {
         CountDownLatch fulfilled = new CountDownLatch(1);

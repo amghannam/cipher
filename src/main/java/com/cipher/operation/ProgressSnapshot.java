@@ -9,10 +9,10 @@ import java.util.OptionalDouble;
  *
  * <p>Derived values are empty whenever they cannot be calculated reliably, so that no estimate is ever invented.
  *
- * @param phase the current stage
+ * @param phase          the current stage
  * @param processedBytes the number of content bytes processed so far
- * @param totalBytes the number of content bytes to process, or zero while the amount is unknown
- * @param elapsed the time spent processing content bytes
+ * @param totalBytes     the number of content bytes to process, or zero while the amount is unknown
+ * @param elapsed        the time spent processing content bytes
  */
 public record ProgressSnapshot(OperationPhase phase, long processedBytes, long totalBytes, Duration elapsed) {
 

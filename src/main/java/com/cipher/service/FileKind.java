@@ -16,13 +16,19 @@ import java.nio.file.attribute.BasicFileAttributes;
  */
 enum FileKind {
 
-    /** A regular file, including one managed by a cloud synchronization client. */
+    /**
+     * A regular file, including one managed by a cloud synchronization client.
+     */
     FILE,
 
-    /** A directory that is not a junction. */
+    /**
+     * A directory that is not a junction.
+     */
     DIRECTORY,
 
-    /** A symbolic link, a junction, or a device, none of which is ever followed or stored. */
+    /**
+     * A symbolic link, a junction, or a device, none of which is ever followed or stored.
+     */
     UNSUPPORTED;
 
     private static final boolean IS_WINDOWS = File.separatorChar == '\\';
@@ -30,7 +36,7 @@ enum FileKind {
     /**
      * Classifies a filesystem object without following it if it is a link.
      *
-     * @param path the object
+     * @param path       the object
      * @param attributes the attributes of the object itself
      * @return the kind of the object
      */

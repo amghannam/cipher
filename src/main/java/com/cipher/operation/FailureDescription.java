@@ -6,13 +6,14 @@ import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.FileProblem;
 import com.cipher.exception.FileProcessingException;
 import com.cipher.exception.IncorrectPassphraseException;
+
 import java.util.Optional;
 
 /**
  * An explanation of a failure in language that helps the user decide what to do next.
  *
- * @param summary what happened, free of filenames and other sensitive values
- * @param advice what the user can do about it
+ * @param summary      what happened, free of filenames and other sensitive values
+ * @param advice       what the user can do about it
  * @param affectedPath the affected file, for display only, or {@code null} if the failure concerns no specific file
  */
 public record FailureDescription(String summary, String advice, String affectedPath) {
