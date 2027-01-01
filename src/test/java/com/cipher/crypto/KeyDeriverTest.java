@@ -37,8 +37,8 @@ class KeyDeriverTest {
     @Test
     void equalInputsProduceEqualKeys() {
         try (var passphrase = Passphrase.copyOf("correct horse battery");
-             ContainerKeys first = deriver.derive(passphrase, SALT, FEW_ITERATIONS);
-             ContainerKeys second = deriver.derive(passphrase, SALT, FEW_ITERATIONS)) {
+             var first = deriver.derive(passphrase, SALT, FEW_ITERATIONS);
+             var second = deriver.derive(passphrase, SALT, FEW_ITERATIONS)) {
 
             assertArrayEquals(first.payloadKey(), second.payloadKey());
             assertTrue(first.matchesCommitment(second.commitment()));
@@ -51,8 +51,8 @@ class KeyDeriverTest {
         otherSalt[0]++;
 
         try (var passphrase = Passphrase.copyOf("correct horse battery");
-             ContainerKeys first = deriver.derive(passphrase, SALT, FEW_ITERATIONS);
-             ContainerKeys second = deriver.derive(passphrase, otherSalt, FEW_ITERATIONS)) {
+             var first = deriver.derive(passphrase, SALT, FEW_ITERATIONS);
+             var second = deriver.derive(passphrase, otherSalt, FEW_ITERATIONS)) {
 
             assertFalse(first.matchesCommitment(second.commitment()));
         }
@@ -61,7 +61,7 @@ class KeyDeriverTest {
     @Test
     void commitmentDoesNotRevealPayloadKey() {
         try (var passphrase = Passphrase.copyOf("correct horse battery");
-             ContainerKeys keys = deriver.derive(passphrase, SALT, FEW_ITERATIONS)) {
+             var keys = deriver.derive(passphrase, SALT, FEW_ITERATIONS)) {
 
             assertFalse(keys.matchesCommitment(keys.payloadKey()));
         }

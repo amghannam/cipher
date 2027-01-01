@@ -1,7 +1,6 @@
 package com.cipher.ui;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.Properties;
 
@@ -22,7 +21,7 @@ public record ApplicationInfo(String version) {
      */
     public static ApplicationInfo load() {
         var properties = new Properties();
-        try (InputStream input = ApplicationInfo.class.getResourceAsStream(RESOURCE)) {
+        try (var input = ApplicationInfo.class.getResourceAsStream(RESOURCE)) {
             properties.load(input);
         } catch (IOException e) {
             throw new UncheckedIOException("The application properties could not be read", e);

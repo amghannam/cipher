@@ -11,7 +11,6 @@ import com.cipher.operation.CancellationToken;
 import com.cipher.service.SourceTree.SourceFile;
 import java.io.IOException;
 import java.nio.file.DirectoryIteratorException;
-import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
@@ -139,7 +138,7 @@ public final class SourceScanner {
 
         private static List<Path> childrenOf(Path directory) {
             var children = new ArrayList<Path>();
-            try (DirectoryStream<Path> stream = Files.newDirectoryStream(directory)) {
+            try (var stream = Files.newDirectoryStream(directory)) {
                 stream.forEach(children::add);
             } catch (DirectoryIteratorException e) {
                 throw new FileProcessingException(e.getCause(), directory);

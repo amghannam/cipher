@@ -3,7 +3,6 @@ package com.cipher.ui;
 import com.cipher.exception.FileProcessingException;
 import java.io.IOException;
 import java.nio.file.DirectoryIteratorException;
-import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
@@ -32,7 +31,7 @@ record FolderEntry(Path path, boolean folder, boolean hidden, long size, Instant
      */
     static List<FolderEntry> list(Path folder) {
         var entries = new ArrayList<FolderEntry>();
-        try (DirectoryStream<Path> paths = Files.newDirectoryStream(folder)) {
+        try (var paths = Files.newDirectoryStream(folder)) {
             paths.forEach(path -> read(path).ifPresent(entries::add));
         } catch (DirectoryIteratorException e) {
             throw new FileProcessingException(e.getCause(), folder);

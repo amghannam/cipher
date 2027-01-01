@@ -1,6 +1,5 @@
 package com.cipher.container;
 
-import com.cipher.crypto.ContainerKeys;
 import com.cipher.crypto.KeyDerivationPolicy;
 import com.cipher.crypto.KeyDeriver;
 import com.cipher.crypto.Passphrase;
@@ -9,7 +8,6 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
@@ -47,11 +45,11 @@ public final class ContainerFixtures {
         var salt = new byte[ContainerHeaderCodec.SALT_LENGTH_BYTES];
         int iterations = FAST_POLICY.preferredIterations();
         try (var passphrase = Passphrase.copyOf(PASSPHRASE);
-             ContainerKeys keys = new KeyDeriver().derive(passphrase, salt, iterations)) {
+             var keys = new KeyDeriver().derive(passphrase, salt, iterations)) {
             byte[] header = HEADER_CODEC.encode(new ContainerHeader(iterations, salt, keys.commitment()));
             var container = new ByteArrayOutputStream();
             container.write(header);
-            try (OutputStream encrypted = new PayloadCipher(keys).encryptTo(container, header)) {
+            try (var encrypted = new PayloadCipher(keys).encryptTo(container, header)) {
                 author.write(new DataOutputStream(encrypted));
             }
 

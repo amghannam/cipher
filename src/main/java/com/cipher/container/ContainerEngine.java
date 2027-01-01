@@ -1,6 +1,5 @@
 package com.cipher.container;
 
-import com.cipher.crypto.ContainerKeys;
 import com.cipher.crypto.KeyDerivationPolicy;
 import com.cipher.crypto.KeyDeriver;
 import com.cipher.crypto.Passphrase;
@@ -65,7 +64,7 @@ public final class ContainerEngine {
         var salt = new byte[ContainerHeaderCodec.SALT_LENGTH_BYTES];
         random.nextBytes(salt);
 
-        try (ContainerKeys keys = keyDeriver.derive(passphrase, salt, policy.preferredIterations())) {
+        try (var keys = keyDeriver.derive(passphrase, salt, policy.preferredIterations())) {
             var header = new ContainerHeader(policy.preferredIterations(), salt, keys.commitment());
             byte[] encodedHeader = headerCodec.encode(header);
             output.write(encodedHeader);
@@ -109,7 +108,7 @@ public final class ContainerEngine {
      */
     public ContainerReader open(ContainerHeader header, Passphrase passphrase, EncryptedPayload payload)
             throws IOException {
-        try (ContainerKeys keys = keyDeriver.derive(passphrase, header.salt(), header.iterations())) {
+        try (var keys = keyDeriver.derive(passphrase, header.salt(), header.iterations())) {
             if (!keys.matchesCommitment(header.keyCommitment())) {
                 throw new IncorrectPassphraseException();
             }

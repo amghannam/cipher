@@ -2,7 +2,6 @@ package com.cipher.ui;
 
 import com.cipher.config.Settings;
 import com.cipher.operation.OperationStatus;
-import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -21,7 +20,7 @@ class SoundCueTest {
     @ParameterizedTest
     @EnumSource
     void everySoundIsReadableAndShort(SoundCue cue) throws Exception {
-        try (AudioInputStream audio = AudioSystem.getAudioInputStream(SoundCue.class.getResource(cue.resource()))) {
+        try (var audio = AudioSystem.getAudioInputStream(SoundCue.class.getResource(cue.resource()))) {
             double seconds = audio.getFrameLength() / audio.getFormat().getFrameRate();
 
             assertTrue(seconds > 0 && seconds <= MAXIMUM_SECONDS, seconds + " seconds");

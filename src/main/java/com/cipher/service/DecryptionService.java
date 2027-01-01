@@ -13,7 +13,6 @@ import com.cipher.operation.OperationPhase;
 import com.cipher.service.ContentCopier.Endpoint;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -93,8 +92,7 @@ public final class DecryptionService {
     private static void restoreFile(
             ManifestEntry entry, Path output, Endpoint<InputStream> contents, ContentCopier copier)
             throws IOException {
-        try (OutputStream stream =
-                     Files.newOutputStream(output, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
+        try (var stream = Files.newOutputStream(output, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
             if (!copier.copy(contents, new Endpoint<>(stream, output), entry.size())) {
                 throw new ContainerFormatException(ContainerProblem.TRUNCATED);
             }

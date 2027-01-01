@@ -11,7 +11,6 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.stream.Stream;
 
 /**
  * Runs the services against a temporary directory with a source and a destination area.
@@ -77,7 +76,7 @@ final class ServiceFixture {
      * Lists the names in the output area, which exposes leftover temporary files.
      */
     List<String> outputNames() throws IOException {
-        try (Stream<Path> files = Files.list(output)) {
+        try (var files = Files.list(output)) {
             return files.map(file -> file.getFileName().toString()).sorted().toList();
         }
     }
@@ -87,7 +86,7 @@ final class ServiceFixture {
      */
     static Map<String, String> contentsOf(Path directory) throws IOException {
         var contents = new TreeMap<String, String>();
-        try (Stream<Path> files = Files.walk(directory)) {
+        try (var files = Files.walk(directory)) {
             for (Path file : files.filter(path -> !path.equals(directory)).toList()) {
                 String name = directory.relativize(file).toString().replace('\\', '/');
                 contents.put(name, Files.isDirectory(file) ? "<directory>" : Files.readString(file));

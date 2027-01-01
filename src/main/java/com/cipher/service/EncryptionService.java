@@ -11,7 +11,6 @@ import com.cipher.operation.OperationPhase;
 import com.cipher.service.ContentCopier.Endpoint;
 import com.cipher.service.SourceTree.SourceFile;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -80,7 +79,7 @@ public final class EncryptionService {
     }
 
     private static void copyFile(SourceFile file, Endpoint<OutputStream> target, ContentCopier copier) {
-        try (InputStream input = Files.newInputStream(file.path())) {
+        try (var input = Files.newInputStream(file.path())) {
             boolean complete = copier.copy(new Endpoint<>(input, file.path()), target, file.entry().size());
             boolean touched = lastModifiedMillis(file.path()) != file.entry().lastModifiedMillis();
 

@@ -42,7 +42,7 @@ class PassphraseFieldTest {
             PassphraseField field = showField();
             input(field).setText("secret");
 
-            try (Passphrase entered = field.copyPassphrase(); var expected = Passphrase.copyOf("secret")) {
+            try (var entered = field.copyPassphrase(); var expected = Passphrase.copyOf("secret")) {
                 assertTrue(entered.matches(expected));
             }
         });

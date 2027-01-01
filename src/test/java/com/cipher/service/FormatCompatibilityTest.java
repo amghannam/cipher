@@ -4,7 +4,6 @@ import com.cipher.container.ContainerEngine;
 import com.cipher.crypto.KeyDerivationPolicy;
 import com.cipher.crypto.Passphrase;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
@@ -22,7 +21,7 @@ class FormatCompatibilityTest {
     @Test
     void versionOneContainerRemainsReadable(@TempDir Path directory) throws IOException {
         Path container = directory.resolve("sample-v1.cph");
-        try (InputStream sample = getClass().getResourceAsStream("/containers/sample-v1.cph")) {
+        try (var sample = getClass().getResourceAsStream("/containers/sample-v1.cph")) {
             Files.copy(sample, container);
         }
 

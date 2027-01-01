@@ -115,7 +115,7 @@ public final class EncryptController {
     private void start(EncryptionRequest request) {
         operationPane.begin();
         context.operations().start(new OperationTask<>(OperationType.ENCRYPTION, monitor -> {
-            try (Passphrase _ = request.passphrase()) {
+            try (var _ = request.passphrase()) {
                 return service.encrypt(request, monitor);
             }
         }), new PaneObserver<>(operationPane, this::showResult));
@@ -151,8 +151,8 @@ public final class EncryptController {
     }
 
     private Optional<String> passphraseBlocker() {
-        try (Passphrase passphrase = passphraseField.copyPassphrase();
-             Passphrase confirmation = confirmationField.copyPassphrase()) {
+        try (var passphrase = passphraseField.copyPassphrase();
+             var confirmation = confirmationField.copyPassphrase()) {
             if (!passphrase.meetsMinimumLength()) {
                 return Optional.of(
                         "Enter a passphrase of at least " + Passphrase.MINIMUM_LENGTH + " characters.");
@@ -175,7 +175,7 @@ public final class EncryptController {
     }
 
     private void rateStrength() {
-        try (Passphrase passphrase = passphraseField.copyPassphrase()) {
+        try (var passphrase = passphraseField.copyPassphrase()) {
             if (passphrase.isEmpty()) {
                 strengthMeter.clear();
             } else {

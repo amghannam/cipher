@@ -4,8 +4,6 @@ import com.cipher.exception.ContainerAuthenticationException;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.Random;
@@ -96,7 +94,7 @@ class PayloadCipherTest {
 
     private byte[] encrypt(byte[] plaintext) throws IOException {
         var ciphertext = new ByteArrayOutputStream();
-        try (OutputStream stream = cipher.encryptTo(ciphertext, ASSOCIATED_DATA)) {
+        try (var stream = cipher.encryptTo(ciphertext, ASSOCIATED_DATA)) {
             stream.write(plaintext);
         }
 
@@ -104,7 +102,7 @@ class PayloadCipherTest {
     }
 
     private byte[] decrypt(byte[] ciphertext, byte[] associatedData) throws IOException {
-        try (InputStream stream = cipher.decryptFrom(new ByteArrayInputStream(ciphertext), associatedData)) {
+        try (var stream = cipher.decryptFrom(new ByteArrayInputStream(ciphertext), associatedData)) {
             return stream.readAllBytes();
         }
     }

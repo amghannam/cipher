@@ -4,7 +4,6 @@ import com.cipher.config.ApplicationDirectories;
 import com.cipher.operation.FailureTrace;
 import com.cipher.ui.InterfaceContext;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.List;
@@ -110,7 +109,7 @@ public final class CipherApplication extends Application {
     }
 
     private static void loadFont(String filename) {
-        try (InputStream font = CipherApplication.class.getResourceAsStream("/fonts/" + filename)) {
+        try (var font = CipherApplication.class.getResourceAsStream("/fonts/" + filename)) {
             if (Font.loadFont(font, DEFAULT_FONT_SIZE) == null) {
                 LOGGER.warn("The font {} could not be loaded, using a system font", filename);
             }
