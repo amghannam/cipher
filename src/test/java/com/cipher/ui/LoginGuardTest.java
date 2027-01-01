@@ -1,6 +1,7 @@
 package com.cipher.ui;
 
 import com.cipher.config.LoginAttemptStore;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
@@ -66,9 +67,31 @@ class LoginGuardTest {
     void settingClockBackDoesNotExtendLockout() {
         fail(LoginGuard.MAXIMUM_FAILURES);
 
-        assertEquals(Duration.ofMinutes(30), guardAfter(Duration.ofDays(-1)).remainingLockout());
+        LoginGuard guard = guardAfter(Duration.ofDays(-1));
+        assertEquals(Duration.ofMinutes(30), guard.remainingLockout());
+        guard.limitLockout();
+
         assertEquals(Duration.ofMinutes(10),
                 guardAfter(Duration.ofDays(-1).plusMinutes(20)).remainingLockout());
+    }
+
+    @Test
+    void ordinaryLockoutIsNotRestarted() {
+        fail(LoginGuard.MAXIMUM_FAILURES);
+
+        guardAfter(Duration.ofMinutes(20)).limitLockout();
+
+        assertEquals(Duration.ofMinutes(10), guardAfter(Duration.ofMinutes(20)).remainingLockout());
+    }
+
+    @Test
+    void readingLockoutDoesNotChangeIt() throws Exception {
+        fail(LoginGuard.MAXIMUM_FAILURES);
+        String recorded = Files.readString(directory.resolve("login.json"));
+
+        guardAfter(Duration.ofDays(-1)).remainingLockout();
+
+        assertEquals(recorded, Files.readString(directory.resolve("login.json")));
     }
 
     private void fail(int count) {

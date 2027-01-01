@@ -37,13 +37,22 @@ public final class LoginGuard {
      * @return the remaining time, or zero if signing in is possible
      */
     Duration remainingLockout() {
-        Duration remaining = Duration.ofMillis(store.load().lockedUntilMillis()).minusMillis(clock.millis());
+        Duration remaining = recordedLockout();
         if (remaining.compareTo(LOCKOUT) > 0) {
-            lock(); // The system clock was set back, which must not extend the lockout beyond its full length.
             return LOCKOUT;
         }
 
         return remaining.isPositive() ? remaining : Duration.ZERO;
+    }
+
+    /**
+     * Shortens a lockout that became longer than its full length because the system clock was set back. Without this
+     * correction, the remaining time would not decrease until the clock has caught up.
+     */
+    void limitLockout() {
+        if (recordedLockout().compareTo(LOCKOUT) > 0) {
+            lock();
+        }
     }
 
     /**
@@ -70,6 +79,10 @@ public final class LoginGuard {
         if (!store.load().equals(LoginAttempts.NONE)) {
             store.save(LoginAttempts.NONE);
         }
+    }
+
+    private Duration recordedLockout() {
+        return Duration.ofMillis(store.load().lockedUntilMillis()).minusMillis(clock.millis());
     }
 
     private void lock() {

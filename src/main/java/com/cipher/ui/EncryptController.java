@@ -88,21 +88,10 @@ public final class EncryptController {
     private void encrypt() {
         Path output = directoryField.directory().orElseThrow().resolve(ContainerName.toFilename(nameField.getText()));
         boolean exists = Files.exists(output);
-        if (exists && !context.dialogs().confirm(
-                "Replace the existing container?",
-                output.getFileName() + " already exists in this folder. Its current contents will be lost.",
-                "Replace")) {
-            return;
+        if (!exists || confirmReplacement(output)) {
+            start(new EncryptionRequest(
+                    queueController.paths(), output, passphraseField.copyPassphrase(), exists));
         }
-
-        Passphrase passphrase = passphraseField.copyPassphrase();
-        EncryptionRequest request = new EncryptionRequest(queueController.paths(), output, passphrase, exists);
-        operationPane.begin();
-        context.operations().start(new OperationTask<>(OperationType.ENCRYPTION, monitor -> {
-            try (passphrase) {
-                return service.encrypt(request, monitor);
-            }
-        }), new PaneObserver<>(operationPane, this::showResult));
     }
 
     @FXML
@@ -114,6 +103,22 @@ public final class EncryptController {
         suggestOutput(); // The default destination may have changed since the last suggestion.
         operationPane.hide();
         passphraseField.focusInput();
+    }
+
+    private boolean confirmReplacement(Path output) {
+        return context.dialogs().confirm(
+                "Replace the existing container?",
+                output.getFileName() + " already exists in this folder. Its current contents will be lost.",
+                "Replace");
+    }
+
+    private void start(EncryptionRequest request) {
+        operationPane.begin();
+        context.operations().start(new OperationTask<>(OperationType.ENCRYPTION, monitor -> {
+            try (Passphrase _ = request.passphrase()) {
+                return service.encrypt(request, monitor);
+            }
+        }), new PaneObserver<>(operationPane, this::showResult));
     }
 
     private void showResult(EncryptionResult result) {

@@ -103,24 +103,32 @@ public final class Dialogs {
 
     private List<Path> browse(BrowserMode mode, Path start) {
         FileBrowserPane browser = new FileBrowserPane(mode);
+        Dialog<List<Path>> dialog = createBrowserDialog(mode, browser);
+        browser.open(Files.isDirectory(start) ? start : BrowserLocation.home());
+
+        List<Path> selected = dialog.showAndWait().orElse(List.of());
+        browser.folder().ifPresent(folder -> lastFolder = folder);
+        return selected;
+    }
+
+    private Dialog<List<Path>> createBrowserDialog(BrowserMode mode, FileBrowserPane browser) {
         ButtonType action = new ButtonType(mode.action(), ButtonData.OK_DONE);
         Dialog<List<Path>> dialog = new Dialog<>();
         dialog.setHeaderText(mode.title());
         dialog.setResizable(true);
         dialog.setResultConverter(choice -> choice == action ? browser.selection() : List.of());
+        dialog.setOnShown(_ -> browser.focusContents());
         dialog.getDialogPane().setContent(browser);
         dialog.getDialogPane().getButtonTypes().addAll(action, new ButtonType("Cancel", ButtonData.CANCEL_CLOSE));
         prepare(dialog);
+        connectConfirmation((Button) dialog.getDialogPane().lookupButton(action), browser);
+        return dialog;
+    }
 
-        Button confirmation = (Button) dialog.getDialogPane().lookupButton(action);
+    private static void connectConfirmation(Button confirmation, FileBrowserPane browser) {
         confirmation.setDefaultButton(false); // The Enter key opens the selected folder instead.
         confirmation.disableProperty().bind(browser.readyProperty().not());
         browser.setOnConfirmed(confirmation::fire);
-        dialog.setOnShown(_ -> browser.focusContents());
-        browser.open(Files.isDirectory(start) ? start : BrowserLocation.home());
-        List<Path> selected = dialog.showAndWait().orElse(List.of());
-        browser.folder().ifPresent(folder -> lastFolder = folder);
-        return selected;
     }
 
     private void prepare(Dialog<?> dialog) {

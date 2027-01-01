@@ -1,6 +1,8 @@
 package com.cipher.application;
 
 import com.cipher.FxToolkit;
+import com.cipher.config.LoginAttemptStore;
+import com.cipher.config.LoginAttempts;
 import com.cipher.operation.FailureDescription;
 import com.cipher.operation.OperationObserver;
 import com.cipher.operation.OperationOutcome;
@@ -9,6 +11,7 @@ import com.cipher.operation.OperationType;
 import com.cipher.operation.ProgressSnapshot;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.stream.IntStream;
@@ -124,6 +127,20 @@ class SessionNavigatorTest {
         FxToolkit.await(() -> keypad.disabledProperty().map(disabled -> !disabled));
 
         signIn();
+    }
+
+    @Test
+    void excessiveLockoutIsShortenedOnDisk() throws Exception {
+        closeWindow();
+        long tomorrow = System.currentTimeMillis() + Duration.ofDays(1).toMillis();
+        LoginAttemptStore store = new LoginAttemptStore(directory);
+        store.save(new LoginAttempts(0, tomorrow));
+
+        showLogin();
+
+        long remaining = store.load().lockedUntilMillis() - System.currentTimeMillis();
+        assertTrue(remaining > 0 && remaining <= Duration.ofMinutes(30).toMillis(), remaining + " ms");
+        assertTrue(accessStatus().startsWith("LOCKED OUT / "), accessStatus());
     }
 
     @Test

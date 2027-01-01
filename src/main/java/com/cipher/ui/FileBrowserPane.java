@@ -140,8 +140,8 @@ final class FileBrowserPane extends VBox {
         table.setOnActivated(this::activate);
         table.addEventFilter(KeyEvent.KEY_PRESSED, this::handleKey);
         table.addEventHandler(KeyEvent.KEY_TYPED, this::startFiltering);
-        Bindings.size(table.getSelectionModel().getSelectedItems()).subscribe(() -> describeSelection());
-        table.getSelectionModel().selectedItemProperty().subscribe(() -> describeSelection());
+        Bindings.size(table.getSelectionModel().getSelectedItems()).subscribe(() -> followSelection());
+        table.getSelectionModel().selectedItemProperty().subscribe(() -> followSelection());
         filterField.textProperty().subscribe(() -> applyFilter());
         showHidden.selectedProperty().subscribe(() -> applyFilter());
         showAllTypes.selectedProperty().subscribe(() -> applyFilter());
@@ -181,7 +181,7 @@ final class FileBrowserPane extends VBox {
             table.scrollTo(entry);
         });
         locations.markCurrent(folder);
-        describeSelection();
+        followSelection();
         Motion.fadeIn(table);
     }
 
@@ -190,10 +190,14 @@ final class FileBrowserPane extends VBox {
         status.show(Tone.ERROR, failure.summary());
     }
 
+    private void followSelection() {
+        ready.set(!selection().isEmpty());
+        describeSelection();
+    }
+
     private void describeSelection() {
         List<FolderEntry> selected = table.selectedEntries();
         List<Path> selection = selection();
-        ready.set(!selection.isEmpty());
 
         if (mode == BrowserMode.FOLDER && !selection.isEmpty()) {
             status.show(Tone.NEUTRAL, "Folder: " + selection.getFirst());

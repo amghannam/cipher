@@ -33,7 +33,7 @@ public final class LoginController {
     private final LoginGuard guard;
     private final SoundPlayer sounds;
     private final AccessCodeEntry entry = new AccessCodeEntry();
-    private final Timeline countdown = new Timeline(new KeyFrame(COUNTDOWN_INTERVAL, _ -> showLockout()));
+    private final Timeline countdown = new Timeline(new KeyFrame(COUNTDOWN_INTERVAL, _ -> updateLockout()));
     private Runnable accessGrantedHandler = () -> {
     };
     private Runnable exitHandler = () -> {
@@ -108,7 +108,7 @@ public final class LoginController {
         Motion.breathe(emblem);
         Motion.enter(content);
         Motion.blink(display, CURSOR);
-        showPrompt();
+        awaitCode();
         if (isLockedOut()) {
             startLockout();
         }
@@ -142,7 +142,8 @@ public final class LoginController {
     private void removeLast() {
         if (isEditable()) {
             entry.removeLast();
-            refresh();
+            showInstruction();
+            showDigits();
         }
     }
 
@@ -150,7 +151,8 @@ public final class LoginController {
     private void clear() {
         if (isEditable()) {
             entry.clear();
-            refresh();
+            showInstruction();
+            showDigits();
         }
     }
 
@@ -174,7 +176,8 @@ public final class LoginController {
         }
 
         entry.append(digit);
-        refresh();
+        showInstruction();
+        showDigits();
         if (entry.isAccepted()) {
             grantAccess();
         } else if (entry.isComplete()) {
@@ -200,7 +203,7 @@ public final class LoginController {
         sounds.play(SoundCue.FAILURE);
         Motion.shake(display);
         entry.clear();
-        refresh();
+        showDigits();
         if (attemptsLeft == 0) {
             startLockout();
             return;
@@ -218,34 +221,45 @@ public final class LoginController {
 
     private void startLockout() {
         entry.clear();
-        refresh();
+        showDigits();
         keypad.setDisable(true);
         terminalStatus.show(Tone.ERROR, "LOCKOUT ACTIVE");
         hint.setText("Too many failed attempts. The countdown continues while CIPHER is closed.");
         hint.setVisible(true);
-        showLockout();
+        updateLockout();
         countdown.play();
     }
 
-    private void showLockout() {
+    /**
+     * Advances the countdown, and ends the lockout once its time is over.
+     */
+    private void updateLockout() {
+        guard.limitLockout();
         if (isLockedOut()) {
-            String remaining = DisplayFormat.countdown(guard.remainingLockout());
-            accessStatus.show(Tone.ERROR, "LOCKED OUT / " + remaining);
+            showRemainingLockout();
         } else {
             countdown.stop();
-            showPrompt();
+            awaitCode();
         }
     }
 
-    private void showPrompt() {
+    private void showRemainingLockout() {
+        accessStatus.show(Tone.ERROR, "LOCKED OUT / " + DisplayFormat.countdown(guard.remainingLockout()));
+    }
+
+    private void awaitCode() {
         keypad.setDisable(false);
         hint.setVisible(false);
         terminalStatus.show(Tone.WARNING, "TERMINAL LOCKED");
-        refresh();
+        showInstruction();
+        showDigits();
     }
 
-    private void refresh() {
+    private void showInstruction() {
         accessStatus.show(Tone.NEUTRAL, "ENTER ACCESS CODE");
+    }
+
+    private void showDigits() {
         boolean editable = isEditable();
         for (int i = 0; i < display.getChildren().size(); i++) {
             Node slot = display.getChildren().get(i);

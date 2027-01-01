@@ -68,9 +68,12 @@ public final class SourceScanner {
 
         private void addSelection(Path selection) {
             Path source = selection.toAbsolutePath().normalize();
-            BasicFileAttributes attributes = attributesOf(source);
-            FileKind kind = FileKind.of(source, attributes);
+            FileKind kind = FileKind.of(source, attributesOf(source));
+            requireStorable(source, kind);
+            add(source, EntryPath.parse(reserveName(source.getFileName().toString(), kind)));
+        }
 
+        private static void requireStorable(Path source, FileKind kind) {
             if (kind == FileKind.UNSUPPORTED) {
                 throw new FileProcessingException(FileProblem.UNSUPPORTED_FILE_TYPE, source);
             }
@@ -78,13 +81,17 @@ public final class SourceScanner {
             if (source.getFileName() == null || !EntryPath.isSafeName(source.getFileName().toString())) {
                 throw new FileProcessingException(FileProblem.UNSUPPORTED_NAME, source);
             }
+        }
 
-            String name = source.getFileName().toString();
+        /**
+         * Reserves a name at the top level of the container, which is numbered if another selection has the same name.
+         */
+        private String reserveName(String name, FileKind kind) {
             String uniqueName = kind == FileKind.DIRECTORY
                     ? NumberedName.forDirectory(name, topLevelNames::contains)
                     : NumberedName.forFile(name, topLevelNames::contains);
             topLevelNames.add(uniqueName);
-            add(source, EntryPath.parse(uniqueName));
+            return uniqueName;
         }
 
         private void add(Path source, EntryPath path) {
