@@ -30,6 +30,7 @@ public final class ShellController {
     private static final double ENTRANCE_OFFSET = 36;
 
     private final InterfaceContext context;
+    private final SoundPlayer sounds;
     private final Map<Screen, Node> views = new EnumMap<>(Screen.class);
     private final Map<Screen, ToggleButton> buttons = new EnumMap<>(Screen.class);
     private Screen current;
@@ -69,9 +70,11 @@ public final class ShellController {
      * Creates the controller.
      *
      * @param context the shared collaborators
+     * @param sounds  the player for the sign-out sound
      */
-    public ShellController(InterfaceContext context) {
+    public ShellController(InterfaceContext context, SoundPlayer sounds) {
         this.context = context;
+        this.sounds = sounds;
     }
 
     /**
@@ -147,6 +150,7 @@ public final class ShellController {
 
     @FXML
     private void signOut() {
+        sounds.play(SoundCue.SIGNED_OUT);
         signOutHandler.run();
     }
 

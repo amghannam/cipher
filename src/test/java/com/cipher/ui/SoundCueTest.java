@@ -1,7 +1,6 @@
 package com.cipher.ui;
 
 import com.cipher.config.Settings;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
@@ -25,10 +24,11 @@ class SoundCueTest {
         }
     }
 
-    @Test
-    void signInSoundFollowsCompletionPreference() {
-        assertTrue(SoundCue.ACCESS_GRANTED.isEnabled(new Settings.Sounds(true, true, false, false)));
-        assertFalse(SoundCue.ACCESS_GRANTED.isEnabled(new Settings.Sounds(true, false, true, true)));
-        assertFalse(SoundCue.ACCESS_GRANTED.isEnabled(new Settings.Sounds(false, true, true, true)));
+    @ParameterizedTest
+    @EnumSource(names = {"ACCESS_GRANTED", "SIGNED_OUT"})
+    void sessionSoundsFollowCompletionPreference(SoundCue cue) {
+        assertTrue(cue.isEnabled(new Settings.Sounds(true, true, false, false)));
+        assertFalse(cue.isEnabled(new Settings.Sounds(true, false, true, true)));
+        assertFalse(cue.isEnabled(new Settings.Sounds(false, true, true, true)));
     }
 }

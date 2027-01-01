@@ -15,6 +15,11 @@ public enum SoundCue {
     ACCESS_GRANTED("/sounds/access-granted.wav", Settings.Sounds::completion),
 
     /**
+     * The user signed out. The preference for successful operations applies.
+     */
+    SIGNED_OUT("/sounds/signed-out.wav", Settings.Sounds::completion),
+
+    /**
      * An operation completed successfully.
      */
     COMPLETION("/sounds/completion.wav", Settings.Sounds::completion),

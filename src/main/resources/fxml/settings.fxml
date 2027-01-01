@@ -24,7 +24,7 @@
                 <Label text="INTERFACE SOUNDS" styleClass="section-title"/>
                 <CheckBox fx:id="soundsEnabled" text="Play interface sounds"/>
                 <VBox fx:id="soundChoices" styleClass="nested-options">
-                    <CheckBox fx:id="completionSound" text="When an operation completes or access is granted"/>
+                    <CheckBox fx:id="completionSound" text="When an operation completes, or when you sign in or out"/>
                     <CheckBox fx:id="failureSound" text="When an operation fails or access is denied"/>
                     <CheckBox fx:id="notificationSound" text="When an operation is cancelled"/>
                 </VBox>
