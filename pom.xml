@@ -11,6 +11,12 @@
 
     <name>CIPHER</name>
     <description>Personal file encryption and decryption utility.</description>
+    <licenses>
+        <license>
+            <name>PolyForm Noncommercial License 1.0.0</name>
+            <url>https://polyformproject.org/licenses/noncommercial/1.0.0</url>
+        </license>
+    </licenses>
 
     <properties>
         <maven.compiler.release>25</maven.compiler.release>

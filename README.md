@@ -154,3 +154,9 @@ the build, so check its license before distributing the result.
 - The application is not digitally signed, so Windows may show a warning when it starts.
 - The installer configuration has not been tested yet, because it requires the WiX Toolset.
 - CIPHER has been tested on Windows 11. macOS and Linux are prepared for but untested.
+
+## License
+
+CIPHER is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use, change, and share it
+for any noncommercial purpose. Commercial use requires separate permission from the copyright holder. Third-party
+components remain under [their own licenses](THIRD_PARTY_NOTICES.md).
