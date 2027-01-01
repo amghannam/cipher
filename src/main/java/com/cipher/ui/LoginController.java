@@ -23,6 +23,8 @@ import javafx.util.Duration;
 public final class LoginController {
 
     private static final PseudoClass FILLED = PseudoClass.getPseudoClass("filled");
+    private static final PseudoClass AWAITING = PseudoClass.getPseudoClass("awaiting");
+    private static final PseudoClass CURSOR = PseudoClass.getPseudoClass("cursor");
     private static final Duration CONFIRMATION_TIME = Duration.millis(450);
     private static final Duration COUNTDOWN_INTERVAL = Duration.millis(250);
     private static final String CODE_HINT = " Every seasoned agent tries the same code first.";
@@ -105,6 +107,7 @@ public final class LoginController {
         countdown.setCycleCount(Animation.INDEFINITE);
         Motion.breathe(emblem);
         Motion.enter(content);
+        Motion.blink(display, CURSOR);
         showPrompt();
         if (isLockedOut()) {
             startLockout();
@@ -243,8 +246,11 @@ public final class LoginController {
 
     private void refresh() {
         accessStatus.show(Tone.NEUTRAL, "ENTER ACCESS CODE");
+        boolean editable = isEditable();
         for (int i = 0; i < display.getChildren().size(); i++) {
-            display.getChildren().get(i).pseudoClassStateChanged(FILLED, i < entry.length());
+            Node slot = display.getChildren().get(i);
+            slot.pseudoClassStateChanged(FILLED, i < entry.length());
+            slot.pseudoClassStateChanged(AWAITING, editable && i == entry.length());
         }
 
         display.setAccessibleText(entry.length() + " of " + display.getChildren().size() + " digits entered");

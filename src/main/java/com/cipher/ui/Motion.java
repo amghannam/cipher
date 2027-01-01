@@ -6,6 +6,7 @@ import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
+import javafx.css.PseudoClass;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.stage.Window;
@@ -21,6 +22,7 @@ public final class Motion {
     private static final Duration FADE_OUT = Duration.millis(450);
     private static final Duration ENTRANCE = Duration.millis(750);
     private static final Duration HALF_BREATH = Duration.seconds(3);
+    private static final Duration HALF_BLINK = Duration.millis(530);
     private static final double ENTRANCE_OFFSET = 28;
     private static final double EXHALED_OPACITY = 0.2;
     private static final double AMBIENT_FRAME_RATE = 5; // Enough for a slow change between similar colors.
@@ -99,6 +101,26 @@ public final class Motion {
         breath.setCycleCount(Animation.INDEFINITE);
         node.setCache(true);
         playWhileShowing(node, breath);
+    }
+
+    /**
+     * Flashes a cursor for as long as its window is showing. The cursor stays visible if motion is reduced.
+     *
+     * @param node   the node that contains the cursor
+     * @param cursor the state in which the style sheet shows the cursor
+     */
+    static void blink(Node node, PseudoClass cursor) {
+        node.pseudoClassStateChanged(cursor, true);
+        if (isReduced()) {
+            return;
+        }
+
+        Timeline blink = new Timeline(
+                new KeyFrame(Duration.ZERO, _ -> node.pseudoClassStateChanged(cursor, true)),
+                new KeyFrame(HALF_BLINK, _ -> node.pseudoClassStateChanged(cursor, false)),
+                new KeyFrame(HALF_BLINK.multiply(2)));
+        blink.setCycleCount(Animation.INDEFINITE);
+        playWhileShowing(node, blink);
     }
 
     /**

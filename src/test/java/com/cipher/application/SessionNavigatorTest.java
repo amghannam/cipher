@@ -7,7 +7,11 @@ import com.cipher.operation.OperationOutcome;
 import com.cipher.operation.OperationTask;
 import com.cipher.operation.OperationType;
 import com.cipher.operation.ProgressSnapshot;
+import javafx.beans.binding.Bindings;
+import javafx.collections.ObservableSet;
+import javafx.css.PseudoClass;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -22,7 +26,9 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -34,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SessionNavigatorTest {
 
+    private static final PseudoClass CURSOR = PseudoClass.getPseudoClass("cursor");
     private static final String SAMPLE = "src/test/resources/containers/sample-v1.cph";
 
     @TempDir
@@ -76,6 +83,20 @@ class SessionNavigatorTest {
     }
 
     @Test
+    void flashingCursorMarksNextDigit() throws Exception {
+        assertEquals(List.of(0), awaitingSlots());
+        type(KeyCode.DIGIT0, KeyCode.DIGIT4);
+        assertEquals(List.of(2), awaitingSlots());
+        type(KeyCode.BACK_SPACE);
+        assertEquals(List.of(1), awaitingSlots());
+
+        Node display = find(".code-display");
+        ObservableSet<PseudoClass> states = FxToolkit.call(display::getPseudoClassStates);
+        FxToolkit.await(() -> Bindings.createBooleanBinding(() -> !states.contains(CURSOR), states));
+        FxToolkit.await(() -> Bindings.createBooleanBinding(() -> states.contains(CURSOR), states));
+    }
+
+    @Test
     void lockoutRefusesCorrectCodeEvenAfterRestart() throws Exception {
         for (int attempt = 0; attempt < 3; attempt++) {
             type(KeyCode.DIGIT1, KeyCode.DIGIT1, KeyCode.DIGIT1, KeyCode.DIGIT1);
@@ -88,6 +109,7 @@ class SessionNavigatorTest {
 
         assertTrue(accessStatus().startsWith("LOCKED OUT / "), accessStatus());
         assertTrue(find(".keypad").isDisabled());
+        assertEquals(List.of(), awaitingSlots());
     }
 
     @Test
@@ -173,6 +195,14 @@ class SessionNavigatorTest {
         for (KeyCode key : keys) {
             FxToolkit.run(() -> new Robot().keyType(key));
         }
+    }
+
+    private List<Integer> awaitingSlots() throws Exception {
+        List<Node> slots = ((Parent) find(".code-display")).getChildrenUnmodifiable();
+        return FxToolkit.call(() -> IntStream.range(0, slots.size())
+                .filter(i -> slots.get(i).getPseudoClassStates().contains(PseudoClass.getPseudoClass("awaiting")))
+                .boxed()
+                .toList());
     }
 
     private String accessStatus() throws Exception {

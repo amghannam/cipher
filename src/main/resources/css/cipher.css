@@ -240,6 +240,17 @@
     -fx-background-insets: 0, 1, 17 23 17 23;
 }
 
+/* The slot for the next digit holds a cursor, which the display switches on and off. */
+.code-slot:awaiting {
+    -fx-background-color: -cipher-amber-dim, -cipher-input, transparent;
+    -fx-background-insets: 0, 1, 32 20 11 20;
+    transition: -fx-background-color 0ms, -fx-background-insets 0ms; /* Flashes instead of fading. */
+}
+
+.code-display:cursor .code-slot:awaiting {
+    -fx-background-color: -cipher-amber-dim, -cipher-input, -cipher-amber-bright;
+}
+
 .status-label.access-status {
     -fx-font-family: "IBM Plex Mono Medium";
 }
