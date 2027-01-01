@@ -81,7 +81,6 @@
     <bottom>
         <HBox styleClass="status-bar">
             <StatusLabel fx:id="systemStatus"/>
-            <Label text="OFFLINE MODE" styleClass="status-item"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Label text="Your data. Your control." styleClass="tagline"/>
             <Label fx:id="version" styleClass="status-item"/>
