@@ -1,6 +1,7 @@
 package com.cipher.ui;
 
 import com.cipher.config.Settings;
+import com.cipher.operation.OperationStatus;
 import java.util.function.Predicate;
 
 /**
@@ -39,6 +40,22 @@ public enum SoundCue {
     SoundCue(String resource, Predicate<Settings.Sounds> preference) {
         this.resource = resource;
         this.preference = preference;
+    }
+
+    /**
+     * Returns the cue for the end of an operation.
+     *
+     * @param outcome the final status of the operation
+     * @return the cue
+     * @throws IllegalArgumentException if the status is not final
+     */
+    public static SoundCue forOutcome(OperationStatus outcome) {
+        return switch (outcome) {
+            case COMPLETED -> COMPLETION;
+            case FAILED -> FAILURE;
+            case CANCELLED -> NOTIFICATION;
+            case PENDING, IN_PROGRESS -> throw new IllegalArgumentException("The operation has not ended");
+        };
     }
 
     /**

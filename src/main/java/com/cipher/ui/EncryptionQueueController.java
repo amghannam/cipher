@@ -1,16 +1,12 @@
 package com.cipher.ui;
 
 import com.cipher.operation.FailureDescription;
-import com.cipher.service.EncryptionQueue;
-import com.cipher.service.QueueItem;
 import com.cipher.service.SourceScanner;
 import com.cipher.ui.control.DropZone;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -30,8 +26,7 @@ import javafx.scene.input.KeyEvent;
 public final class EncryptionQueueController {
 
     private final InterfaceContext context;
-    private final SourceScanner scanner;
-    private final EncryptionQueue queue = new EncryptionQueue();
+    private final MeasuredQueue queue;
     private Runnable changeListener = () -> {
     };
 
@@ -66,7 +61,7 @@ public final class EncryptionQueueController {
      */
     public EncryptionQueueController(InterfaceContext context, SourceScanner scanner) {
         this.context = context;
-        this.scanner = scanner;
+        this.queue = new MeasuredQueue(scanner, this::refresh);
     }
 
     /**
@@ -75,7 +70,7 @@ public final class EncryptionQueueController {
      * @return the paths in queue order
      */
     public List<Path> paths() {
-        return queue.items().stream().map(QueueItem::path).toList();
+        return queue.rows().stream().map(row -> row.item().path()).toList();
     }
 
     /**
@@ -113,7 +108,7 @@ public final class EncryptionQueueController {
      */
     public void add(List<Path> paths) {
         int alreadyCovered = queue.add(paths);
-        synchronize();
+        showRows();
 
         if (alreadyCovered > 0) {
             showNotice(DisplayFormat.count(alreadyCovered, "item") + " already in the queue");
@@ -125,7 +120,7 @@ public final class EncryptionQueueController {
      */
     public void clear() {
         queue.clear();
-        synchronize();
+        showRows();
     }
 
     @FXML
@@ -139,7 +134,7 @@ public final class EncryptionQueueController {
         table.addEventHandler(KeyEvent.KEY_PRESSED, this::handleKey);
         dropZone.setOnPathsDropped(this::add);
         context.operations().activeProperty().subscribe(active -> root.setDisable(active != null));
-        synchronize();
+        showRows();
     }
 
     @FXML
@@ -158,7 +153,7 @@ public final class EncryptionQueueController {
     @FXML
     private void removeSelected() {
         queue.remove(table.getSelectionModel().getSelectedItems().stream().map(QueueRow::item).toList());
-        synchronize();
+        showRows();
     }
 
     @FXML
@@ -170,47 +165,21 @@ public final class EncryptionQueueController {
         }
     }
 
-    /**
-     * Rebuilds the rows from the queue and keeps the measurements of items that are still present.
-     */
-    private void synchronize() {
-        Map<QueueItem, QueueRow> existing =
-                table.getItems().stream().collect(Collectors.toMap(QueueRow::item, Function.identity()));
-        List<QueueRow> rows = queue.items().stream()
-                .map(item -> existing.containsKey(item) ? existing.get(item) : new QueueRow(item))
-                .toList();
-        table.getItems().stream().filter(row -> !rows.contains(row)).forEach(row -> row.measurement().cancel());
-        table.getItems().setAll(rows);
-        rows.stream().filter(row -> !existing.containsValue(row)).forEach(this::measure);
+    private void showRows() {
+        table.getItems().setAll(queue.rows());
         showNotice("");
         refresh();
     }
 
-    private void measure(QueueRow row) {
-        BackgroundTasks.run(
-                () -> scanner.scan(List.of(row.item().path()), row.measurement()),
-                tree -> {
-                    row.complete(tree);
-                    refresh();
-                },
-                failure -> {
-                    row.fail(failure);
-                    refresh();
-                });
-    }
-
     private void refresh() {
-        List<QueueRow.Totals> measured =
-                table.getItems().stream().flatMap(row -> row.totals().stream()).toList();
-        long bytes = measured.stream().mapToLong(QueueRow.Totals::bytes).sum();
-        int files = measured.stream().mapToInt(QueueRow.Totals::files).sum();
-        int links = measured.stream().mapToInt(QueueRow.Totals::skippedLinks).sum();
+        QueueRow.Totals measured = queue.totals();
 
         int count = table.getItems().size();
         title.setText(String.format("ENCRYPTION QUEUE / %02d %s", count, count == 1 ? "ITEM" : "ITEMS"));
-        totals.setText("Total input   " + DisplayFormat.bytes(bytes) + " in " + DisplayFormat.count(files, "file"));
-        if (links > 0) {
-            showNotice(DisplayFormat.count(links, "link") + " will be left out");
+        totals.setText("Total input   " + DisplayFormat.bytes(measured.bytes()) + " in "
+                + DisplayFormat.count(measured.files(), "file"));
+        if (measured.skippedLinks() > 0) {
+            showNotice(DisplayFormat.count(measured.skippedLinks(), "link") + " will be left out");
         }
 
         table.refresh();

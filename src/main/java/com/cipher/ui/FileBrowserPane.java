@@ -1,11 +1,8 @@
 package com.cipher.ui;
 
-import com.cipher.container.EntryPath;
-import com.cipher.exception.FileProcessingException;
 import com.cipher.operation.FailureDescription;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -15,10 +12,8 @@ import java.util.Optional;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
-import javafx.css.PseudoClass;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
@@ -32,8 +27,6 @@ import javafx.scene.layout.VBox;
  * Browses folders to select files, a container, or a folder in the style of the application.
  */
 final class FileBrowserPane extends VBox {
-
-    private static final PseudoClass CURRENT = PseudoClass.getPseudoClass("current");
 
     private final BrowserMode mode;
     private final ReadOnlyBooleanWrapper ready = new ReadOnlyBooleanWrapper();
@@ -49,7 +42,7 @@ final class FileBrowserPane extends VBox {
     @FXML
     private TextField filterField;
     @FXML
-    private VBox locations;
+    private LocationList locations;
     @FXML
     private FolderTable table;
     @FXML
@@ -61,9 +54,7 @@ final class FileBrowserPane extends VBox {
     @FXML
     private Button newFolderButton;
     @FXML
-    private Node newFolderRow;
-    @FXML
-    private TextField newFolderName;
+    private NewFolderForm newFolderForm;
     @FXML
     private StatusLabel status;
 
@@ -75,14 +66,14 @@ final class FileBrowserPane extends VBox {
     FileBrowserPane(BrowserMode mode) {
         this.mode = mode;
         ViewLoader.loadInto(this, "/fxml/file-browser.fxml");
-        List.of(newFolderRow, newFolderButton, showAllTypes)
+        List.of(newFolderButton, showAllTypes)
                 .forEach(node -> node.managedProperty().bind(node.visibleProperty()));
-        newFolderRow.setVisible(false);
         newFolderButton.setVisible(mode == BrowserMode.FOLDER);
         showAllTypes.setVisible(mode == BrowserMode.CONTAINER);
         upButton.setDisable(true);
         observeInput();
-        BackgroundTasks.run(BrowserLocation::findAll, this::showLocations, this::showFailure);
+        newFolderForm.connect(status, this::open);
+        locations.load(this::open, this::showFailure);
     }
 
     /**
@@ -182,14 +173,14 @@ final class FileBrowserPane extends VBox {
         folder = listing.folder();
         pathField.setText(folder.toString());
         upButton.setDisable(folder.getParent() == null);
-        newFolderRow.setVisible(false);
+        newFolderForm.closeAndMoveTo(folder);
         filterField.clear();
         table.show(listing.entries());
         table.getItems().stream().filter(entry -> entry.path().equals(highlighted)).findFirst().ifPresent(entry -> {
             table.getSelectionModel().select(entry);
             table.scrollTo(entry);
         });
-        markCurrentLocation();
+        locations.markCurrent(folder);
         describeSelection();
         Motion.fadeIn(table);
     }
@@ -197,24 +188,6 @@ final class FileBrowserPane extends VBox {
     private void showFailure(FailureDescription failure) {
         ready.set(!selection().isEmpty());
         status.show(Tone.ERROR, failure.summary());
-    }
-
-    private void showLocations(List<BrowserLocation> found) {
-        for (BrowserLocation location : found) {
-            Button button = new Button(location.name());
-            button.getStyleClass().addAll("quiet-button", "location");
-            button.setMaxWidth(Double.MAX_VALUE);
-            button.setUserData(location.path());
-            button.setOnAction(_ -> open(location.path()));
-            locations.getChildren().add(button);
-        }
-
-        markCurrentLocation();
-    }
-
-    private void markCurrentLocation() {
-        locations.getChildren()
-                .forEach(node -> node.pseudoClassStateChanged(CURRENT, node.getUserData().equals(folder)));
     }
 
     private void describeSelection() {
@@ -307,35 +280,7 @@ final class FileBrowserPane extends VBox {
 
     @FXML
     private void startNewFolder() {
-        newFolderRow.setVisible(true);
-        newFolderName.clear();
-        newFolderName.requestFocus();
-    }
-
-    @FXML
-    private void createFolder(ActionEvent event) {
-        event.consume();
-        String name = newFolderName.getText().strip();
-        if (folder == null || !EntryPath.isSafeName(name)) {
-            status.show(Tone.WARNING, "Enter a valid folder name");
-            return;
-        }
-
-        Path created = folder.resolve(name);
-        if (Files.exists(created)) {
-            status.show(Tone.WARNING, "This name is already in use");
-            return;
-        }
-
-        BackgroundTasks.run(() -> createFolder(created), this::open, this::showFailure);
-    }
-
-    private static Path createFolder(Path path) {
-        try {
-            return Files.createDirectory(path);
-        } catch (IOException e) {
-            throw new FileProcessingException(e, path);
-        }
+        newFolderForm.open();
     }
 
     /**

@@ -23,12 +23,20 @@ The diagram shows the main direction of dependencies. No package depends on one 
 | `application` | Startup, shutdown, sessions, and construction of all components in `CompositionRoot`      |
 | `ui`          | Views, controllers, and presentation state                                                |
 | `ui.control`  | Reusable controls, such as the passphrase field and drop zone                             |
-| `service`     | Use cases: encrypt, decrypt, inspect, and verify, including all access to user files      |
+| `service`     | Use cases: encrypt, decrypt, inspect, and verify, including access to file contents       |
 | `operation`   | Background execution, progress, cancellation, and activity history, independent of JavaFX |
 | `container`   | The `.cph` format on top of streams, without access to the filesystem                     |
 | `crypto`      | Passphrases, key derivation, and authenticated encryption                                 |
 | `config`      | Settings and the locations of application files                                           |
 | `exception`   | The failures that CIPHER can explain to the user                                          |
+
+Responsibilities within `ui` are divided as follows:
+
+- Each controller handles the input and output of one view. `MeasuredQueue` measures queued items, `SuggestedText` fills
+  inputs without overwriting what the user entered, and `ContainerName` in `service` holds the naming rules.
+- The file browser consists of `FileBrowserPane` for navigation and selection, `FolderTable` for the contents,
+  `LocationList` for the starting points, and `NewFolderForm` for creating folders. It never opens a file.
+- `OperationCenter` only publishes the state of the running operation. `CompositionRoot` connects its outcomes to sounds.
 
 ## Workflows
 
@@ -67,7 +75,7 @@ Verification performs the same reading steps and discards the contents.
 |:--------------------------|:-------------------------------------------------------------|
 | JavaFX application thread | All interface state, including the activity history          |
 | `cipher-operation`        | One encryption, decryption, or verification at a time        |
-| Virtual threads           | Short queries: measuring queued items and inspecting headers |
+| Virtual threads           | Short queries: queued items, container headers, and folders  |
 
 - `OperationRunner` passes all notifications to the JavaFX thread. Progress is reported at most about every 80 ms.
 - Only one operation runs at a time. Parallel operations would compete for the same drive and complicate the interface.

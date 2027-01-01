@@ -21,18 +21,22 @@ final class QueueRow {
     }
 
     /**
-     * The measured contents of an item.
+     * The measured contents of one or more items.
      *
      * @param files        the number of files
-     * @param entries      the number of files and directories
      * @param bytes        the combined file size
      * @param skippedLinks the number of links that will be left out
      */
-    record Totals(int files, int entries, long bytes, int skippedLinks) {
+    record Totals(int files, long bytes, int skippedLinks) {
+
+        static final Totals NONE = new Totals(0, 0, 0);
+
+        Totals plus(Totals other) {
+            return new Totals(files + other.files, bytes + other.bytes, skippedLinks + other.skippedLinks);
+        }
 
         private static Totals of(SourceTree tree) {
-            return new Totals(tree.files().size(), tree.manifest().entries().size(),
-                    tree.manifest().totalSize(), tree.skippedLinks());
+            return new Totals(tree.files().size(), tree.manifest().totalSize(), tree.skippedLinks());
         }
     }
 

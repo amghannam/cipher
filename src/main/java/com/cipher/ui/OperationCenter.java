@@ -4,29 +4,31 @@ import com.cipher.operation.FailureDescription;
 import com.cipher.operation.OperationObserver;
 import com.cipher.operation.OperationOutcome;
 import com.cipher.operation.OperationRunner;
+import com.cipher.operation.OperationStatus;
 import com.cipher.operation.OperationTask;
 import com.cipher.operation.ProgressSnapshot;
+import java.util.function.Consumer;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 
 /**
- * Makes the state of the active operation observable for the whole interface and plays the matching sounds.
+ * Makes the state of the active operation observable for the whole interface.
  */
 public final class OperationCenter {
 
     private final OperationRunner runner;
-    private final SoundPlayer sounds;
+    private final Consumer<OperationStatus> outcomeListener;
     private final ReadOnlyObjectWrapper<ActiveOperation> active = new ReadOnlyObjectWrapper<>();
 
     /**
      * Creates an operation center.
      *
-     * @param runner the runner, whose observer thread must be the JavaFX Application Thread
-     * @param sounds the sound player
+     * @param runner          the runner, whose observer thread must be the JavaFX Application Thread
+     * @param outcomeListener the receiver of the final status of every operation, which runs before its observer
      */
-    public OperationCenter(OperationRunner runner, SoundPlayer sounds) {
+    public OperationCenter(OperationRunner runner, Consumer<OperationStatus> outcomeListener) {
         this.runner = runner;
-        this.sounds = sounds;
+        this.outcomeListener = outcomeListener;
     }
 
     /**
@@ -94,23 +96,25 @@ public final class OperationCenter {
 
         @Override
         public void onSuccess(T result) {
-            active.set(null);
-            sounds.play(SoundCue.COMPLETION);
+            finish(OperationStatus.COMPLETED);
             observer.onSuccess(result);
         }
 
         @Override
         public void onFailure(FailureDescription failure) {
-            active.set(null);
-            sounds.play(SoundCue.FAILURE);
+            finish(OperationStatus.FAILED);
             observer.onFailure(failure);
         }
 
         @Override
         public void onCancelled() {
-            active.set(null);
-            sounds.play(SoundCue.NOTIFICATION);
+            finish(OperationStatus.CANCELLED);
             observer.onCancelled();
+        }
+
+        private void finish(OperationStatus outcome) {
+            active.set(null);
+            outcomeListener.accept(outcome);
         }
     }
 }

@@ -24,6 +24,7 @@ import com.cipher.ui.OperationCenter;
 import com.cipher.ui.SettingsController;
 import com.cipher.ui.SettingsModel;
 import com.cipher.ui.ShellController;
+import com.cipher.ui.SoundCue;
 import com.cipher.ui.SoundPlayer;
 import com.cipher.ui.ViewLoader;
 import java.nio.file.Path;
@@ -58,7 +59,9 @@ final class CompositionRoot {
         SettingsModel settings = new SettingsModel(new SettingsStore(configurationDirectory));
         LoginGuard loginGuard = new LoginGuard(new LoginAttemptStore(configurationDirectory), clock);
         sounds = new SoundPlayer(settings);
-        context = new InterfaceContext(new OperationCenter(runner, sounds), settings, new Dialogs(stage));
+        OperationCenter operations =
+                new OperationCenter(runner, outcome -> sounds.play(SoundCue.forOutcome(outcome)));
+        context = new InterfaceContext(operations, settings, new Dialogs(stage));
         controllers = Map.of(
                 LoginController.class, () -> new LoginController(loginGuard, sounds),
                 ShellController.class, () -> new ShellController(context, sounds),

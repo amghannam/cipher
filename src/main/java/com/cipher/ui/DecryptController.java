@@ -23,7 +23,7 @@ public final class DecryptController {
 
     private final InterfaceContext context;
     private final DecryptionService service;
-    private String suggestedDirectory = "";
+    private SuggestedText suggestedDirectory;
 
     @FXML
     private ContainerSelectionController selectionController;
@@ -63,6 +63,7 @@ public final class DecryptController {
 
     @FXML
     private void initialize() {
+        suggestedDirectory = new SuggestedText(directoryField.textProperty());
         selectionController.inspectionProperty().subscribe(inspection -> {
             suggestDirectory(inspection);
             refresh();
@@ -96,8 +97,7 @@ public final class DecryptController {
     private void reset() {
         selectionController.clear();
         passphraseField.clear();
-        suggestedDirectory = "";
-        directoryField.textProperty().set(suggestedDirectory);
+        suggestedDirectory.clear();
         operationPane.hide();
     }
 
@@ -146,10 +146,6 @@ public final class DecryptController {
                 .or(() -> Optional.ofNullable(inspection.file().toAbsolutePath().getParent()))
                 .map(Path::toString)
                 .orElse("");
-        if (directoryField.textProperty().get().equals(suggestedDirectory)) {
-            directoryField.textProperty().set(directory);
-        }
-
-        suggestedDirectory = directory;
+        suggestedDirectory.suggest(directory);
     }
 }

@@ -2,6 +2,8 @@
 
 <?import com.cipher.ui.control.StatusLabel?>
 <?import com.cipher.ui.FolderTable?>
+<?import com.cipher.ui.LocationList?>
+<?import com.cipher.ui.NewFolderForm?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.Label?>
@@ -36,7 +38,7 @@
         <VBox styleClass="panel, browser-locations">
             <Label text="LOCATIONS" styleClass="section-title"/>
             <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
-                <VBox fx:id="locations"/>
+                <LocationList fx:id="locations"/>
             </ScrollPane>
         </VBox>
         <VBox styleClass="panel, browser-contents" HBox.hgrow="ALWAYS">
@@ -47,13 +49,7 @@
             </FolderTable>
         </VBox>
     </HBox>
-    <HBox fx:id="newFolderRow" styleClass="browser-bar">
-        <HBox styleClass="input-group" HBox.hgrow="ALWAYS">
-            <TextField fx:id="newFolderName" onAction="#createFolder" HBox.hgrow="ALWAYS"
-                       promptText="Name of the new folder" accessibleText="Name of the new folder"/>
-        </HBox>
-        <Button text="CREATE" onAction="#createFolder" styleClass="secondary-button, compact"/>
-    </HBox>
+    <NewFolderForm fx:id="newFolderForm"/>
     <HBox styleClass="browser-bar">
         <StatusLabel fx:id="status" HBox.hgrow="ALWAYS" maxWidth="Infinity" textOverrun="CENTER_ELLIPSIS"/>
         <CheckBox fx:id="showAllTypes" text="All file types" minWidth="-Infinity"/>

@@ -1,7 +1,6 @@
 package com.cipher.ui;
 
-import com.cipher.container.ContainerEngine;
-import java.util.Locale;
+import com.cipher.service.ContainerName;
 
 /**
  * What the user can select in the file browser.
@@ -71,8 +70,7 @@ enum BrowserMode {
         return entry.folder() || switch (this) {
             case FILES -> true;
             case FOLDER -> false;
-            case CONTAINER -> allTypes
-                    || entry.name().toLowerCase(Locale.ROOT).endsWith(ContainerEngine.FILE_EXTENSION);
+            case CONTAINER -> allTypes || ContainerName.hasContainerExtension(entry.name());
         };
     }
 }

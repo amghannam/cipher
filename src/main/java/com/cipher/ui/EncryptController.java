@@ -1,11 +1,10 @@
 package com.cipher.ui;
 
-import com.cipher.container.ContainerEngine;
-import com.cipher.container.EntryPath;
 import com.cipher.crypto.Passphrase;
 import com.cipher.crypto.PassphraseStrengthEstimator;
 import com.cipher.operation.OperationTask;
 import com.cipher.operation.OperationType;
+import com.cipher.service.ContainerName;
 import com.cipher.service.EncryptionRequest;
 import com.cipher.service.EncryptionResult;
 import com.cipher.service.EncryptionService;
@@ -15,7 +14,6 @@ import com.cipher.ui.control.StrengthMeter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -28,12 +26,10 @@ import javafx.scene.control.TextField;
  */
 public final class EncryptController {
 
-    private static final String NAME_FOR_MULTIPLE_ITEMS = "Encrypted files";
-
     private final InterfaceContext context;
     private final EncryptionService service;
-    private String suggestedName = "";
-    private String suggestedDirectory = "";
+    private SuggestedText suggestedName;
+    private SuggestedText suggestedDirectory;
 
     @FXML
     private EncryptionQueueController queueController;
@@ -69,10 +65,9 @@ public final class EncryptController {
 
     @FXML
     private void initialize() {
-        queueController.setOnChanged(() -> {
-            suggestOutput();
-            refresh();
-        });
+        suggestedName = new SuggestedText(nameField.textProperty());
+        suggestedDirectory = new SuggestedText(directoryField.textProperty());
+        queueController.setOnChanged(this::followQueue);
         passphraseField.addEditListener(_ -> {
             rateStrength();
             refresh();
@@ -91,7 +86,7 @@ public final class EncryptController {
 
     @FXML
     private void encrypt() {
-        Path output = directoryField.directory().orElseThrow().resolve(containerFilename());
+        Path output = directoryField.directory().orElseThrow().resolve(ContainerName.toFilename(nameField.getText()));
         boolean exists = Files.exists(output);
         if (exists && !context.dialogs().confirm(
                 "Replace the existing container?",
@@ -114,8 +109,8 @@ public final class EncryptController {
     private void reset() {
         passphraseField.clear();
         confirmationField.clear();
-        nameField.setText(suggestedName);
-        directoryField.textProperty().set(suggestedDirectory);
+        suggestedName.restore();
+        suggestedDirectory.restore();
         suggestOutput(); // The default destination may have changed since the last suggestion.
         operationPane.hide();
         passphraseField.focusInput();
@@ -165,7 +160,7 @@ public final class EncryptController {
     }
 
     private Optional<String> outputBlocker() {
-        if (!EntryPath.isSafeName(containerFilename()) || nameField.getText().isBlank()) {
+        if (!ContainerName.isValid(nameField.getText())) {
             return Optional.of("Enter a valid container name.");
         }
 
@@ -184,42 +179,15 @@ public final class EncryptController {
         }
     }
 
-    private String containerFilename() {
-        String name = nameField.getText().strip();
-        boolean hasExtension = name.toLowerCase(Locale.ROOT).endsWith(ContainerEngine.FILE_EXTENSION);
-        return hasExtension ? name : name + ContainerEngine.FILE_EXTENSION;
+    private void followQueue() {
+        suggestOutput();
+        refresh();
     }
 
-    /**
-     * Proposes an output for the current selection, but never replaces text that the user has entered.
-     */
     private void suggestOutput() {
         List<Path> paths = queueController.paths();
-        String name = paths.isEmpty() ? "" : suggestName(paths);
-        String directory = paths.isEmpty() ? "" : suggestDirectory(paths.getFirst());
-
-        if (nameField.getText().equals(suggestedName)) {
-            nameField.setText(name);
-        }
-
-        if (directoryField.textProperty().get().equals(suggestedDirectory)) {
-            directoryField.textProperty().set(directory);
-        }
-
-        suggestedName = name;
-        suggestedDirectory = directory;
-    }
-
-    private static String suggestName(List<Path> paths) {
-        Path first = paths.getFirst();
-
-        if (paths.size() > 1 || first.getFileName() == null) {
-            return NAME_FOR_MULTIPLE_ITEMS;
-        }
-
-        String filename = first.getFileName().toString();
-        int extensionStart = filename.lastIndexOf('.');
-        return extensionStart > 0 && !Files.isDirectory(first) ? filename.substring(0, extensionStart) : filename;
+        suggestedName.suggest(ContainerName.suggestFor(paths));
+        suggestedDirectory.suggest(paths.isEmpty() ? "" : suggestDirectory(paths.getFirst()));
     }
 
     private String suggestDirectory(Path firstItem) {
