@@ -157,6 +157,7 @@ the build, so check its license before distributing the result.
 
 ## License
 
-CIPHER is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use, change, and share it
+CIPHER is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use, change, and share
+it
 for any noncommercial purpose. Commercial use requires separate permission from the copyright holder. Third-party
 components remain under [their own licenses](THIRD_PARTY_NOTICES.md).
