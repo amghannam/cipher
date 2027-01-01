@@ -2,8 +2,9 @@
 
 <?import com.cipher.ui.control.DropZone?>
 <?import com.cipher.ui.control.StatusLabel?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:id="root"
       fx:controller="com.cipher.ui.ContainerSelectionController" styleClass="column">
     <DropZone fx:id="dropZone" onAction="#chooseContainer"/>
