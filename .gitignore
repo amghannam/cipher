@@ -10,12 +10,8 @@
 *.log
 replay_pid*
 
-# IntelliJ IDEA: only the settings that apply to everyone are shared
-/.idea/*
-!/.idea/codeStyles/
-!/.idea/encodings.xml
-!/.idea/misc.xml
-!/.idea/vcs.xml
+# IntelliJ IDEA
+/.idea/
 /out/
 *.iml
 *.ipr
