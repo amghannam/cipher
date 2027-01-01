@@ -43,7 +43,7 @@ public final class StrengthMeter extends HBox {
      * @param strength the rating
      */
     public void show(PassphraseStrength strength) {
-        Tone tone = switch (strength) {
+        var tone = switch (strength) {
             case WEAK -> Tone.ERROR;
             case FAIR -> Tone.WARNING;
             case GOOD, STRONG -> Tone.SUCCESS;

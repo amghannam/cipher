@@ -40,7 +40,7 @@ class SourceScannerTest {
     void junctionIsSkippedAndCounted() throws IOException, InterruptedException {
         createJunction(selected.resolve("junction"), outside);
 
-        SourceTree tree = scan(selected);
+        var tree = scan(selected);
 
         assertEquals(1, tree.skippedLinks());
         assertEquals(List.of("selected", "selected/a.txt"), pathsOf(tree));
@@ -49,10 +49,10 @@ class SourceScannerTest {
     @Test
     @EnabledOnOs(OS.WINDOWS)
     void selectedJunctionIsRejected() throws IOException, InterruptedException {
-        Path junction = root.resolve("junction");
+        var junction = root.resolve("junction");
         createJunction(junction, outside);
 
-        FileProcessingException failure = assertThrows(FileProcessingException.class, () -> scan(junction));
+        var failure = assertThrows(FileProcessingException.class, () -> scan(junction));
 
         assertEquals(FileProblem.UNSUPPORTED_FILE_TYPE, failure.problem());
     }
@@ -63,7 +63,7 @@ class SourceScannerTest {
         Files.createSymbolicLink(selected.resolve("link"), outside);
         Files.createSymbolicLink(selected.resolve("link.txt"), outside.resolve("secret.txt"));
 
-        SourceTree tree = scan(selected);
+        var tree = scan(selected);
 
         assertEquals(2, tree.skippedLinks());
         assertEquals(List.of("selected", "selected/a.txt"), pathsOf(tree));
@@ -83,7 +83,7 @@ class SourceScannerTest {
     }
 
     private static void createJunction(Path link, Path target) throws IOException, InterruptedException {
-        Process process = new ProcessBuilder("cmd", "/c", "mklink", "/J", link.toString(), target.toString())
+        var process = new ProcessBuilder("cmd", "/c", "mklink", "/J", link.toString(), target.toString())
                 .redirectErrorStream(true)
                 .start();
         process.getInputStream().readAllBytes();

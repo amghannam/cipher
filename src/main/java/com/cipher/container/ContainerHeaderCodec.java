@@ -59,7 +59,7 @@ final class ContainerHeaderCodec {
      * @return the binary form, which is also the associated data of the payload
      */
     byte[] encode(ContainerHeader header) {
-        ByteBuffer buffer = ByteBuffer.allocate(HEADER_LENGTH_BYTES)
+        var buffer = ByteBuffer.allocate(HEADER_LENGTH_BYTES)
                 .put(SIGNATURE)
                 .putShort((short) header.version())
                 .putShort((short) HEADER_LENGTH_BYTES)

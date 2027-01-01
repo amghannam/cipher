@@ -21,9 +21,9 @@ class ContainerNameTest {
 
     @Test
     void suggestionFollowsSelection() throws Exception {
-        Path file = Files.createFile(directory.resolve("Report.final.pdf"));
-        Path hidden = Files.createFile(directory.resolve(".profile"));
-        Path folder = Files.createDirectory(directory.resolve("Photos 2.0"));
+        var file = Files.createFile(directory.resolve("Report.final.pdf"));
+        var hidden = Files.createFile(directory.resolve(".profile"));
+        var folder = Files.createDirectory(directory.resolve("Photos 2.0"));
 
         assertEquals("", ContainerName.suggestFor(List.of()));
         assertEquals("Report.final", ContainerName.suggestFor(List.of(file)));

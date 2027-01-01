@@ -103,7 +103,7 @@ public record EntryPath(List<String> names) {
      * @throws IllegalArgumentException if the platform interprets the names in a way that leaves the directory
      */
     public Path resolveAgainst(Path directory) {
-        Path base = directory.toAbsolutePath().normalize();
+        var base = directory.toAbsolutePath().normalize();
         Path resolved = base;
         for (String name : names) {
             resolved = resolved.resolve(name);

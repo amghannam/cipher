@@ -26,8 +26,8 @@ class OperationPaneTest {
 
     @Test
     void openingDeletedFolderExplainsWhatHappened() throws Exception {
-        Path deleted = directory.resolve("Restored files");
-        OperationPane pane = FxToolkit.call(OperationPane::new);
+        var deleted = directory.resolve("Restored files");
+        var pane = FxToolkit.call(OperationPane::new);
         FxToolkit.run(() -> {
             new Scene(pane);
             pane.showSuccess("Files restored", "1 item", deleted);

@@ -67,7 +67,7 @@ record BrowserLocation(String name, Path path) {
     }
 
     private static String describeDrive(Path root) {
-        String drive = root.toString().replace("\\", "");
+        var drive = root.toString().replace("\\", "");
         try {
             String label = Files.getFileStore(root).name();
             return label.isBlank() || label.equals(drive) ? drive : label + " (" + drive + ")";

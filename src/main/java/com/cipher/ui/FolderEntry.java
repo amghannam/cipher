@@ -53,7 +53,7 @@ record FolderEntry(Path path, boolean folder, boolean hidden, long size, Instant
 
     private static Optional<FolderEntry> read(Path path) {
         try {
-            BasicFileAttributes attributes = Files.readAttributes(path, BasicFileAttributes.class);
+            var attributes = Files.readAttributes(path, BasicFileAttributes.class);
             boolean folder = attributes.isDirectory();
             return Optional.of(new FolderEntry(path, folder, Files.isHidden(path), folder ? 0 : attributes.size(),
                     attributes.lastModifiedTime().toInstant()));

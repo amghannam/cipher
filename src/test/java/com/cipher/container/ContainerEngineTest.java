@@ -32,7 +32,7 @@ class ContainerEngineTest {
     void roundTripRestoresManifestAndContents() throws IOException {
         byte[] container = ContainerFixtures.containerWithSingleFile("note.txt", CONTENTS);
 
-        ContainerReader reader = ContainerFixtures.open(container, ContainerFixtures.PASSPHRASE);
+        var reader = ContainerFixtures.open(container, ContainerFixtures.PASSPHRASE);
 
         assertEquals("note.txt", reader.manifest().entries().getFirst().path().toString());
         assertArrayEquals(CONTENTS, reader.contents().readNBytes(CONTENTS.length));
@@ -158,7 +158,7 @@ class ContainerEngineTest {
     }
 
     private static void assertProblem(ContainerProblem expected, byte[] container) {
-        ContainerFormatException failure = assertThrows(ContainerFormatException.class,
+        var failure = assertThrows(ContainerFormatException.class,
                 () -> ContainerFixtures.open(container, ContainerFixtures.PASSPHRASE));
         assertEquals(expected, failure.problem());
     }

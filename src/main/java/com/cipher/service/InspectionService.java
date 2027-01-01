@@ -1,8 +1,6 @@
 package com.cipher.service;
 
 import com.cipher.container.ContainerEngine;
-import com.cipher.container.ContainerReader;
-import com.cipher.container.Manifest;
 import com.cipher.crypto.Passphrase;
 import com.cipher.exception.CipherException;
 import com.cipher.exception.ContainerFormatException;
@@ -59,8 +57,8 @@ public final class InspectionService {
     public VerificationResult verify(Path path, Passphrase passphrase, OperationMonitor monitor) {
         try (var container = ContainerFile.open(engine, path)) {
             monitor.enterPhase(OperationPhase.DERIVING_KEY);
-            ContainerReader reader = container.unlock(passphrase);
-            Manifest manifest = reader.manifest();
+            var reader = container.unlock(passphrase);
+            var manifest = reader.manifest();
 
             monitor.startProcessing(manifest.totalSize());
             var discarded = new Endpoint<OutputStream>(OutputStream.nullOutputStream(), path);

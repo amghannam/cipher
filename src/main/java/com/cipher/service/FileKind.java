@@ -60,14 +60,14 @@ enum FileKind {
     }
 
     private static boolean isInPlaceReparsePoint(Path path) {
-        Path absolute = path.toAbsolutePath().normalize();
+        var absolute = path.toAbsolutePath().normalize();
 
         if (!IS_WINDOWS || absolute.getParent() == null) {
             return false;
         }
 
         try {
-            Path ownLocation = absolute.getParent().toRealPath().resolve(absolute.getFileName());
+            var ownLocation = absolute.getParent().toRealPath().resolve(absolute.getFileName());
             return absolute.toRealPath().equals(ownLocation);
         } catch (IOException _) {
             return false; // An object that cannot be resolved is treated like a link and reported as skipped.

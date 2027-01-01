@@ -34,7 +34,7 @@ public final class ContainerName {
             return NAME_FOR_MULTIPLE_ITEMS;
         }
 
-        String filename = first.getFileName().toString();
+        var filename = first.getFileName().toString();
         int extensionStart = filename.lastIndexOf('.');
         return extensionStart > 0 && !Files.isDirectory(first) ? filename.substring(0, extensionStart) : filename;
     }
@@ -56,7 +56,7 @@ public final class ContainerName {
      * @return the filename
      */
     public static String toFilename(String name) {
-        String stripped = name.strip();
+        var stripped = name.strip();
         return hasContainerExtension(stripped) ? stripped : stripped + ContainerEngine.FILE_EXTENSION;
     }
 

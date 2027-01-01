@@ -225,7 +225,7 @@ public final class EncryptionQueueController {
             }
 
             Optional<FailureDescription> failure = row.failure();
-            String location = row.item().path().toString();
+            var location = row.item().path().toString();
             setTooltip(new Tooltip(failure
                     .map(reason -> reason.summary() + " " + reason.advice() + "\n" + reason.path().orElse(location))
                     .orElse(location)));

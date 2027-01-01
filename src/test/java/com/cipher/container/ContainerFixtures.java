@@ -83,7 +83,7 @@ public final class ContainerFixtures {
         var manifest = new Manifest(List.of(file(name, contents.length)));
         var container = new ByteArrayOutputStream();
         try (var passphrase = Passphrase.copyOf(PASSPHRASE)) {
-            ContainerWriter writer = new ContainerEngine(FAST_POLICY).create(container, passphrase, manifest);
+            var writer = new ContainerEngine(FAST_POLICY).create(container, passphrase, manifest);
             writer.contents().write(contents);
             writer.finish();
         }
@@ -95,7 +95,7 @@ public final class ContainerFixtures {
         var engine = new ContainerEngine(FAST_POLICY);
         var input = new ByteArrayInputStream(container);
         try (var passphrase = Passphrase.copyOf(passphraseText)) {
-            ContainerHeader header = engine.readHeader(input, container.length);
+            var header = engine.readHeader(input, container.length);
             return engine.open(header, passphrase, EncryptedPayload.following(input, container.length));
         }
     }

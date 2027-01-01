@@ -57,8 +57,8 @@ public final class DecryptionService {
 
     private static DecryptionResult restore(
             ContainerFile container, DecryptionRequest request, OperationMonitor monitor) {
-        ContainerReader reader = container.unlock(request.passphrase());
-        Manifest manifest = reader.manifest();
+        var reader = container.unlock(request.passphrase());
+        var manifest = reader.manifest();
         try (var staging = StagingDirectory.create(request.destination())) {
             DiskSpace.require(request.destination(), manifest.totalSize());
 
@@ -75,7 +75,7 @@ public final class DecryptionService {
 
     private static void restoreEntries(ContainerReader reader, Path container, Target target) {
         var contents = new Endpoint<InputStream>(reader.contents(), container);
-        for (ManifestEntry entry : reader.manifest().entries()) {
+        for (var entry : reader.manifest().entries()) {
             Path output = resolve(entry, target.directory());
             try {
                 if (entry.isFile()) {
@@ -103,7 +103,7 @@ public final class DecryptionService {
 
     private static void restoreDirectoryTimes(Manifest manifest, Path root) {
         List<ManifestEntry> deepestFirst = manifest.entries().reversed();
-        for (ManifestEntry entry : deepestFirst) {
+        for (var entry : deepestFirst) {
             if (!entry.isFile()) {
                 Path directory = resolve(entry, root);
                 try {
@@ -124,9 +124,9 @@ public final class DecryptionService {
     }
 
     private static String directoryNameFor(Path container) {
-        String filename = container.getFileName().toString();
+        var filename = container.getFileName().toString();
         int extensionStart = filename.lastIndexOf('.');
-        String name = extensionStart > 0 ? filename.substring(0, extensionStart) : filename;
+        var name = extensionStart > 0 ? filename.substring(0, extensionStart) : filename;
         return EntryPath.isSafeName(name) ? name : FALLBACK_DIRECTORY_NAME;
     }
 

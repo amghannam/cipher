@@ -11,7 +11,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
-import javafx.scene.control.DialogPane;
 import javafx.stage.Stage;
 
 /**
@@ -132,7 +131,7 @@ public final class Dialogs {
     }
 
     private void prepare(Dialog<?> dialog) {
-        DialogPane pane = dialog.getDialogPane();
+        var pane = dialog.getDialogPane();
         pane.getStylesheets().add(Dialogs.class.getResource(STYLE_SHEET).toExternalForm());
         pane.getScene().getPreferences().setColorScheme(ColorScheme.DARK);
         dialog.setTitle("CIPHER");

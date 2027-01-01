@@ -73,7 +73,7 @@ final class Soundtrack {
             return;
         }
 
-        AudioFormat format = audio.getFormat();
+        var format = audio.getFormat();
         audio.skipNBytes(format.getFrameSize() * nextFrame(line, writtenFrames));
         var block = new byte[byteCount(format, BLOCK_MILLIS)];
         int length = audio.readNBytes(block, 0, block.length);

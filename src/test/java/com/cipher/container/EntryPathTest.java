@@ -33,7 +33,7 @@ class EntryPathTest {
 
     @Test
     void excessivelyLongPathsAreRejected() {
-        String longPath = "a".repeat(EntryPath.MAXIMUM_LENGTH_BYTES + 1);
+        var longPath = "a".repeat(EntryPath.MAXIMUM_LENGTH_BYTES + 1);
 
         assertThrows(IllegalArgumentException.class, () -> EntryPath.parse(longPath));
     }

@@ -43,7 +43,7 @@ public enum Tone {
      * @param node the node to style
      */
     void applyTo(Node node) {
-        for (Tone tone : values()) {
+        for (var tone : values()) {
             node.pseudoClassStateChanged(tone.pseudoClass, tone == this);
         }
     }

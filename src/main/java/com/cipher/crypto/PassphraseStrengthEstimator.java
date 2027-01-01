@@ -42,7 +42,7 @@ public final class PassphraseStrengthEstimator {
         List<Run> runs = Run.split(passphrase.characters());
         double bits = 0;
         for (int i = 0; i < runs.size(); i++) {
-            Run run = runs.get(i);
+            var run = runs.get(i);
             boolean repeated = runs.subList(0, i).stream().anyMatch(run::hasSameText);
             bits += repeated ? BITS_PER_REPETITION : estimateBits(run);
         }

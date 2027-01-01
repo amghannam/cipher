@@ -35,7 +35,7 @@ final class ServiceFixture {
     }
 
     Path writeSource(String name, String contents) throws IOException {
-        Path file = sources.resolve(name);
+        var file = sources.resolve(name);
         Files.createDirectories(file.getParent());
         return Files.writeString(file, contents);
     }
@@ -88,7 +88,7 @@ final class ServiceFixture {
         var contents = new TreeMap<String, String>();
         try (var files = Files.walk(directory)) {
             for (Path file : files.filter(path -> !path.equals(directory)).toList()) {
-                String name = directory.relativize(file).toString().replace('\\', '/');
+                var name = directory.relativize(file).toString().replace('\\', '/');
                 contents.put(name, Files.isDirectory(file) ? "<directory>" : Files.readString(file));
             }
         }

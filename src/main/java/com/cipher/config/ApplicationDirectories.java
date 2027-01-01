@@ -33,7 +33,7 @@ public record ApplicationDirectories(Path configuration, Path logs) {
      * @return the directories
      */
     static ApplicationDirectories resolve(String operatingSystem, Path home, UnaryOperator<String> environment) {
-        String name = operatingSystem.toLowerCase(Locale.ROOT);
+        var name = operatingSystem.toLowerCase(Locale.ROOT);
 
         if (name.startsWith("windows")) {
             Path roaming = directory(environment.apply("APPDATA"), home.resolve("AppData/Roaming"));

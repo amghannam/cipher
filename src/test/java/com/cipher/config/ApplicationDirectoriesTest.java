@@ -13,7 +13,7 @@ class ApplicationDirectoriesTest {
 
     @Test
     void windowsUsesApplicationDataVariables() {
-        Map<String, String> environment = Map.of("APPDATA", "roaming", "LOCALAPPDATA", "local");
+        var environment = Map.of("APPDATA", "roaming", "LOCALAPPDATA", "local");
 
         var directories = ApplicationDirectories.resolve("Windows 11", HOME, environment::get);
 

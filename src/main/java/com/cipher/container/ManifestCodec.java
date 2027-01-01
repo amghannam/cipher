@@ -65,7 +65,7 @@ public final class ManifestCodec {
      */
     static void write(Manifest manifest, DataOutputStream output) throws IOException {
         output.writeInt(manifest.entries().size());
-        for (ManifestEntry entry : manifest.entries()) {
+        for (var entry : manifest.entries()) {
             byte[] path = entry.path().toString().getBytes(StandardCharsets.UTF_8);
             output.writeByte(entry.type().identifier());
             output.writeLong(entry.lastModifiedMillis());
@@ -98,7 +98,7 @@ public final class ManifestCodec {
         var entries = new ArrayList<ManifestEntry>();
         long consumed = Integer.BYTES;
         for (int i = 0; i < count; i++) {
-            ManifestEntry entry = readEntry(input);
+            var entry = readEntry(input);
             consumed += encodedLength(entry);
             requireWithinLimit(consumed, MAXIMUM_LENGTH_BYTES);
             entries.add(entry);
@@ -116,7 +116,7 @@ public final class ManifestCodec {
 
         var encodedPath = new byte[pathLength];
         input.readFully(encodedPath);
-        String path = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(encodedPath)).toString();
+        var path = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(encodedPath)).toString();
         return new ManifestEntry(type, EntryPath.parse(path), size, lastModifiedMillis);
     }
 

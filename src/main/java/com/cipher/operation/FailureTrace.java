@@ -27,7 +27,7 @@ public final class FailureTrace {
         Throwable current = failure;
         while (current != null && parts.size() < MAXIMUM_CAUSES) {
             StackTraceElement[] frames = current.getStackTrace();
-            String origin = frames.length == 0 ? "unknown origin" : frames[0].toString();
+            var origin = frames.length == 0 ? "unknown origin" : frames[0].toString();
             parts.add(current.getClass().getName() + " at " + origin);
             current = current.getCause();
         }

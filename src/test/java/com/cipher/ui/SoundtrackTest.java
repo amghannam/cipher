@@ -74,7 +74,7 @@ class SoundtrackTest {
     }
 
     private static byte[] risingSamples() {
-        ByteBuffer samples = ByteBuffer.allocate(SOUND_MILLIS * Short.BYTES).order(ByteOrder.LITTLE_ENDIAN);
+        var samples = ByteBuffer.allocate(SOUND_MILLIS * Short.BYTES).order(ByteOrder.LITTLE_ENDIAN);
         for (short i = 0; i < SOUND_MILLIS; i++) {
             samples.putShort(i);
         }

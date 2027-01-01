@@ -67,13 +67,13 @@ public final class NewFolderForm extends HBox {
     @FXML
     private void createFolder(ActionEvent event) {
         event.consume();
-        String name = newFolderName.getText().strip();
+        var name = newFolderName.getText().strip();
         if (parentFolder == null || !EntryPath.isSafeName(name)) {
             status.show(Tone.WARNING, "Enter a valid folder name");
             return;
         }
 
-        Path created = parentFolder.resolve(name);
+        var created = parentFolder.resolve(name);
         if (Files.exists(created)) {
             status.show(Tone.WARNING, "This name is already in use");
             return;

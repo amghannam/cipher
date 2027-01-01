@@ -66,7 +66,7 @@ public final class SourceScanner {
         }
 
         private void addSelection(Path selection) {
-            Path source = selection.toAbsolutePath().normalize();
+            var source = selection.toAbsolutePath().normalize();
             var kind = FileKind.of(source, attributesOf(source));
             requireStorable(source, kind);
             add(source, EntryPath.parse(reserveName(source.getFileName().toString(), kind)));
@@ -95,7 +95,7 @@ public final class SourceScanner {
 
         private void add(Path source, EntryPath path) {
             cancellation.throwIfCancelled();
-            BasicFileAttributes attributes = attributesOf(source);
+            var attributes = attributesOf(source);
             switch (FileKind.of(source, attributes)) {
                 case FILE -> addFile(source, path, attributes);
                 case DIRECTORY -> addDirectory(source, path, attributes);

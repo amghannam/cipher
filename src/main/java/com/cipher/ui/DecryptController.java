@@ -1,6 +1,5 @@
 package com.cipher.ui;
 
-import com.cipher.crypto.Passphrase;
 import com.cipher.operation.OperationTask;
 import com.cipher.operation.OperationType;
 import com.cipher.service.ContainerInspection;
@@ -83,7 +82,7 @@ public final class DecryptController {
     private void decrypt() {
         Path container = selectionController.validContainer().orElseThrow();
         Path destination = directoryField.directory().orElseThrow();
-        Passphrase passphrase = passphraseField.copyPassphrase();
+        var passphrase = passphraseField.copyPassphrase();
         var request = new DecryptionRequest(container, destination, passphrase);
         operationPane.begin();
         context.operations().start(new OperationTask<>(OperationType.DECRYPTION, monitor -> {

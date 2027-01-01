@@ -115,7 +115,7 @@ public final class OperationPane extends VBox {
      * @param failure the description of the failure
      */
     public void showFailure(FailureDescription failure) {
-        String location = failure.path().map(path -> "\n" + path).orElse("");
+        var location = failure.path().map(path -> "\n" + path).orElse("");
         showOutcome(Tone.ERROR, failure.summary(), failure.advice() + location);
     }
 

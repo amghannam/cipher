@@ -35,7 +35,7 @@ class LoginAttemptStoreTest {
 
     @Test
     void attemptsAreRememberedIfFileCannotBeWritten() throws IOException {
-        Path blocked = Files.createFile(directory.resolve("file"));
+        var blocked = Files.createFile(directory.resolve("file"));
         var store = new LoginAttemptStore(blocked);
 
         store.save(ATTEMPTS);

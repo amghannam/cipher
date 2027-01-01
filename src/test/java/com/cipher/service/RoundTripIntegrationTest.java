@@ -37,7 +37,7 @@ class RoundTripIntegrationTest {
         Path source = fixture.writeSource("Passport.txt", "passport");
 
         fixture.encrypt(source);
-        DecryptionResult result = fixture.decrypt();
+        var result = fixture.decrypt();
 
         assertEquals(fixture.output.resolve("Personal"), result.directory());
         assertEquals(Map.of("Passport.txt", "passport"), ServiceFixture.contentsOf(result.directory()));
@@ -81,7 +81,7 @@ class RoundTripIntegrationTest {
         Files.setLastModifiedTime(file.getParent(), time);
 
         fixture.encrypt(file.getParent());
-        Path restored = fixture.decrypt().directory().resolve("docs");
+        var restored = fixture.decrypt().directory().resolve("docs");
 
         assertEquals(time, Files.getLastModifiedTime(restored));
         assertEquals(time, Files.getLastModifiedTime(restored.resolve("a.txt")));
@@ -102,7 +102,7 @@ class RoundTripIntegrationTest {
         fixture.encrypt(fixture.writeSource("a.txt", "abc"));
 
         VerificationResult verification = fixture.verify();
-        ContainerInspection inspection = fixture.inspect();
+        var inspection = fixture.inspect();
 
         assertEquals(new VerificationResult(1, 3), verification);
         assertEquals(Optional.<ContainerProblem>empty(), inspection.problem());
@@ -116,11 +116,11 @@ class RoundTripIntegrationTest {
     @Test
     void fileLargerThanMemoryIsProcessed() throws IOException {
         assertTrue(Runtime.getRuntime().maxMemory() < LARGE_FILE_BYTES);
-        Path source = fixture.sources.resolve("large.bin");
+        var source = fixture.sources.resolve("large.bin");
         writeRandomFile(source);
 
         fixture.encrypt(source);
-        Path restored = fixture.decrypt().directory().resolve("large.bin");
+        var restored = fixture.decrypt().directory().resolve("large.bin");
 
         assertEquals(-1, Files.mismatch(source, restored));
         assertFalse(Files.isSameFile(source, restored));

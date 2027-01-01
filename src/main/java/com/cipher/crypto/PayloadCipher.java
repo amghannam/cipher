@@ -37,7 +37,7 @@ public final class PayloadCipher {
      */
     public PayloadCipher(ContainerKeys keys) {
         try {
-            AesGcmHkdfStreamingParameters parameters = AesGcmHkdfStreamingParameters.builder()
+            var parameters = AesGcmHkdfStreamingParameters.builder()
                     .setKeySizeBytes(KeyDeriver.KEY_LENGTH_BYTES)
                     .setDerivedAesGcmKeySizeBytes(KeyDeriver.KEY_LENGTH_BYTES)
                     .setHkdfHashType(HashType.SHA256)

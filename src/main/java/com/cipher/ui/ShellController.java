@@ -118,7 +118,7 @@ public final class ShellController {
      * @param scene the scene of the main window
      */
     public void installShortcuts(Scene scene) {
-        for (Screen screen : Screen.values()) {
+        for (var screen : Screen.values()) {
             var shortcut = new KeyCodeCombination(SCREEN_KEYS.get(screen.ordinal()), KeyCombination.SHORTCUT_DOWN);
             scene.getAccelerators().put(shortcut, () -> show(screen));
         }
@@ -162,7 +162,7 @@ public final class ShellController {
         String percentage = progress == null || progress.fraction().isEmpty()
                 ? ""
                 : " / " + (int) (progress.fraction().getAsDouble() * 100) + "%";
-        String operation = active.task().type().displayName().toUpperCase(Locale.ROOT);
+        var operation = active.task().type().displayName().toUpperCase(Locale.ROOT);
         systemStatus.show(Tone.ACTIVE, operation + " IN PROGRESS" + percentage);
     }
 }

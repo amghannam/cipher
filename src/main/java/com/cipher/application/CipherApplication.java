@@ -2,7 +2,6 @@ package com.cipher.application;
 
 import com.cipher.config.ApplicationDirectories;
 import com.cipher.operation.FailureTrace;
-import com.cipher.ui.InterfaceContext;
 import java.io.IOException;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -81,7 +80,7 @@ public final class CipherApplication extends Application {
     }
 
     private void confirmClose(WindowEvent event) {
-        InterfaceContext context = navigator.context();
+        var context = navigator.context();
         if (!context.operations().isBusy()) {
             return;
         }

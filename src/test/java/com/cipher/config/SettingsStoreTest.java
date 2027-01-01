@@ -22,7 +22,7 @@ class SettingsStoreTest {
     void savedSettingsAreRestored() {
         var settings = new Settings("C:\\Vault \"A\"", "", false, new Settings.Sounds(true, false, true, false),
                 new Settings.Confirmations(false, true));
-        Path nested = directory.resolve("not/yet/created");
+        var nested = directory.resolve("not/yet/created");
 
         new SettingsStore(nested).save(settings);
 
@@ -47,7 +47,7 @@ class SettingsStoreTest {
         Files.writeString(directory.resolve("settings.json"),
                 "{\"sounds\": {\"enabled\": false, \"failure\": \"yes\"}, \"unknown\": 1}");
 
-        Settings settings = new SettingsStore(directory).load();
+        var settings = new SettingsStore(directory).load();
 
         assertFalse(settings.sounds().enabled());
         assertTrue(settings.sounds().failure());

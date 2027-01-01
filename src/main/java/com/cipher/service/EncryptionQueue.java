@@ -33,8 +33,8 @@ public final class EncryptionQueue {
      */
     public int add(Collection<Path> paths) {
         int alreadyCovered = 0;
-        for (Path path : paths) {
-            Path normalized = path.toAbsolutePath().normalize();
+        for (var path : paths) {
+            var normalized = path.toAbsolutePath().normalize();
 
             if (covers(normalized)) {
                 alreadyCovered++;

@@ -70,7 +70,7 @@ class KeyDeriverTest {
     @Test
     void closingKeysOverwritesPayloadKey() {
         try (var passphrase = Passphrase.copyOf("correct horse battery")) {
-            ContainerKeys keys = deriver.derive(passphrase, SALT, FEW_ITERATIONS);
+            var keys = deriver.derive(passphrase, SALT, FEW_ITERATIONS);
 
             keys.close();
 

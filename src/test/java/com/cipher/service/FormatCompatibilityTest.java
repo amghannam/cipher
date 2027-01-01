@@ -20,7 +20,7 @@ class FormatCompatibilityTest {
 
     @Test
     void versionOneContainerRemainsReadable(@TempDir Path directory) throws IOException {
-        Path container = directory.resolve("sample-v1.cph");
+        var container = directory.resolve("sample-v1.cph");
         try (var sample = getClass().getResourceAsStream("/containers/sample-v1.cph")) {
             Files.copy(sample, container);
         }
@@ -30,7 +30,7 @@ class FormatCompatibilityTest {
             var request = new DecryptionRequest(container, directory, passphrase);
             Path restored = new DecryptionService(engine).decrypt(request, ServiceFixture.monitor()).directory();
 
-            Map<String, String> expected = Map.of(
+            var expected = Map.of(
                     "Documents", "<directory>",
                     "Documents/\u00DCbersicht.txt", "CIPHER format version 1\n");
             assertEquals(expected, ServiceFixture.contentsOf(restored));

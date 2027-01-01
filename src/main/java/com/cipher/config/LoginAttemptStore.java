@@ -44,7 +44,7 @@ public final class LoginAttemptStore {
         }
 
         try {
-            LoginAttempts saved = GSON.fromJson(Files.readString(file), LoginAttempts.class);
+            var saved = GSON.fromJson(Files.readString(file), LoginAttempts.class);
             return saved == null ? LoginAttempts.NONE : saved;
         } catch (NoSuchFileException _) {
             return LoginAttempts.NONE;

@@ -210,7 +210,7 @@ public final class LoginController {
         }
 
         accessStatus.show(Tone.ERROR, "ACCESS DENIED");
-        String warning = DisplayFormat.count(attemptsLeft, "attempt") + " left before lockout.";
+        var warning = DisplayFormat.count(attemptsLeft, "attempt") + " left before lockout.";
         hint.setText(attemptsLeft == 1 ? warning + CODE_HINT : warning);
         hint.setVisible(true);
     }

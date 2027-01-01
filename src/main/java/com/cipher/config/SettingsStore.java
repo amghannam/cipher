@@ -42,9 +42,9 @@ public final class SettingsStore {
      * @return the saved settings, completed with defaults
      */
     public Settings load() {
-        JsonObject values = GSON.toJsonTree(Settings.defaults()).getAsJsonObject();
+        var values = GSON.toJsonTree(Settings.defaults()).getAsJsonObject();
         try {
-            JsonElement saved = GSON.fromJson(Files.readString(file), JsonElement.class);
+            var saved = GSON.fromJson(Files.readString(file), JsonElement.class);
             if (saved != null && saved.isJsonObject()) {
                 overlay(values, saved.getAsJsonObject());
             }

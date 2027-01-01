@@ -148,7 +148,7 @@ final class FileBrowserPane extends VBox {
     }
 
     private void open(Path path, Path highlighted) {
-        Path target = path.toAbsolutePath().normalize();
+        var target = path.toAbsolutePath().normalize();
         requested = target;
         ready.set(false);
         status.show(Tone.ACTIVE, "Opening folder");
@@ -213,7 +213,7 @@ final class FileBrowserPane extends VBox {
     }
 
     private void applyFilter() {
-        String text = filterField.getText().strip().toLowerCase(Locale.ROOT);
+        var text = filterField.getText().strip().toLowerCase(Locale.ROOT);
         table.filter(entry -> mode.lists(entry, showAllTypes.isSelected())
                 && (showHidden.isSelected() || !entry.hidden())
                 && entry.name().toLowerCase(Locale.ROOT).contains(text));
@@ -261,7 +261,7 @@ final class FileBrowserPane extends VBox {
     @FXML
     private void openEnteredPath(ActionEvent event) {
         event.consume();
-        String text = pathField.getText().strip().replace("\"", ""); // Windows copies paths with quotation marks.
+        var text = pathField.getText().strip().replace("\"", ""); // Windows copies paths with quotation marks.
         try {
             var path = Path.of(text);
             if (path.isAbsolute()) {

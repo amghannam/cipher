@@ -49,7 +49,7 @@ public final class Manifest {
 
     private static void requireConsistentHierarchy(List<ManifestEntry> entries) {
         Map<String, EntryType> knownPaths = HashMap.newHashMap(entries.size());
-        for (ManifestEntry entry : entries) {
+        for (var entry : entries) {
             Optional<EntryPath> parent = entry.path().parent();
 
             if (parent.isPresent() && knownPaths.get(parent.get().caseInsensitiveKey()) != EntryType.DIRECTORY) {

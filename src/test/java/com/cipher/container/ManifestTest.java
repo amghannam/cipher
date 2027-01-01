@@ -45,7 +45,7 @@ class ManifestTest {
     }
 
     private static void assertRejected(ManifestEntry... entries) {
-        List<ManifestEntry> entryList = List.of(entries);
+        var entryList = List.of(entries);
         assertThrows(IllegalArgumentException.class, () -> new Manifest(entryList));
     }
 }

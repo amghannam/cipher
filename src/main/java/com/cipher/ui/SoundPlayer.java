@@ -2,7 +2,6 @@ package com.cipher.ui;
 
 import java.io.IOException;
 import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.Clip;
 import javax.sound.sampled.LineEvent;
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
@@ -80,7 +79,7 @@ public final class SoundPlayer {
 
     private static void playNow(SoundCue cue) {
         try (var audio = AudioSystem.getAudioInputStream(SoundPlayer.class.getResource(cue.resource()))) {
-            Clip clip = AudioSystem.getClip();
+            var clip = AudioSystem.getClip();
             clip.addLineListener(event -> {
                 if (event.getType() == LineEvent.Type.STOP) {
                     clip.close();

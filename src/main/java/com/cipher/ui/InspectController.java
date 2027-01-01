@@ -1,6 +1,5 @@
 package com.cipher.ui;
 
-import com.cipher.crypto.Passphrase;
 import com.cipher.operation.FailureDescription;
 import com.cipher.operation.OperationObserver;
 import com.cipher.operation.OperationTask;
@@ -72,7 +71,7 @@ public final class InspectController {
     @FXML
     private void verify() {
         Path container = selectionController.validContainer().orElseThrow();
-        Passphrase passphrase = passphraseField.copyPassphrase();
+        var passphrase = passphraseField.copyPassphrase();
         showUnverified();
         operationPane.begin();
         context.operations().start(new OperationTask<>(OperationType.VERIFICATION, monitor -> {
@@ -127,7 +126,7 @@ public final class InspectController {
 
         @Override
         public void onSuccess(VerificationResult result) {
-            String contents = DisplayFormat.count(result.itemCount(), "item") + ", "
+            var contents = DisplayFormat.count(result.itemCount(), "item") + ", "
                     + DisplayFormat.bytes(result.processedBytes());
             integrity.show(Tone.SUCCESS, "Integrity verified");
             integrityExplanation.setText("The container is complete and unmodified. It holds " + contents + ".");

@@ -86,7 +86,7 @@ public final class EncryptController {
 
     @FXML
     private void encrypt() {
-        Path output = directoryField.directory().orElseThrow().resolve(ContainerName.toFilename(nameField.getText()));
+        var output = directoryField.directory().orElseThrow().resolve(ContainerName.toFilename(nameField.getText()));
         boolean exists = Files.exists(output);
         if (!exists || confirmReplacement(output)) {
             start(new EncryptionRequest(
@@ -122,7 +122,7 @@ public final class EncryptController {
     }
 
     private void showResult(EncryptionResult result) {
-        String skipped = result.skippedLinks() == 0
+        var skipped = result.skippedLinks() == 0
                 ? ""
                 : " " + DisplayFormat.count(result.skippedLinks(), "link") + " left out.";
         operationPane.showSuccess(

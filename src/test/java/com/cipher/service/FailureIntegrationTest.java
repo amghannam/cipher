@@ -112,7 +112,7 @@ class FailureIntegrationTest {
             ContainerFixtures.writeRawEntry(payload, 1, "a", 0, modified);
         }));
 
-        DecryptionResult result = fixture.decrypt();
+        var result = fixture.decrypt();
 
         assertTrue(Files.exists(result.directory().resolve("a")));
     }
@@ -163,10 +163,10 @@ class FailureIntegrationTest {
     @Test
     void existingExtractionDirectoryIsNeverTouched() throws IOException {
         fixture.encrypt(fixture.writeSource("b.txt", "new"));
-        Path existing = Files.createDirectory(fixture.output.resolve("Personal"));
+        var existing = Files.createDirectory(fixture.output.resolve("Personal"));
         Files.writeString(existing.resolve("b.txt"), "old");
 
-        DecryptionResult result = fixture.decrypt();
+        var result = fixture.decrypt();
 
         assertEquals(fixture.output.resolve("Personal (2)"), result.directory());
         assertEquals(Map.of("b.txt", "old"), ServiceFixture.contentsOf(existing));

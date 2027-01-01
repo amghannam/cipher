@@ -24,7 +24,7 @@ final class FileReplacement {
      * @throws IOException if the file cannot be written
      */
     static void write(Path file, String contents) throws IOException {
-        Path temporary = file.resolveSibling(file.getFileName() + TEMPORARY_SUFFIX);
+        var temporary = file.resolveSibling(file.getFileName() + TEMPORARY_SUFFIX);
         Files.createDirectories(file.getParent());
         Files.writeString(temporary, contents);
         Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);

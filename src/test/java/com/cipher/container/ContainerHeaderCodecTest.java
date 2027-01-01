@@ -26,7 +26,7 @@ class ContainerHeaderCodecTest {
 
     @Test
     void encodingMatchesDocumentedLayout() {
-        String expectedFields = "894350480d0a1a0a" + "0001" + "0058" + "0001" + "0001" + "00000014"
+        var expectedFields = "894350480d0a1a0a" + "0001" + "0058" + "0001" + "0001" + "00000014"
                 + "aa".repeat(32) + "bb".repeat(32);
 
         byte[] encoded = codec.encode(header);
@@ -80,7 +80,7 @@ class ContainerHeaderCodecTest {
     }
 
     private void assertProblem(ContainerProblem expected, byte[] encoded) {
-        ContainerFormatException failure = assertThrows(ContainerFormatException.class, () -> read(encoded));
+        var failure = assertThrows(ContainerFormatException.class, () -> read(encoded));
         assertEquals(expected, failure.problem());
     }
 

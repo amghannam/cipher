@@ -23,7 +23,7 @@ class PassphraseFieldTest {
     @Test
     void textIsVisibleOnlyWhileRevealed() throws Exception {
         FxToolkit.run(() -> {
-            PassphraseField field = showField();
+            var field = showField();
             input(field).setText("secret");
             assertEquals("\u2022".repeat(6), displayedText(field));
 
@@ -39,7 +39,7 @@ class PassphraseFieldTest {
     @Test
     void copyMatchesEnteredText() throws Exception {
         FxToolkit.run(() -> {
-            PassphraseField field = showField();
+            var field = showField();
             input(field).setText("secret");
 
             try (var entered = field.copyPassphrase(); var expected = Passphrase.copyOf("secret")) {

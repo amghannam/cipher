@@ -96,7 +96,7 @@ final class ContainerFile implements AutoCloseable {
      * @throws CipherException if the passphrase is wrong or the container is invalid
      */
     ContainerReader unlock(Passphrase passphrase) {
-        ContainerHeader header = readHeader();
+        var header = readHeader();
         try {
             return engine.open(header, passphrase, EncryptedPayload.following(input, length));
         } catch (IOException e) {

@@ -85,7 +85,7 @@ public final class ContainerEngine {
      * @throws IOException              if the source fails
      */
     public ContainerHeader readHeader(InputStream input, long containerLength) throws IOException {
-        ContainerHeader header = headerCodec.read(input);
+        var header = headerCodec.read(input);
 
         if (!PayloadCipher.isPossibleCiphertextLength(containerLength - ContainerHeaderCodec.HEADER_LENGTH_BYTES)) {
             throw new ContainerFormatException(ContainerProblem.TRUNCATED);

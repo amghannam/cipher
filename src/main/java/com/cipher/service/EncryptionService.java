@@ -1,8 +1,6 @@
 package com.cipher.service;
 
 import com.cipher.container.ContainerEngine;
-import com.cipher.container.ContainerWriter;
-import com.cipher.container.Manifest;
 import com.cipher.exception.CipherException;
 import com.cipher.exception.FileProblem;
 import com.cipher.exception.FileProcessingException;
@@ -46,12 +44,12 @@ public final class EncryptionService {
      */
     public EncryptionResult encrypt(EncryptionRequest request, OperationMonitor monitor) {
         monitor.enterPhase(OperationPhase.SCANNING);
-        SourceTree tree = scanner.scan(request.sources(), monitor.cancellation());
+        var tree = scanner.scan(request.sources(), monitor.cancellation());
         requireSeparateOutput(tree, request.output());
 
         // The scan comes first because the output may be located inside a selected directory.
         try (var pending = PendingFile.create(request.output(), request.replaceExisting())) {
-            Manifest manifest = tree.manifest();
+            var manifest = tree.manifest();
             DiskSpace.require(request.output().getParent(), ContainerEngine.containerLength(manifest));
             writeContainer(request, tree, new Output(pending, monitor));
             monitor.enterPhase(OperationPhase.FINALIZING);
@@ -64,8 +62,7 @@ public final class EncryptionService {
     private void writeContainer(EncryptionRequest request, SourceTree tree, Output output) {
         output.monitor().enterPhase(OperationPhase.DERIVING_KEY);
         try {
-            ContainerWriter writer =
-                    engine.create(output.file().stream(), request.passphrase(), tree.manifest());
+            var writer = engine.create(output.file().stream(), request.passphrase(), tree.manifest());
             output.monitor().startProcessing(tree.manifest().totalSize());
             var copier = new ContentCopier(output.monitor());
             for (SourceFile file : tree.files()) {

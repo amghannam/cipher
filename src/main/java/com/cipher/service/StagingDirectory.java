@@ -86,7 +86,7 @@ final class StagingDirectory implements AutoCloseable {
      */
     Path commit(String preferredName) {
         while (true) {
-            Path target = destination.resolve(NumberedName.forDirectory(preferredName, this::isTaken));
+            var target = destination.resolve(NumberedName.forDirectory(preferredName, this::isTaken));
             try {
                 OutputMove.move(location, target);
                 committed = true;

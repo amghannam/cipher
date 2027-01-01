@@ -107,7 +107,7 @@ class UserInterfaceIntegrationTest {
     @ParameterizedTest
     @ValueSource(strings = {"/fxml/decrypt.fxml", "/fxml/inspect.fxml"})
     void resettingDeselectsContainer(String resource) throws Exception {
-        Path container = directory.resolve("sample.cph");
+        var container = directory.resolve("sample.cph");
         Files.copy(Path.of("src/test/resources/containers/sample-v1.cph"), container);
         FXMLLoader view = load(resource);
         var selection = (ContainerSelectionController) view.getNamespace().get("selectionController");
@@ -198,7 +198,7 @@ class UserInterfaceIntegrationTest {
         performOperation(view);
 
         FxToolkit.run(() -> assertTrue(passphraseInputs(view).stream().allMatch(field -> field.getText().isEmpty())));
-        Path container = directory.resolve("notes.cph");
+        var container = directory.resolve("notes.cph");
         assertTrue(Files.isRegularFile(container));
         return container;
     }

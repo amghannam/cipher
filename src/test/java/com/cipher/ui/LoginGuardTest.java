@@ -22,7 +22,7 @@ class LoginGuardTest {
 
     @Test
     void thirdFailureLocksForThirtyMinutes() {
-        LoginGuard guard = guardAfter(Duration.ZERO);
+        var guard = guardAfter(Duration.ZERO);
 
         assertEquals(2, guard.recordFailure());
         assertEquals(1, guard.recordFailure());
@@ -67,7 +67,7 @@ class LoginGuardTest {
     void settingClockBackDoesNotExtendLockout() {
         fail(LoginGuard.MAXIMUM_FAILURES);
 
-        LoginGuard guard = guardAfter(Duration.ofDays(-1));
+        var guard = guardAfter(Duration.ofDays(-1));
         assertEquals(Duration.ofMinutes(30), guard.remainingLockout());
         guard.limitLockout();
 
@@ -87,7 +87,7 @@ class LoginGuardTest {
     @Test
     void readingLockoutDoesNotChangeIt() throws Exception {
         fail(LoginGuard.MAXIMUM_FAILURES);
-        String recorded = Files.readString(directory.resolve("login.json"));
+        var recorded = Files.readString(directory.resolve("login.json"));
 
         guardAfter(Duration.ofDays(-1)).remainingLockout();
 
@@ -95,7 +95,7 @@ class LoginGuardTest {
     }
 
     private void fail(int count) {
-        LoginGuard guard = guardAfter(Duration.ZERO);
+        var guard = guardAfter(Duration.ZERO);
         for (int i = 0; i < count; i++) {
             guard.recordFailure();
         }
