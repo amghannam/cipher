@@ -44,8 +44,11 @@ class MotionTest {
 
     @Test
     void enteringNodeEndsOpaqueAndInPlace() throws Exception {
-        Node node = FxToolkit.call(() -> show(new Region(), Motion::enter));
-        assertEquals(0, FxToolkit.call(node::getOpacity));
+        Node node = FxToolkit.call(() -> {
+            Node entering = show(new Region(), Motion::enter);
+            assertEquals(0, entering.getOpacity()); // Checked here because the next frame may already brighten it.
+            return entering;
+        });
 
         FxToolkit.await(() -> node.opacityProperty().map(opacity -> opacity.doubleValue() == 1));
 
