@@ -1,5 +1,6 @@
 package com.cipher.application;
 
+import com.cipher.ui.AudioDevice;
 import com.cipher.ui.Dialogs;
 import com.cipher.ui.InterfaceContext;
 import com.cipher.ui.LoginController;
@@ -37,6 +38,7 @@ final class SessionNavigator {
 
     private final Stage stage;
     private final Path configurationDirectory;
+    private final AudioDevice audioDevice = new AudioDevice();
     private final Scene scene = new Scene(new Pane(), PREFERRED_WIDTH, PREFERRED_HEIGHT, BACKGROUND);
     private volatile CompositionRoot components; // The shutdown hook reads this field on its own thread.
     private Path requestedContainer;
@@ -111,7 +113,8 @@ final class SessionNavigator {
 
     private void startSession() {
         close();
-        components = new CompositionRoot(stage, configurationDirectory);
+        components = new CompositionRoot(stage, configurationDirectory, audioDevice);
+        components.sounds().prepareDevice();
         scene.getAccelerators().clear();
     }
 

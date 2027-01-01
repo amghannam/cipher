@@ -17,14 +17,26 @@ public final class SoundPlayer {
     private static final Logger LOGGER = LoggerFactory.getLogger(SoundPlayer.class);
 
     private final SettingsModel settings;
+    private final AudioDevice device;
 
     /**
      * Creates a player.
      *
      * @param settings the source of the sound preferences
+     * @param device   the audio output, which all players share
      */
-    public SoundPlayer(SettingsModel settings) {
+    public SoundPlayer(SettingsModel settings, AudioDevice device) {
         this.settings = settings;
+        this.device = device;
+    }
+
+    /**
+     * Makes sure that the next sound starts without a noticeable delay. Nothing happens if sounds are turned off.
+     */
+    public void prepareDevice() {
+        if (settings.current().sounds().enabled()) {
+            device.keepReady();
+        }
     }
 
     /**
@@ -33,6 +45,7 @@ public final class SoundPlayer {
      * @param cue the event to accompany
      */
     public void play(SoundCue cue) {
+        prepareDevice(); // The user may have turned sounds on since the start of the session.
         if (cue.isEnabled(settings.current().sounds())) {
             Thread.ofVirtual().name("cipher-sound").start(() -> playNow(cue));
         }

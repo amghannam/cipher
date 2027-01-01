@@ -11,6 +11,7 @@ import com.cipher.service.EncryptionService;
 import com.cipher.service.InspectionService;
 import com.cipher.service.SourceScanner;
 import com.cipher.ui.ActivityController;
+import com.cipher.ui.AudioDevice;
 import com.cipher.ui.ContainerSelectionController;
 import com.cipher.ui.DecryptController;
 import com.cipher.ui.Dialogs;
@@ -54,11 +55,12 @@ final class CompositionRoot {
      *
      * @param stage                  the main window
      * @param configurationDirectory the directory for settings and sign-in attempts
+     * @param audioDevice            the audio output, which outlasts the session
      */
-    CompositionRoot(Stage stage, Path configurationDirectory) {
+    CompositionRoot(Stage stage, Path configurationDirectory, AudioDevice audioDevice) {
         var settings = new SettingsModel(new SettingsStore(configurationDirectory));
         var loginGuard = new LoginGuard(new LoginAttemptStore(configurationDirectory), clock);
-        sounds = new SoundPlayer(settings);
+        sounds = new SoundPlayer(settings, audioDevice);
         var operations = new OperationCenter(runner, outcome -> sounds.play(SoundCue.forOutcome(outcome)));
         context = new InterfaceContext(operations, settings, new Dialogs(stage));
         controllers = Map.of(

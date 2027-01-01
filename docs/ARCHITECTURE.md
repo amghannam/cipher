@@ -38,6 +38,7 @@ Responsibilities within `ui` are divided as follows:
   `LocationList` for the starting points, and `NewFolderForm` for creating folders. It never opens a file.
 - `StartupPane` contains the startup animation. It shares the layout of the login screen, because its last frame has to
   match the first one of that screen. `Soundtrack` keeps its sound in step, even if the audio device starts late.
+- `AudioDevice` outlasts the sessions and holds one audio line open, so that sounds start without a noticeable delay.
 - `OperationCenter` only publishes the state of the running operation. `CompositionRoot` connects its outcomes to
   sounds.
 
@@ -128,4 +129,5 @@ types and code locations, because exception messages often include paths.
 | Own file browser instead of the system dialog               | An application cannot change the theme of the system dialog.                            |
 | New components for every session                            | Nothing has to be reset on sign-out, so no state can be forgotten.                      |
 | Motion only in `Motion`, `StartupPane`, and the style sheet | Keeps animations brief, and lets both honor reduced motion.                             |
+| Audio line open but stopped                                 | Opening the first line is slow, and a playing one could keep the system awake.          |
 | Session-only activity history                               | A persistent list of protected files would itself be sensitive.                         |

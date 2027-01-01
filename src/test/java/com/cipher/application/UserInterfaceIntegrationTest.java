@@ -2,6 +2,7 @@ package com.cipher.application;
 
 import com.cipher.FxToolkit;
 import com.cipher.config.SettingsStore;
+import com.cipher.ui.AudioDevice;
 import com.cipher.ui.ContainerSelectionController;
 import com.cipher.ui.EncryptionQueueController;
 import com.cipher.ui.LoginController;
@@ -52,7 +53,8 @@ class UserInterfaceIntegrationTest {
     void createComponents() throws Exception {
         Files.createDirectories(directory.resolve("config"));
         Files.writeString(directory.resolve("config/settings.json"), "{\"sounds\": {\"enabled\": false}}");
-        components = FxToolkit.call(() -> new CompositionRoot(new Stage(), directory.resolve("config")));
+        components = FxToolkit.call(() -> new CompositionRoot(
+                new Stage(), directory.resolve("config"), new AudioDevice()));
     }
 
     @AfterEach
