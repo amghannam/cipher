@@ -1,0 +1,55 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test on ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [ windows-latest, macos-latest, ubuntu-latest ]
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 20
+    steps:
+      # Actions are pinned to commits, because tags can be moved.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+      - name: Run all tests and the code style checks
+        shell: bash
+        run: ./mvnw --batch-mode --no-transfer-progress verify
+
+  installer:
+    name: Test the Windows installer
+    runs-on: windows-latest # Includes the WiX Toolset.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+      - name: Build the installer
+        shell: bash
+        run: ./mvnw --batch-mode --no-transfer-progress verify -Pdist -Dpackage.type=msi -DskipTests
+      - name: Install, start, and uninstall CIPHER
+        run: ./packaging/test-installer.ps1

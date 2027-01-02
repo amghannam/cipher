@@ -1,7 +1,8 @@
 --type msi
 --win-per-user-install
---win-dir-chooser
+--install-dir "CIPHER App"
 --win-menu
+--win-menu-group CIPHER
 --win-shortcut-prompt
 --win-upgrade-uuid 7c9f6a52-3f0e-4b7e-9d1b-5a2c8e4f1d60
 --file-associations packaging/cph-association.properties
