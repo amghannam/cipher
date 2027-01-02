@@ -103,8 +103,7 @@ public final class Motion {
                 new KeyFrame(CIRCUIT_DELAY.add(CIRCUIT),
                         new KeyValue(light.positionProperty(), 1, Interpolator.EASE_BOTH)),
                 new KeyFrame(CIRCUIT_INTERVAL));
-        circling.setCycleCount(Animation.INDEFINITE);
-        playWhileShowing(light, circling);
+        repeatWhileShowing(light, circling);
     }
 
     /**
@@ -123,8 +122,7 @@ public final class Motion {
                 new KeyFrame(Duration.ZERO, _ -> node.pseudoClassStateChanged(cursor, true)),
                 new KeyFrame(HALF_BLINK, _ -> node.pseudoClassStateChanged(cursor, false)),
                 new KeyFrame(HALF_BLINK.multiply(2)));
-        blink.setCycleCount(Animation.INDEFINITE);
-        playWhileShowing(node, blink);
+        repeatWhileShowing(node, blink);
     }
 
     /**
@@ -171,6 +169,11 @@ public final class Motion {
      */
     static boolean isReduced() {
         return Platform.getPreferences().isReducedMotion();
+    }
+
+    private static void repeatWhileShowing(Node node, Animation animation) {
+        animation.setCycleCount(Animation.INDEFINITE);
+        playWhileShowing(node, animation);
     }
 
     private static Timeline createReveal(Node node, Duration duration, double offsetX, double offsetY) {

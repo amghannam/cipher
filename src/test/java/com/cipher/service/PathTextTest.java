@@ -27,15 +27,21 @@ class PathTextTest {
         assertEquals(Optional.of(directory), PathText.existingDirectory(" " + directory + " "));
     }
 
+    @Test
+    void surroundingQuotationMarksAreIgnored() {
+        assertEquals(Optional.of(directory), PathText.existingDirectory(" \"" + directory + "\" "));
+        assertEquals(Optional.empty(), PathText.fullPath("\"src\""));
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = {"", " ", "\0", "src"})
+    @ValueSource(strings = {"", " ", "\0", "src", "\"", "\"\""})
     void incompletePathIsNoDirectory(String text) {
         assertEquals(Optional.empty(), PathText.existingDirectory(text));
     }
 
     @Test
     void fileAndMissingPathAreNoDirectories() throws Exception {
-        Path file = Files.createFile(directory.resolve("file"));
+        var file = Files.createFile(directory.resolve("file"));
 
         assertEquals(Optional.empty(), PathText.existingDirectory(file.toString()));
         assertEquals(Optional.empty(), PathText.existingDirectory(directory.resolve("missing").toString()));

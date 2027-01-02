@@ -36,7 +36,7 @@ final class NumberedName {
     }
 
     private static String firstAvailable(FilenameParts preferred, Predicate<String> isTaken) {
-        String candidate = preferred.stem() + preferred.extension();
+        var candidate = preferred.stem() + preferred.extension();
         for (int suffix = FIRST_SUFFIX; isTaken.test(candidate); suffix++) {
             candidate = preferred.stem() + " (" + suffix + ")" + preferred.extension();
         }

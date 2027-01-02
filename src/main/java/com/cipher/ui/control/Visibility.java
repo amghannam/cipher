@@ -17,7 +17,7 @@ public final class Visibility {
      * @param nodes the nodes
      */
     public static void collapseWhenHidden(Node... nodes) {
-        for (Node node : nodes) {
+        for (var node : nodes) {
             node.managedProperty().bind(node.visibleProperty());
         }
     }

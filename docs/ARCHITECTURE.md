@@ -50,8 +50,8 @@ Responsibilities within `ui` are divided as follows:
   decryption and inspection need. It also tells whether a result still belongs to the selected container.
 - `DestinationInput` suggests and checks the destination folder. `CheckedFolder` does the checking in the background,
   because an unreachable network folder would otherwise freeze the window for seconds.
-- `ContentChoiceController` lets the user select what to restore. It shows a `ContentsPane`, which shares its table with
-  the file browser and the `SelectionPane` interface with all dialogs for selecting items.
+- `ContentChoiceController` lets the user select what to restore. It shows a `ContentsPane`, which shares its table and
+  `FilterField` with the file browser, and the `SelectionPane` interface with all dialogs for selecting items.
 - `LatestQuery` discards outdated results when the user selects something else in the meantime.
 - `Theme`, `StatusBar`, and `ApplicationInfo` define the appearance, the bar at the bottom, and the names that all
   windows show. `EmblemPart` contains the only copy of the emblem. `EmblemLight` is the light that circles it on the
@@ -63,8 +63,9 @@ Responsibilities within `ui` are divided as follows:
 - `StartupPane` contains the startup animation. It shares the layout of the login screen, because its last frame has to
   match the first one of that screen. `Soundtrack` keeps its sound in step, even if the audio device starts late.
 - `AudioDevice` outlasts the sessions and holds one audio line open, so that sounds start without a noticeable delay.
-- `SoundPlayer` joins sounds that belong together, such as the last digit and its result, into one. They cannot overlap,
-  which a delay could not guarantee.
+- `SoundPlayer` decides which sounds to play according to the settings, and `SoundOutput` plays them. It joins sounds
+  that belong together, such as the last digit and its result, into one. They cannot overlap, which a delay could not
+  guarantee.
 - `OperationCenter` publishes the state of the running operation and passes on requests to stop it. `CompositionRoot`
   connects its outcomes to sounds.
 
@@ -75,9 +76,9 @@ Responsibilities within `ui` are divided as follows:
 1. `SessionNavigator` creates a new `CompositionRoot` and shows the login screen. When the application starts,
    `StartupPane` plays first, unless the user has turned it off or the system asks for reduced motion. `WindowSize`
    limits the window to the size of the screen.
-2. `LoginController` collects the digits, and `AccessCode` checks them. `LoginGuard` counts failures and locks
-   the keypad for 30 minutes after the third one. Shortcuts of the main window are not registered before access is
-   granted, and a container passed on the command line waits until then.
+2. `LoginController` collects the digits, `CodeDisplay` shows how many there are, and `AccessCode` checks them.
+   `LoginGuard` counts failures and locks the keypad for 30 minutes after the third one. Shortcuts of the main window
+   are not registered before access is granted, and a container passed on the command line waits until then.
 3. Meanwhile, `MainView` prepares the application out of sight. It creates one screen after another and handles input in
    between, because creating all of them at once would freeze the window for about half a second. The result is not part
    of the window until access is granted. If the user is faster, `ShellController` creates missing screens when they are
@@ -107,8 +108,8 @@ Responsibilities within `ui` are divided as follows:
    written.
 3. The manifest is authenticated and validated. `ContentSelection` reduces it to what the user selected, and the free
    space and the file size limit of the drive are checked.
-4. Files are restored into a `StagingDirectory`. Other contents are read and discarded, because only the complete
-   container can be authenticated.
+4. `EntryRestorer` writes the files into a `StagingDirectory`. Other contents are read and discarded, because only the
+   complete container can be authenticated.
 5. After the last segment has been authenticated, the directory is renamed to a new folder named after the container.
 
 Verification performs the same reading steps and discards the contents.

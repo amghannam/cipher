@@ -110,8 +110,8 @@ public record EntryPath(List<String> names) {
      */
     public Path resolveAgainst(Path directory) {
         var base = directory.toAbsolutePath().normalize();
-        Path resolved = base;
-        for (String name : names) {
+        var resolved = base;
+        for (var name : names) {
             resolved = resolved.resolve(name);
         }
 

@@ -10,7 +10,6 @@ import com.cipher.service.EncryptionResult;
 import com.cipher.service.EncryptionService;
 import com.cipher.ui.control.DirectoryField;
 import com.cipher.ui.control.Fact;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -91,7 +90,7 @@ public final class EncryptController {
 
     private void startEncryption() {
         var output = destination.folder().resolve(ContainerName.toFilename(nameField.getText()));
-        boolean replaces = Files.exists(output) && !Files.isDirectory(output); // Folders are never replaced.
+        boolean replaces = service.wouldReplace(output);
         if (!replaces || confirmReplacement(output)) {
             var options = new EncryptionRequest.Options(replaces, context.settings().current().verifyContainers());
             start(new EncryptionRequest(

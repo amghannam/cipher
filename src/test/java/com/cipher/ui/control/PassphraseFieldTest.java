@@ -64,7 +64,7 @@ class PassphraseFieldTest {
     }
 
     private static PassphraseField showField(String text) {
-        PassphraseField field = FxToolkit.layOut(new PassphraseField());
+        var field = FxToolkit.layOut(new PassphraseField());
         input(field).setText(text);
         return field;
     }

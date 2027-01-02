@@ -18,7 +18,7 @@ class DefaultDestinationTest {
 
     @Test
     void existingPreferredDirectoryIsUsed() throws Exception {
-        Path preferred = Files.createDirectory(directory.resolve("preferred"));
+        var preferred = Files.createDirectory(directory.resolve("preferred"));
 
         var destination = DefaultDestination.forSource(preferred.toString(), directory.resolve("source.txt"));
 

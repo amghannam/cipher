@@ -10,7 +10,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
-class DecryptionServiceTest {
+class EntryRestorerTest {
 
     @TempDir
     private Path directory;
@@ -18,8 +18,8 @@ class DecryptionServiceTest {
     @Test
     void refusedModificationTimeIsTolerated() {
         var entry = new ManifestEntry(EntryType.FILE, EntryPath.parse("a.txt"), 0, 0);
-        Path missing = directory.resolve("a.txt"); // Fails like a drive that refuses the change.
+        var missing = directory.resolve("a.txt"); // Fails like a drive that refuses the change.
 
-        assertDoesNotThrow(() -> DecryptionService.restoreTime(entry, missing));
+        assertDoesNotThrow(() -> EntryRestorer.restoreTime(entry, missing));
     }
 }

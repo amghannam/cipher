@@ -41,7 +41,7 @@ final class FileBrowserPane extends VBox implements SelectionPane<Path> {
     @FXML
     private TextField pathField;
     @FXML
-    private TextField filterField;
+    private FilterField filterField;
     @FXML
     private LocationList locations;
     @FXML
@@ -140,10 +140,11 @@ final class FileBrowserPane extends VBox implements SelectionPane<Path> {
                 .setSelectionMode(mode == BrowserMode.FILES ? SelectionMode.MULTIPLE : SelectionMode.SINGLE);
         table.setOnActivated(this::activate);
         table.addEventFilter(KeyEvent.KEY_PRESSED, this::handleKey);
-        table.addEventHandler(KeyEvent.KEY_TYPED, this::startFiltering);
         table.getSelectionModel().getSelectedItems().addListener((InvalidationListener) _ -> followSelection());
         table.getSelectionModel().selectedItemProperty().subscribe(() -> followSelection());
         pathField.textProperty().subscribe(() -> followPath());
+        filterField.leadTo(table);
+        filterField.followTypingIn(table);
         filterField.textProperty().subscribe(() -> applyFilter());
         showHidden.selectedProperty().subscribe(() -> applyFilter());
         showAllTypes.selectedProperty().subscribe(() -> applyFilter());
@@ -173,17 +174,17 @@ final class FileBrowserPane extends VBox implements SelectionPane<Path> {
         newFolderForm.closeAndMoveTo(folder);
         filterField.clear();
         table.show(listing.entries());
-        highlighted.flatMap(this::entryOf).ifPresent(entry -> {
-            table.getSelectionModel().select(entry);
-            table.scrollTo(entry);
-        });
+        highlighted.ifPresent(this::highlight);
         locations.markCurrent(folder);
         followSelection();
         Motion.fadeIn(table);
     }
 
-    private Optional<FolderEntry> entryOf(Path path) {
-        return table.getItems().stream().filter(entry -> entry.path().equals(path)).findFirst();
+    private void highlight(Path path) {
+        table.getItems().stream().filter(entry -> entry.path().equals(path)).findFirst().ifPresent(entry -> {
+            table.getSelectionModel().select(entry);
+            table.scrollTo(entry);
+        });
     }
 
     private void showFailure(FailureDescription failure) {
@@ -205,24 +206,26 @@ final class FileBrowserPane extends VBox implements SelectionPane<Path> {
 
     private void followSelection() {
         updateReady();
-        describeSelection();
+        status.show(Tone.NEUTRAL, describeSelection());
     }
 
-    private void describeSelection() {
+    private String describeSelection() {
         List<FolderEntry> selected = table.selectedEntries();
         List<Path> selection = selection();
-
-        if (mode == BrowserMode.FOLDER && !selection.isEmpty()) {
-            status.show(Tone.NEUTRAL, "Folder: " + selection.getFirst());
-        } else if (!selection.isEmpty()) {
-            long bytes = selected.stream().mapToLong(FolderEntry::size).sum();
-            status.show(Tone.NEUTRAL, DisplayFormat.count(selection.size(), "file") + " selected, "
-                    + DisplayFormat.bytes(bytes));
-        } else if (!selected.isEmpty()) {
-            status.show(Tone.NEUTRAL, "Double-click a folder to open it");
-        } else {
-            status.show(Tone.NEUTRAL, isPathEdited() ? "Press Enter to open the entered path" : "Nothing selected");
+        if (!selection.isEmpty()) {
+            return mode == BrowserMode.FOLDER ? "Folder: " + selection.getFirst() : describeFiles(selected);
         }
+
+        if (!selected.isEmpty()) {
+            return "Double-click a folder to open it";
+        }
+
+        return isPathEdited() ? "Press Enter to open the entered path" : "Nothing selected";
+    }
+
+    private static String describeFiles(List<FolderEntry> files) {
+        long bytes = files.stream().mapToLong(FolderEntry::size).sum();
+        return DisplayFormat.count(files.size(), "file") + " selected, " + DisplayFormat.bytes(bytes);
     }
 
     private boolean isPathEdited() {
@@ -254,19 +257,6 @@ final class FileBrowserPane extends VBox implements SelectionPane<Path> {
         }
     }
 
-    /**
-     * Lets the user filter by typing while the table has the focus.
-     */
-    private void startFiltering(KeyEvent event) {
-        String typed = event.getCharacter();
-        boolean printable = !typed.isBlank() && !Character.isISOControl(typed.charAt(0));
-        if (printable && !event.isShortcutDown() && !event.isAltDown()) {
-            filterField.requestFocus();
-            filterField.appendText(typed);
-            event.consume();
-        }
-    }
-
     @FXML
     private void openParent() {
         if (folder != null && folder.getParent() != null) {
@@ -277,15 +267,8 @@ final class FileBrowserPane extends VBox implements SelectionPane<Path> {
     @FXML
     private void openEnteredPath(ActionEvent event) {
         event.consume();
-        var text = pathField.getText().strip().replace("\"", ""); // Windows copies paths with quotation marks.
-        PathText.parse(text).filter(Path::isAbsolute).ifPresentOrElse(
+        PathText.fullPath(pathField.getText()).ifPresentOrElse(
                 this::open, () -> status.show(Tone.WARNING, "Enter the full path of a folder"));
-    }
-
-    @FXML
-    private void leaveFilter(ActionEvent event) {
-        event.consume();
-        table.focusFirst();
     }
 
     @FXML

@@ -78,10 +78,7 @@ public final class Dialogs {
      * Shows information about the application.
      */
     public void showAbout() {
-        var dialog = new Dialog<Void>();
-        var content = new AboutPane();
-        dialog.getDialogPane().setContent(content);
-        showUntilClosed(dialog);
+        showUntilClosed(new Dialog<>(), new AboutPane());
     }
 
     /**
@@ -90,19 +87,9 @@ public final class Dialogs {
      * @param leftover the remaining output
      */
     public void showLeftover(LeftoverOutput leftover) {
-        var explanation = new Label(leftover.explanation());
-        explanation.setWrapText(true);
-        explanation.setMinHeight(Region.USE_PREF_SIZE);
-        var path = new TextField(leftover.path().toString()); // Can be copied, and scrolls if it is long.
-        path.setEditable(false);
-        path.getStyleClass().add("technical");
-        var content = new VBox(explanation, path);
-        content.getStyleClass().add("leftover");
-
         var dialog = new Dialog<Void>();
         dialog.setHeaderText("Temporary files remain");
-        dialog.getDialogPane().setContent(content);
-        showUntilClosed(dialog);
+        showUntilClosed(dialog, describe(leftover));
     }
 
     /**
@@ -152,11 +139,23 @@ public final class Dialogs {
         var dialog = new Dialog<Void>();
         dialog.setHeaderText("Contents of the container");
         dialog.setResizable(true);
-        dialog.getDialogPane().setContent(new ContentsPane(contents));
-        showUntilClosed(dialog);
+        showUntilClosed(dialog, new ContentsPane(contents));
     }
 
-    private void showUntilClosed(Dialog<Void> dialog) {
+    private static Node describe(LeftoverOutput leftover) {
+        var explanation = new Label(leftover.explanation());
+        explanation.setWrapText(true);
+        explanation.setMinHeight(Region.USE_PREF_SIZE);
+        var path = new TextField(leftover.path().toString()); // Can be copied, and scrolls if it is long.
+        path.setEditable(false);
+        path.getStyleClass().add("technical");
+        var content = new VBox(explanation, path);
+        content.getStyleClass().add("leftover");
+        return content;
+    }
+
+    private void showUntilClosed(Dialog<Void> dialog, Node content) {
+        dialog.getDialogPane().setContent(content);
         dialog.getDialogPane().getButtonTypes().add(new ButtonType("Close", ButtonData.CANCEL_CLOSE));
         prepare(dialog);
         dialog.showAndWait();

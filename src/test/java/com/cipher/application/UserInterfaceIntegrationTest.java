@@ -155,7 +155,7 @@ class UserInterfaceIntegrationTest {
             fire(view, "#generateButton");
             fire(view, "#copyButton");
 
-            String displayed = generatedPassphrase(view).getText();
+            var displayed = generatedPassphrase(view).getText();
             assertEquals(displayed, passphraseInputs(view).getFirst().getText());
             assertEquals(displayed, Clipboard.getSystemClipboard().getString());
             assertEquals("Copied to the clipboard for 60 seconds. You can copy it again until encryption starts.",
@@ -212,7 +212,7 @@ class UserInterfaceIntegrationTest {
 
     @Test
     void folderThatDisappearsIsNoticedAtTheStart() throws Exception {
-        Path destination = Files.createDirectory(directory.resolve("gone"));
+        var destination = Files.createDirectory(directory.resolve("gone"));
         FXMLLoader view = loadWithQueuedFile();
 
         FxToolkit.run(() -> {
@@ -220,13 +220,13 @@ class UserInterfaceIntegrationTest {
             enterPassphrase(view);
             assertEquals("Checking the destination folder.", hint(view));
         });
-        Button start = FxToolkit.call(() -> button(view));
+        var start = FxToolkit.call(() -> button(view));
         FxToolkit.await(() -> start.disabledProperty().map(disabled -> !disabled));
         Files.delete(destination);
 
         FxToolkit.run(start::fire);
 
-        Label hint = FxToolkit.call(() -> hintLabel(view));
+        var hint = FxToolkit.call(() -> hintLabel(view));
         FxToolkit.await(() -> hint.textProperty().map("Select an existing destination folder."::equals));
         assertFalse(FxToolkit.call(() -> components.context().operations().isBusy()));
     }
@@ -265,7 +265,7 @@ class UserInterfaceIntegrationTest {
     void queueKeepsOrderBySize() throws Exception {
         FXMLLoader view = load("/fxml/encrypt.fxml");
         var queue = queueOf(view);
-        TableView<?> table = FxToolkit.call(() -> (TableView<?>) find(view, ".table-view"));
+        var table = FxToolkit.call(() -> (TableView<?>) find(view, ".table-view"));
         FxToolkit.run(() -> {
             sortByColumn(table, 2);
             queue.add(List.of(writeSized("large", 10_000_000), writeSized("medium", 2_000), writeSized("small", 300)));
@@ -282,7 +282,7 @@ class UserInterfaceIntegrationTest {
     @Test
     void activityIsSortedByAmountOfData() throws Exception {
         FXMLLoader view = load("/fxml/activity.fxml");
-        TableView<?> table = FxToolkit.call(() -> (TableView<?>) find(view, ".table-view"));
+        var table = FxToolkit.call(() -> (TableView<?>) find(view, ".table-view"));
         FxToolkit.run(() -> sortByColumn(table, 3));
 
         for (int bytes : List.of(10_000_000, 300, 2_000)) {
@@ -310,7 +310,7 @@ class UserInterfaceIntegrationTest {
     void focusStaysOnStartButtonWhileFolderIsChecked() throws Exception {
         FXMLLoader view = loadWithSelectedContainer("/fxml/decrypt.fxml");
         FxToolkit.run(() -> enterPassphrase(view));
-        Button start = FxToolkit.call(() -> button(view));
+        var start = FxToolkit.call(() -> button(view));
         FxToolkit.await(() -> start.disabledProperty().map(disabled -> !disabled));
 
         FxToolkit.run(() -> {
@@ -364,7 +364,7 @@ class UserInterfaceIntegrationTest {
     void selectedItemsAreNotAppliedToAnotherContainer() throws Exception {
         FXMLLoader view = loadWithSelectedContainer("/fxml/decrypt.fxml");
         var selection = (ContainerSelectionController) view.getNamespace().get("selectionController");
-        Path other = Files.copy(directory.resolve("sample.cph"), directory.resolve("other.cph"));
+        var other = Files.copy(directory.resolve("sample.cph"), directory.resolve("other.cph"));
         FxToolkit.run(() -> {
             passphraseInputs(view).getFirst().setText(SAMPLE_PASSPHRASE);
             fire(view, "#selectButton");
@@ -404,7 +404,7 @@ class UserInterfaceIntegrationTest {
             assertFalse(find(initial, "#contentsButton").isVisible());
             assertFalse(find(view, "#contentsButton").isVisible());
             assertEquals("Not verified", ((Label) find(initial, "#integrity")).getText());
-            for (String label : List.of("#integrity", "#integrityExplanation")) {
+            for (var label : List.of("#integrity", "#integrityExplanation")) {
                 assertEquals(((Label) find(initial, label)).getText(), ((Label) find(view, label)).getText());
                 assertEquals(find(initial, label).getPseudoClassStates(), find(view, label).getPseudoClassStates());
                 assertEquals(find(initial, label).getStyleClass(), find(view, label).getStyleClass());
@@ -587,7 +587,7 @@ class UserInterfaceIntegrationTest {
     }
 
     private static void awaitHint(FXMLLoader view, String beginning) throws Exception {
-        Label hint = FxToolkit.call(() -> hintLabel(view));
+        var hint = FxToolkit.call(() -> hintLabel(view));
         FxToolkit.await(() -> hint.textProperty().map(text -> text.startsWith(beginning)));
     }
 

@@ -24,7 +24,7 @@ public final class FailureTrace {
      */
     public static String of(Throwable failure) {
         var parts = new ArrayList<String>();
-        Throwable current = failure;
+        var current = failure;
         while (current != null && parts.size() < MAXIMUM_CAUSES) {
             StackTraceElement[] frames = current.getStackTrace();
             var origin = frames.length == 0 ? "unknown origin" : frames[0].toString();

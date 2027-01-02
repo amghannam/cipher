@@ -19,10 +19,10 @@ class SettingsModelTest {
 
     @Test
     void failedSaveIsRepeated() throws Exception {
-        Path folder = Files.createFile(directory.resolve("settings")); // A file blocks the folder.
+        var folder = Files.createFile(directory.resolve("settings")); // A file blocks the folder.
         var store = new SettingsStore(folder);
         var model = new SettingsModel(store);
-        Settings defaults = Settings.defaults();
+        var defaults = Settings.defaults();
         var changed = new Settings("", "", false, false, defaults.sounds(), defaults.confirmations());
 
         assertThrows(FileProcessingException.class, () -> model.update(changed));

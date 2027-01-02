@@ -80,7 +80,7 @@ class ContainerEngineTest {
         byte[] container = createContainer();
 
         for (int offset = 0; offset < 84; offset++) {
-            byte[] forged = container.clone();
+            var forged = container.clone();
             forged[offset] ^= 1;
             var checksum = new CRC32();
             checksum.update(forged, 0, 84);

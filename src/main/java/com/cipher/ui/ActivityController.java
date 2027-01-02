@@ -5,22 +5,17 @@ import com.cipher.operation.ActivityRecord;
 import com.cipher.operation.ActivityRecord.Totals;
 import com.cipher.operation.OperationStatus;
 import com.cipher.operation.OperationType;
+import com.cipher.ui.control.FilterBox;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
 import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.util.StringConverter;
 
 /**
  * Controls the Activity screen.
@@ -31,9 +26,9 @@ public final class ActivityController {
     private final ActivityHistory history;
 
     @FXML
-    private ComboBox<OperationType> typeFilter;
+    private FilterBox<OperationType> typeFilter;
     @FXML
-    private ComboBox<OperationStatus> statusFilter;
+    private FilterBox<OperationStatus> statusFilter;
     @FXML
     private Button clearButton;
     @FXML
@@ -67,9 +62,10 @@ public final class ActivityController {
     @FXML
     private void initialize() {
         prepareColumns();
-
-        prepareFilter(typeFilter, OperationType.values(), "All operations", OperationType::displayName);
-        prepareFilter(statusFilter, OperationStatus.values(), "All statuses", OperationStatus::displayName);
+        typeFilter.offer(OperationType.values(), "All operations", OperationType::displayName);
+        typeFilter.valueProperty().subscribe(() -> refresh());
+        statusFilter.offer(OperationStatus.values(), "All statuses", OperationStatus::displayName);
+        statusFilter.valueProperty().subscribe(() -> refresh());
         table.getSelectionModel().selectedItemProperty().subscribe(this::showDetails);
         history.addListener(this::refresh);
         refresh();
@@ -104,22 +100,25 @@ public final class ActivityController {
     }
 
     private void refresh() {
-        Optional<Long> selectedId =
-                Optional.ofNullable(table.getSelectionModel().getSelectedItem()).map(ActivityRecord::id);
-        List<ActivityRecord> visible = history.records().stream().filter(this::matchesFilters).toList();
-        table.getItems().setAll(visible);
+        ActivityRecord selected = table.getSelectionModel().getSelectedItem();
+        table.getItems().setAll(history.records().stream().filter(this::matchesFilters).toList());
         table.sort(); // Keeps the order that the user selected.
-        visible.stream()
-                .filter(entry -> selectedId.filter(id -> id == entry.id()).isPresent())
-                .findFirst()
-                .ifPresent(table.getSelectionModel()::select);
+        if (selected != null) {
+            select(selected.id());
+        }
+
         clearButton.setDisable(history.records().stream().noneMatch(entry -> entry.status().isTerminal()));
     }
 
+    private void select(long id) {
+        table.getItems().stream()
+                .filter(entry -> entry.id() == id)
+                .findFirst()
+                .ifPresent(table.getSelectionModel()::select);
+    }
+
     private boolean matchesFilters(ActivityRecord entry) {
-        OperationType type = typeFilter.getValue();
-        OperationStatus status = statusFilter.getValue();
-        return (type == null || type == entry.type()) && (status == null || status == entry.status());
+        return typeFilter.accepts(entry.type()) && statusFilter.accepts(entry.status());
     }
 
     private void showDetails(ActivityRecord entry) {
@@ -128,7 +127,7 @@ public final class ActivityController {
             return;
         }
 
-        String outcome = switch (entry.status()) {
+        var outcome = switch (entry.status()) {
             case PENDING -> "The operation is waiting to start.";
             case IN_PROGRESS -> "The operation is running.";
             case COMPLETED -> "The operation completed successfully.";
@@ -136,43 +135,6 @@ public final class ActivityController {
             case CANCELLED -> "The operation was cancelled before it finished.";
         };
         details.setText(entry.type().displayName() + " #" + entry.id() + "   " + outcome);
-    }
-
-    private <T> void prepareFilter(ComboBox<T> filter, T[] values, String allLabel, Function<T, String> label) {
-        filter.getItems().add(null);
-        filter.getItems().addAll(values);
-        filter.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(T value) {
-                return value == null ? allLabel : label.apply(value);
-            }
-
-            @Override
-            public T fromString(String text) {
-                throw new UnsupportedOperationException("The filter is not editable");
-            }
-        });
-        filter.setButtonCell(new FilterCell<>(filter));
-        filter.setCellFactory(_ -> new FilterCell<>(filter));
-        filter.valueProperty().subscribe(() -> refresh());
-    }
-
-    /**
-     * Shows the label for {@code null}, which JavaFX would otherwise render as an empty cell.
-     */
-    private static final class FilterCell<T> extends ListCell<T> {
-
-        private final ComboBox<T> filter;
-
-        private FilterCell(ComboBox<T> filter) {
-            this.filter = filter;
-        }
-
-        @Override
-        protected void updateItem(T item, boolean empty) {
-            super.updateItem(item, empty);
-            setText(empty && getIndex() > 0 ? "" : filter.getConverter().toString(item));
-        }
     }
 
     private static final class StatusCell extends TableCell<ActivityRecord, OperationStatus> {

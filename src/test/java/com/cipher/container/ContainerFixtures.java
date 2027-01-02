@@ -71,7 +71,7 @@ public final class ContainerFixtures {
 
     public static void writeRawEntry(DataOutputStream payload, int type, String path, long size, long modified)
             throws IOException {
-        byte[] encodedPath = path.getBytes(StandardCharsets.UTF_8);
+        var encodedPath = path.getBytes(StandardCharsets.UTF_8);
         payload.writeByte(type);
         payload.writeLong(modified);
         payload.writeLong(size);

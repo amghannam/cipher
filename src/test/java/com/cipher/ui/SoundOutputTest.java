@@ -10,7 +10,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class SoundPlayerTest {
+class SoundOutputTest {
 
     @ParameterizedTest
     @EnumSource(names = {"ACCESS_GRANTED", "FAILURE"})
@@ -27,13 +27,13 @@ class SoundPlayerTest {
     @EnumSource
     void conversionKeepsDuration(SoundCue cue) throws Exception {
         try (var original = AudioSystem.getAudioInputStream(SoundCue.class.getResource(cue.resource()));
-             var converted = SoundPlayer.join(List.of(cue))) {
+             var converted = SoundOutput.join(List.of(cue))) {
             assertEquals(original.getFrameLength(), converted.getFrameLength());
         }
     }
 
     private static byte[] samples(SoundCue... cues) throws Exception {
-        try (var audio = SoundPlayer.join(List.of(cues))) {
+        try (var audio = SoundOutput.join(List.of(cues))) {
             return audio.readAllBytes();
         }
     }

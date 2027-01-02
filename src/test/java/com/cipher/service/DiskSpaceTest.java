@@ -16,7 +16,7 @@ class DiskSpaceTest {
 
     @Test
     void failureOnEntireDriveIsExplained() {
-        Path drive = directory.toAbsolutePath().getRoot();
+        var drive = directory.toAbsolutePath().getRoot();
 
         var failure = DiskSpace.explainWriteFailure(new FileSystemException("write protected"), drive);
 

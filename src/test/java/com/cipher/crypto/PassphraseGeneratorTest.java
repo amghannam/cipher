@@ -20,7 +20,7 @@ class PassphraseGeneratorTest {
 
     @Test
     void wordListIsComplete() throws IOException {
-        List<String> words = Files.readAllLines(WORD_LIST);
+        var words = Files.readAllLines(WORD_LIST);
 
         assertEquals(7_776, words.size());
         assertEquals(words.size(), new HashSet<>(words).size());
@@ -38,7 +38,7 @@ class PassphraseGeneratorTest {
 
     @RepeatedTest(20)
     void passphraseConsistsOfListedWords() throws IOException {
-        List<String> words = List.of(new PassphraseGenerator().generate().split(" "));
+        var words = List.of(new PassphraseGenerator().generate().split(" "));
 
         assertEquals(PassphraseGenerator.WORD_COUNT, words.size());
         assertTrue(Files.readAllLines(WORD_LIST).containsAll(words));

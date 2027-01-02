@@ -124,7 +124,7 @@ class RoundTripIntegrationTest {
     @Test
     void containerCanBeEncryptedAgain() throws IOException {
         fixture.encrypt(fixture.writeSource("a.txt", "abc"));
-        Path inner = Files.move(fixture.container, fixture.sources.resolve("inner.cph"));
+        var inner = Files.move(fixture.container, fixture.sources.resolve("inner.cph"));
 
         fixture.encrypt(inner);
         var restored = fixture.decrypt().directory().resolve("inner.cph");

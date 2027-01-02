@@ -94,13 +94,7 @@ public final class ShellController {
     public void show(Screen screen) {
         prepare(screen);
         if (screen != current) {
-            // Screens arrive from the side on which their navigation button is.
-            boolean isForward = current == null || screen.compareTo(current) > 0;
-            views.forEach((other, view) -> view.<Node>getRoot().setVisible(other == screen));
-            Node root = views.get(screen).getRoot();
-            root.applyCss(); // Attaches the contents of scroll panes, which cannot receive focus before.
-            Motion.slideIn(root, isForward ? ENTRANCE_OFFSET : -ENTRANCE_OFFSET, 0);
-            current = screen;
+            switchTo(screen);
         }
 
         buttons.get(screen).setSelected(true);
@@ -152,6 +146,16 @@ public final class ShellController {
         signOutHandler.run();
     }
 
+    private void switchTo(Screen screen) {
+        // Screens arrive from the side on which their navigation button is.
+        boolean isForward = current == null || screen.compareTo(current) > 0;
+        views.forEach((other, view) -> view.<Node>getRoot().setVisible(other == screen));
+        Node root = views.get(screen).getRoot();
+        Theme.makeFocusable(root);
+        Motion.slideIn(root, isForward ? ENTRANCE_OFFSET : -ENTRANCE_OFFSET, 0);
+        current = screen;
+    }
+
     private FXMLLoader create(Screen screen) {
         FXMLLoader view = loader.load(screen.view());
         content.getChildren().add(view.getRoot());
@@ -165,7 +169,7 @@ public final class ShellController {
         }
 
         ProgressSnapshot progress = active.progress();
-        String percentage = progress == null || progress.fraction().isEmpty()
+        var percentage = progress == null || progress.fraction().isEmpty()
                 ? ""
                 : " / " + DisplayFormat.percentage(progress.fraction().getAsDouble());
         var operation = active.task().type().displayName().toUpperCase(Locale.ROOT);

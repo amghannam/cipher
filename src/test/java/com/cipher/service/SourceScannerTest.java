@@ -67,8 +67,7 @@ class SourceScannerTest {
     @Test
     void numberedNameMustNotBecomeTooLong() throws IOException {
         var name = "n".repeat(EntryPath.MAXIMUM_NAME_LENGTH);
-        List<Path> sameNames =
-                List.of(Files.createFile(selected.resolve(name)), Files.createFile(outside.resolve(name)));
+        var sameNames = List.of(Files.createFile(selected.resolve(name)), Files.createFile(outside.resolve(name)));
 
         var failure = assertThrows(
                 FileProcessingException.class, () -> scanner.scan(sameNames, new CancellationToken()));

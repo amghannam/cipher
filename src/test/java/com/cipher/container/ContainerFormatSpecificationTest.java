@@ -66,7 +66,7 @@ class ContainerFormatSpecificationTest {
         for (int segment = 0; start < encrypted.length; segment++) {
             int end = Math.min((segment + 1) * SEGMENT, encrypted.length);
             var last = (byte) (end == encrypted.length ? 1 : 0);
-            byte[] nonce = ByteBuffer.allocate(12).put(noncePrefix).putInt(segment).put(last).array();
+            var nonce = ByteBuffer.allocate(12).put(noncePrefix).putInt(segment).put(last).array();
             var cipher = Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.DECRYPT_MODE, streamKey, new GCMParameterSpec(TAG * Byte.SIZE, nonce));
             plaintext.write(cipher.doFinal(encrypted, start, end - start));

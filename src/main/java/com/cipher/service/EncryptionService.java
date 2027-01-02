@@ -70,6 +70,17 @@ public final class EncryptionService {
         }
     }
 
+    /**
+     * Returns whether an encryption needs the approval of the user because it would replace a file. Anything else with
+     * the name of the output, such as a directory, is never replaced and causes a failure.
+     *
+     * @param output the path of the new container
+     * @return {@code true} if the output is an existing file
+     */
+    public boolean wouldReplace(Path output) {
+        return PendingFile.isReplaceable(output);
+    }
+
     private void writeContainer(EncryptionRequest request, SourceTree tree, Output output) {
         output.monitor().enterPhase(OperationPhase.DERIVING_KEY);
         try {

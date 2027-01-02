@@ -70,7 +70,7 @@ class FailureIntegrationTest {
     @Test
     void modificationNearEndLeavesNoOutput() throws IOException {
         fixture.encrypt(source);
-        byte[] container = Files.readAllBytes(fixture.container);
+        var container = Files.readAllBytes(fixture.container);
         container[container.length - 1] ^= 1;
         Files.write(fixture.container, container);
 

@@ -87,11 +87,11 @@ class EmblemLightTest {
      * Adds up the distances between the corners of a closed outline that consists of straight lines only.
      */
     private static double perimeterOf(String outline) {
-        String[] corners = outline.replaceAll("[MLZ]", "").trim().split("\\s+");
+        var corners = outline.replaceAll("[MLZ]", "").trim().split("\\s+");
         double perimeter = 0;
         for (int i = 0; i < corners.length; i++) {
-            String[] from = corners[i].split(",");
-            String[] to = corners[(i + 1) % corners.length].split(",");
+            var from = corners[i].split(",");
+            var to = corners[(i + 1) % corners.length].split(",");
             perimeter += Math.hypot(Double.parseDouble(to[0]) - Double.parseDouble(from[0]),
                     Double.parseDouble(to[1]) - Double.parseDouble(from[1]));
         }

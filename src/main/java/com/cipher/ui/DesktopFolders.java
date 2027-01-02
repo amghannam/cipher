@@ -71,7 +71,7 @@ final class DesktopFolders {
             return true;
         }
 
-        String systemRoot = System.getenv("SystemRoot"); // Only Windows defines it, where Java lacks this feature.
+        var systemRoot = System.getenv("SystemRoot"); // Only Windows defines it, where Java lacks this feature.
         if (systemRoot == null) {
             return false;
         }

@@ -89,15 +89,14 @@ public final class ContentChoiceController {
     @FXML
     void selectEverything() {
         listings.discard();
+        setReading(false);
         choose(ContentSelection.everything(), "Everything in the container");
     }
 
     @FXML
     private void selectItems() {
         pane.hide(); // An earlier failure may no longer apply.
-        reading = true;
-        updateButton();
-        changeListener.run();
+        setReading(true);
         var container = input.container();
         var passphrase = input.copyPassphrase();
         listings.run(() -> {
@@ -105,13 +104,13 @@ public final class ContentChoiceController {
                 return service.listContents(container, passphrase);
             }
         }, contents -> offer(container, contents), failure -> {
-            finishReading();
+            setReading(false);
             pane.showFailure(failure);
         });
     }
 
     private void offer(Path container, Manifest contents) {
-        finishReading();
+        setReading(false);
         if (isSignedOut()) {
             return; // No name may be shown anymore.
         }
@@ -131,11 +130,10 @@ public final class ContentChoiceController {
         selection = newSelection;
         summary.setText(description);
         everythingButton.setVisible(newSelection != ContentSelection.everything());
-        finishReading();
     }
 
-    private void finishReading() {
-        reading = false;
+    private void setReading(boolean isReading) {
+        reading = isReading;
         updateButton();
         changeListener.run();
     }

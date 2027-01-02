@@ -41,25 +41,10 @@ public final class EntryTable<E extends TableEntry> extends TableView<E> {
      * Creates an empty table.
      */
     public EntryTable() {
-        TableColumn<E, E> name = createColumn("NAME", E::name, BY_NAME);
-        name.setCellFactory(_ -> new NameCell<>());
-        name.setPrefWidth(NAME_WIDTH);
-        TableColumn<E, E> modified = createColumn("MODIFIED",
-                entry -> DisplayFormat.timestamp(entry.modified()), Comparator.comparing(E::modified));
-        fixWidth(modified, TIMESTAMP_WIDTH);
-        TableColumn<E, E> size = createColumn("SIZE",
-                entry -> entry.folder() ? "" : DisplayFormat.bytes(entry.size()),
-                Comparator.comparingLong(E::size));
-        size.getStyleClass().add("numeric");
-        fixWidth(size, SIZE_WIDTH);
-
-        var sorted = new SortedList<E>(matches);
-        sorted.comparatorProperty().bind(Bindings.createObjectBinding(this::foldersFirst, comparatorProperty()));
-        setSortPolicy(_ -> true); // The binding above already applies the order that the user selected.
-        setItems(sorted);
-        getColumns().setAll(List.of(name, modified, size));
+        getColumns().setAll(createColumns());
         setColumnResizePolicy(CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         setRowFactory(_ -> createRow());
+        showSortedMatches();
     }
 
     /**
@@ -109,6 +94,29 @@ public final class EntryTable<E extends TableEntry> extends TableView<E> {
      */
     List<E> selectedEntries() {
         return getSelectionModel().getSelectedItems().stream().filter(Objects::nonNull).toList();
+    }
+
+    private List<TableColumn<E, E>> createColumns() {
+        TableColumn<E, E> name = createColumn("NAME", E::name, BY_NAME);
+        name.setCellFactory(_ -> new NameCell<>());
+        name.setPrefWidth(NAME_WIDTH);
+        TableColumn<E, E> modified = createColumn("MODIFIED",
+                entry -> DisplayFormat.timestamp(entry.modified()), Comparator.comparing(E::modified));
+        fixWidth(modified, TIMESTAMP_WIDTH);
+        TableColumn<E, E> size = createColumn("SIZE",
+                entry -> entry.folder() ? "" : DisplayFormat.bytes(entry.size()),
+                Comparator.comparingLong(E::size));
+        size.getStyleClass().add("numeric");
+        fixWidth(size, SIZE_WIDTH);
+
+        return List.of(name, modified, size);
+    }
+
+    private void showSortedMatches() {
+        var sorted = new SortedList<E>(matches);
+        sorted.comparatorProperty().bind(Bindings.createObjectBinding(this::foldersFirst, comparatorProperty()));
+        setSortPolicy(_ -> true); // The binding above already applies the order that the user selected.
+        setItems(sorted);
     }
 
     private Comparator<E> foldersFirst() {

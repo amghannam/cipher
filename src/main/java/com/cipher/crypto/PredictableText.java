@@ -1,6 +1,7 @@
 package com.cipher.crypto;
 
 import java.util.List;
+import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -50,8 +51,7 @@ final class PredictableText {
      */
     int patternLengthAt(int start) {
         int sequence = Math.max(sequenceLengthAt(start, 1), sequenceLengthAt(start, -1));
-        int longest = Math.max(sequence, Math.max(keyRowLengthAt(start), commonWordLengthAt(start)));
-        return longest < SHORTEST_PATTERN ? 0 : longest;
+        return ignoreShort(Math.max(sequence, Math.max(keyRowLengthAt(start), commonWordLengthAt(start))));
     }
 
     /**
@@ -61,8 +61,7 @@ final class PredictableText {
      * @return the number of characters, or 0 if nothing is repeated there
      */
     int repetitionLengthAt(int start) {
-        int longest = IntStream.range(0, start).map(earlier -> commonLength(earlier, start)).max().orElse(0);
-        return longest < SHORTEST_PATTERN ? 0 : longest;
+        return ignoreShort(IntStream.range(0, start).map(earlier -> commonLength(earlier, start)).max().orElse(0));
     }
 
     /**
@@ -70,12 +69,11 @@ final class PredictableText {
      * and {@code aabbcc}.
      */
     private int sequenceLengthAt(int start, int direction) {
-        int end = start + 1;
-        while (end < text.length && (stepTo(end) == 0 || stepTo(end) == direction)) {
-            end++;
-        }
-
-        return end - start;
+        int next = start + 1;
+        return 1 + countLeading(text.length - next, offset -> {
+            int step = stepTo(next + offset);
+            return step == 0 || step == direction;
+        });
     }
 
     /**
@@ -105,25 +103,29 @@ final class PredictableText {
     }
 
     private int commonLength(int start, String sample) {
-        int length = 0;
-        while (length < sample.length() && start + length < text.length
-                && characterAt(start + length) == sample.charAt(length)) {
-            length++;
-        }
-
-        return length;
+        int limit = Math.min(sample.length(), text.length - start);
+        return countLeading(limit, offset -> characterAt(start + offset) == sample.charAt(offset));
     }
 
     private int commonLength(int earlier, int start) {
-        int length = 0;
-        while (start + length < text.length && characterAt(earlier + length) == characterAt(start + length)) {
-            length++;
-        }
-
-        return length;
+        return countLeading(
+                text.length - start, offset -> characterAt(earlier + offset) == characterAt(start + offset));
     }
 
     private char characterAt(int position) {
         return Character.toLowerCase(text[position]);
+    }
+
+    private static int countLeading(int limit, IntPredicate matches) {
+        int count = 0;
+        while (count < limit && matches.test(count)) {
+            count++;
+        }
+
+        return count;
+    }
+
+    private static int ignoreShort(int length) {
+        return length < SHORTEST_PATTERN ? 0 : length;
     }
 }

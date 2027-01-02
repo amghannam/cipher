@@ -109,8 +109,7 @@ public final class StartupPane extends BorderPane {
         }
 
         requestFocus();
-        Stream<KeyFrame> limits = Stream.of(
-                new KeyFrame(Duration.ZERO, _ -> soundtrack.start()), new KeyFrame(INTRODUCTION));
+        var limits = Stream.of(new KeyFrame(Duration.ZERO, _ -> soundtrack.start()), new KeyFrame(INTRODUCTION));
         animate(join(limits, drawMark(), decodeTitle()), () -> animate(becomeLoginScreen(), nextAction));
     }
 

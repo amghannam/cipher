@@ -74,20 +74,7 @@ public final class NewPassphraseController {
      * @return the reason, or an empty result if the passphrase is ready
      */
     public Optional<String> blocker() {
-        if (generatedView.isVisible()) {
-            return saved.isSelected()
-                    ? Optional.empty()
-                    : Optional.of("Save the generated passphrase, then confirm that you did.");
-        }
-
-        try (var passphrase = passphraseField.copyPassphrase();
-             var confirmation = confirmationField.copyPassphrase()) {
-            return PassphrasePolicy.problemOf(passphrase)
-                    .map(NewPassphraseController::explain)
-                    .or(() -> passphrase.matches(confirmation)
-                            ? Optional.empty()
-                            : Optional.of("Repeat the same passphrase to confirm it."));
-        }
+        return generatedView.isVisible() ? generatedBlocker() : enteredBlocker();
     }
 
     /**
@@ -170,6 +157,23 @@ public final class NewPassphraseController {
             } else {
                 strengthMeter.show(PassphraseStrengthEstimator.estimate(passphrase));
             }
+        }
+    }
+
+    private Optional<String> generatedBlocker() {
+        return saved.isSelected()
+                ? Optional.empty()
+                : Optional.of("Save the generated passphrase, then confirm that you did.");
+    }
+
+    private Optional<String> enteredBlocker() {
+        try (var passphrase = passphraseField.copyPassphrase();
+             var confirmation = confirmationField.copyPassphrase()) {
+            return PassphrasePolicy.problemOf(passphrase)
+                    .map(NewPassphraseController::explain)
+                    .or(() -> passphrase.matches(confirmation)
+                            ? Optional.empty()
+                            : Optional.of("Repeat the same passphrase to confirm it."));
         }
     }
 

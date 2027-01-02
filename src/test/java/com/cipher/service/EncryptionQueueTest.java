@@ -56,7 +56,7 @@ class EncryptionQueueTest {
 
     @Test
     void thousandsOfItemsAreAddedQuickly() {
-        List<Path> paths = IntStream.range(0, 30_000).mapToObj(i -> directory.resolve("photo" + i)).toList();
+        var paths = IntStream.range(0, 30_000).mapToObj(i -> directory.resolve("photo" + i)).toList();
 
         assertTimeout(Duration.ofSeconds(10), () -> queue.add(paths));
 

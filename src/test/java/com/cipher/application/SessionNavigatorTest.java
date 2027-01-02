@@ -322,7 +322,7 @@ class SessionNavigatorTest {
     }
 
     private static void type(KeyCode... keys) throws Exception {
-        for (KeyCode key : keys) {
+        for (var key : keys) {
             FxToolkit.run(() -> new Robot().keyType(key));
         }
     }

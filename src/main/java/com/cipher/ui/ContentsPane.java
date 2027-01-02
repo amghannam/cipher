@@ -8,10 +8,8 @@ import java.util.List;
 import javafx.beans.InvalidationListener;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.SelectionMode;
-import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 
 /**
@@ -23,7 +21,7 @@ final class ContentsPane extends VBox implements SelectionPane<EntryPath> {
     private final String totals;
 
     @FXML
-    private TextField filterField;
+    private FilterField filterField;
     @FXML
     private EntryTable<ContentEntry> table;
     @FXML
@@ -41,6 +39,7 @@ final class ContentsPane extends VBox implements SelectionPane<EntryPath> {
         table.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         table.show(contents.entries().stream().map(ContentEntry::new).toList());
         table.getSelectionModel().getSelectedItems().addListener((InvalidationListener) _ -> followSelection());
+        filterField.leadTo(table);
         filterField.textProperty().subscribe(text -> table.filterByName(text, _ -> true));
         followSelection();
     }
@@ -69,11 +68,5 @@ final class ContentsPane extends VBox implements SelectionPane<EntryPath> {
         int count = selection().size();
         ready.set(count > 0);
         status.show(Tone.NEUTRAL, count == 0 ? totals : DisplayFormat.count(count, "item") + " selected");
-    }
-
-    @FXML
-    private void leaveFilter(ActionEvent event) {
-        event.consume();
-        table.focusFirst();
     }
 }

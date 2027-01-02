@@ -41,11 +41,15 @@ final class ExitRequest {
                 "Stop the running operation and exit?",
                 "Incomplete output is removed. Your original files are not affected.",
                 "Stop and exit")) {
-            stopping = true;
-            session.operations().stop(leftover -> {
-                leftover.ifPresent(session.dialogs()::showLeftover);
-                Platform.exit();
-            });
+            stopAndExit(session);
         }
+    }
+
+    private void stopAndExit(InterfaceContext session) {
+        stopping = true;
+        session.operations().stop(leftover -> {
+            leftover.ifPresent(session.dialogs()::showLeftover);
+            Platform.exit();
+        });
     }
 }

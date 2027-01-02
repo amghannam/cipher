@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.cipher.ui.CodeDisplay?>
 <?import com.cipher.ui.control.Emblem?>
 <?import com.cipher.ui.control.EmblemLight?>
 <?import com.cipher.ui.control.StatusLabel?>
@@ -28,12 +29,7 @@
                 </HBox>
                 <VBox styleClass="panel, login-panel">
                     <Label text="RESTRICTED ACCESS" styleClass="section-title"/>
-                    <HBox fx:id="display" styleClass="code-display">
-                        <Region styleClass="code-slot" HBox.hgrow="ALWAYS"/>
-                        <Region styleClass="code-slot" HBox.hgrow="ALWAYS"/>
-                        <Region styleClass="code-slot" HBox.hgrow="ALWAYS"/>
-                        <Region styleClass="code-slot" HBox.hgrow="ALWAYS"/>
-                    </HBox>
+                    <CodeDisplay fx:id="display"/>
                     <StatusLabel fx:id="accessStatus" styleClass="access-status"/>
                     <GridPane fx:id="keypad" styleClass="keypad">
                         <Button text="1" onAction="#pressDigit" styleClass="key" GridPane.rowIndex="0"

@@ -120,7 +120,7 @@ class LoginControllerTest {
 
     @Test
     void exitButtonSoundsAndExitsAtOnce() throws Exception {
-        List<List<SoundCue>> playedBeforeExit = new ArrayList<>();
+        var playedBeforeExit = new ArrayList<List<SoundCue>>();
 
         FxToolkit.run(() -> {
             FXMLLoader view = loadLogin();

@@ -22,7 +22,7 @@ class FileCacheTest {
     @Test
     @EnabledOnOs(OS.WINDOWS)
     void windowsAcceptsAnyFilename() throws IOException {
-        Path file = Files.writeString(directory.resolve("\u00FC \u65E5 \uD83D\uDD12" + "x".repeat(200)), "contents");
+        var file = Files.writeString(directory.resolve("\u00FC \u65E5 \uD83D\uDD12" + "x".repeat(200)), "contents");
 
         assertTrue(FileCache.discard(file));
         assertEquals("contents", Files.readString(file));
@@ -30,8 +30,8 @@ class FileCacheTest {
 
     @Test
     void fileCanBeReplacedAfterward() throws IOException {
-        Path file = Files.writeString(directory.resolve("file"), "old");
-        Path replacement = Files.writeString(directory.resolve("replacement"), "new");
+        var file = Files.writeString(directory.resolve("file"), "old");
+        var replacement = Files.writeString(directory.resolve("replacement"), "new");
 
         FileCache.discard(file);
         Files.move(replacement, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);

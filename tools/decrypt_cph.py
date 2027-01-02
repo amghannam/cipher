@@ -299,11 +299,7 @@ def read_header(source: BinaryIO, container_length: int) -> Header:
         raise ContainerError("The file is not a CIPHER container.")
 
     # The version comes first, because all later fields may differ in other versions.
-    if len(encoded) < len(_SIGNATURE) + _VERSION_FIELD.size:
-        raise ContainerError(_TRUNCATED)
-    (version,) = _VERSION_FIELD.unpack_from(encoded, len(_SIGNATURE))
-    if version != _VERSION:
-        raise ContainerError(_UNSUPPORTED.format(f"format version {version}"))
+    _require_supported_version(encoded)
     if len(encoded) < _HEADER.size:
         raise ContainerError(_TRUNCATED)
 
@@ -409,11 +405,7 @@ def read_manifest(payload: PayloadReader) -> list[Entry]:
         _require(size == 0 if is_directory else size >= 0)
 
         path = _decode_path(payload.read(path_length))
-        key = case_insensitive_key(path)
-        parent, separator, _ = key.rpartition("/")
-        _require(not separator or directory_by_key.get(parent, False))
-        _require(key not in directory_by_key)
-        directory_by_key[key] = is_directory
+        _register_path(path, is_directory, directory_by_key)
         entries.append(Entry(path, is_directory, size, modified_millis))
 
     _require(sum(entry.size for entry in entries) == payload.remaining)
@@ -508,6 +500,14 @@ def _parse_arguments(arguments: Sequence[str] | None) -> argparse.Namespace:
     return parser.parse_args(arguments)
 
 
+def _require_supported_version(encoded: bytes) -> None:
+    if len(encoded) < len(_SIGNATURE) + _VERSION_FIELD.size:
+        raise ContainerError(_TRUNCATED)
+    (version,) = _VERSION_FIELD.unpack_from(encoded, len(_SIGNATURE))
+    if version != _VERSION:
+        raise ContainerError(_UNSUPPORTED.format(f"format version {version}"))
+
+
 def _is_possible_payload_length(length: int) -> bool:
     if length < _SEGMENT_LENGTH:
         return length >= _STREAM_HEADER.size + _TAG_LENGTH
@@ -546,6 +546,17 @@ def _decode_path(encoded: bytes) -> str:
     return path
 
 
+def _register_path(
+        path: str, is_directory: bool, directory_by_key: dict[str, bool]
+) -> None:
+    """Remember a path, which must be unique and follow its parent directory."""
+    key = case_insensitive_key(path)
+    parent, separator, _ = key.rpartition("/")
+    _require(not separator or directory_by_key.get(parent, False))
+    _require(key not in directory_by_key)
+    directory_by_key[key] = is_directory
+
+
 def _simple_uppercase(character: str) -> str:
     # Some characters, such as "ᾳ", have a single uppercase form only as a title.
     for converted in (character.upper(), character.title()):
@@ -560,23 +571,30 @@ def _restore(
     """Write all entries to a temporary folder, and then give it its final name."""
     with _temporary_directory(destination) as root:
         for entry in entries:
-            target = root.joinpath(*entry.path.split("/"))
-            if entry.is_directory:
-                target.mkdir()
-                continue
-            with target.open("xb") as output:
-                for chunk in payload.chunks(entry.size):
-                    output.write(chunk)
-            _restore_time(target, entry)
+            _write_entry(payload, entry, _locate(root, entry))
 
         # The manifest accounts for every byte of the payload, so the last segment has
         # been authenticated at this point, and with it the whole container.
         # Writing to a directory changes its time, so those are restored at the end.
         for entry in reversed(entries):
             if entry.is_directory:
-                _restore_time(root.joinpath(*entry.path.split("/")), entry)
+                _restore_time(_locate(root, entry), entry)
 
         return _publish(root, destination, name)
+
+
+def _locate(root: Path, entry: Entry) -> Path:
+    return root.joinpath(*entry.path.split("/"))
+
+
+def _write_entry(payload: PayloadReader, entry: Entry, target: Path) -> None:
+    if entry.is_directory:
+        target.mkdir()
+        return
+    with target.open("xb") as output:
+        for chunk in payload.chunks(entry.size):
+            output.write(chunk)
+    _restore_time(target, entry)
 
 
 @contextlib.contextmanager

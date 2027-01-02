@@ -2,6 +2,7 @@
 
 <?import com.cipher.ui.control.StatusLabel?>
 <?import com.cipher.ui.EntryTable?>
+<?import com.cipher.ui.FilterField?>
 <?import com.cipher.ui.LocationList?>
 <?import com.cipher.ui.NewFolderForm?>
 <?import javafx.scene.control.Button?>
@@ -30,8 +31,7 @@
                        promptText="Full path of a folder" accessibleText="Folder path"/>
         </HBox>
         <HBox styleClass="input-group, browser-filter">
-            <TextField fx:id="filterField" onAction="#leaveFilter" HBox.hgrow="ALWAYS" promptText="Filter by name"
-                       accessibleText="Filter by name"/>
+            <FilterField fx:id="filterField" HBox.hgrow="ALWAYS"/>
         </HBox>
     </HBox>
     <HBox styleClass="browser-columns" VBox.vgrow="ALWAYS">

@@ -53,7 +53,7 @@ class KeyDeriverTest {
 
     @Test
     void differentSaltsProduceDifferentKeys() {
-        byte[] otherSalt = SALT.clone();
+        var otherSalt = SALT.clone();
         otherSalt[0]++;
 
         try (var first = derive(SALT);

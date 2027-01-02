@@ -4,11 +4,14 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * Converts between paths and the text that users enter or see.
  */
 public final class PathText {
+
+    private static final Pattern QUOTATION = Pattern.compile("^\"(.*)\"$"); // Windows copies paths like this.
 
     private PathText() {
         // Prevents instantiation because interpretation is stateless.
@@ -41,17 +44,17 @@ public final class PathText {
     /**
      * Converts text to a full path.
      *
-     * @param text the text, in which surrounding spaces are ignored
+     * @param text the text, in which surrounding spaces and quotation marks are ignored
      * @return the path, which may be missing, or an empty result if the text is not an absolute path
      */
     public static Optional<Path> fullPath(String text) {
-        return parse(text.strip()).filter(Path::isAbsolute);
+        return parse(QUOTATION.matcher(text.strip()).replaceFirst("$1")).filter(Path::isAbsolute);
     }
 
     /**
      * Converts text to a directory that can currently be used. This can take seconds if a network does not respond.
      *
-     * @param text the text, in which surrounding spaces are ignored
+     * @param text the text, in which surrounding spaces and quotation marks are ignored
      * @return the directory, or an empty result unless the text is the full path of an existing directory
      */
     public static Optional<Path> existingDirectory(String text) {

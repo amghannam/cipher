@@ -91,8 +91,8 @@ final class MeasuredQueue {
     private void synchronize() {
         Map<QueueItem, QueueRow> existing =
                 rows.stream().collect(Collectors.toMap(QueueRow::item, Function.identity()));
-        List<QueueRow> added = new ArrayList<>();
-        List<QueueRow> current = new ArrayList<>();
+        var added = new ArrayList<QueueRow>();
+        var current = new ArrayList<QueueRow>();
         for (var item : queue.items()) {
             QueueRow row = existing.remove(item);
             if (row == null) {

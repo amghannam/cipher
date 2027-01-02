@@ -70,8 +70,8 @@ final class PendingFile implements AutoCloseable {
      */
     static PendingFile create(Path target, boolean replaceExisting) {
         OutputDirectory.requireExisting(target.getParent());
-        boolean exists = Files.exists(target, LinkOption.NOFOLLOW_LINKS);
-        if (exists && (!replaceExisting || Files.isDirectory(target))) {
+        boolean taken = Files.exists(target, LinkOption.NOFOLLOW_LINKS);
+        if (taken && !(replaceExisting && isReplaceable(target))) {
             throw new FileProcessingException(FileProblem.ALREADY_EXISTS, target);
         }
 
@@ -80,6 +80,16 @@ final class PendingFile implements AutoCloseable {
         } catch (IOException e) {
             throw DiskSpace.explainWriteFailure(e, target);
         }
+    }
+
+    /**
+     * Returns whether a file can take the place of what a path refers to. Directories are never replaced.
+     *
+     * @param target the path
+     * @return {@code true} if the path refers to an existing file
+     */
+    static boolean isReplaceable(Path target) {
+        return Files.exists(target) && !Files.isDirectory(target);
     }
 
     /**

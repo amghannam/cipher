@@ -73,7 +73,7 @@ public final class ContentSelection {
      * Finds the selected entries and everything inside them. Directories precede their contents in every manifest.
      */
     private Set<EntryPath> selectedWithin(Manifest manifest) {
-        Set<EntryPath> found = new HashSet<>();
+        var found = new HashSet<EntryPath>();
         for (var entry : manifest.entries()) {
             boolean inside = entry.path().parent().filter(found::contains).isPresent();
             if (inside || selected.contains(entry.path())) {
@@ -85,7 +85,7 @@ public final class ContentSelection {
     }
 
     private Set<EntryPath> leadingDirectories() {
-        Set<EntryPath> directories = new HashSet<>();
+        var directories = new HashSet<EntryPath>();
         for (var path : selected) {
             Optional<EntryPath> parent = path.parent();
             while (parent.isPresent() && directories.add(parent.get())) {

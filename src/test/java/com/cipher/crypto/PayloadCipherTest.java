@@ -31,7 +31,7 @@ class PayloadCipherTest {
     @ValueSource(ints = {0, 1, FIRST_SEGMENT_CAPACITY - 1, FIRST_SEGMENT_CAPACITY, FIRST_SEGMENT_CAPACITY + 1,
             FIRST_SEGMENT_CAPACITY + SEGMENT - 16, 3 * SEGMENT})
     void roundTripPreservesDataAndLengthFormulas(int length) throws IOException {
-        byte[] plaintext = randomBytes(length);
+        var plaintext = randomBytes(length);
 
         byte[] ciphertext = encrypt(plaintext);
 
@@ -62,7 +62,7 @@ class PayloadCipherTest {
     @Test
     void exchangedSegmentsAreDetected() throws IOException {
         byte[] ciphertext = encrypt(randomBytes(4 * SEGMENT));
-        byte[] exchanged = ciphertext.clone();
+        var exchanged = ciphertext.clone();
         System.arraycopy(ciphertext, SEGMENT, exchanged, 2 * SEGMENT, SEGMENT);
         System.arraycopy(ciphertext, 2 * SEGMENT, exchanged, SEGMENT, SEGMENT);
 
@@ -78,10 +78,10 @@ class PayloadCipherTest {
 
     @Test
     void repeatedEncryptionUsesFreshStreamSaltAndNonce() throws IOException {
-        byte[] plaintext = randomBytes(10);
+        var plaintext = randomBytes(10);
 
-        String first = HexFormat.of().formatHex(encrypt(plaintext), 1, 40);
-        String second = HexFormat.of().formatHex(encrypt(plaintext), 1, 40);
+        var first = HexFormat.of().formatHex(encrypt(plaintext), 1, 40);
+        var second = HexFormat.of().formatHex(encrypt(plaintext), 1, 40);
 
         assertNotEquals(first, second);
     }

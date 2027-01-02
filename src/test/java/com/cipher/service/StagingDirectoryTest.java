@@ -33,7 +33,7 @@ class StagingDirectoryTest {
     void createContents() throws IOException {
         staging = StagingDirectory.create(destination);
         blocked = Files.writeString(staging.location().resolve("a.txt"), "a");
-        Path folder = Files.createDirectory(staging.location().resolve("folder"));
+        var folder = Files.createDirectory(staging.location().resolve("folder"));
         Files.writeString(folder.resolve("b.txt"), "b");
     }
 
@@ -67,7 +67,7 @@ class StagingDirectoryTest {
     @Test
     @EnabledOnOs(OS.WINDOWS)
     void brieflyBlockedFileIsDeleted() {
-        HeldFile file = HeldFile.of(blocked);
+        var file = HeldFile.of(blocked);
         CompletableFuture.runAsync(file::close, CompletableFuture.delayedExecutor(300, TimeUnit.MILLISECONDS));
 
         staging.close();

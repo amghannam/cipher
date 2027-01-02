@@ -25,7 +25,7 @@ public final class StrengthMeter extends HBox {
         segments = IntStream.range(0, PassphraseStrength.values().length)
                 .mapToObj(_ -> new Region())
                 .toArray(Region[]::new);
-        for (Region segment : segments) {
+        for (var segment : segments) {
             segment.getStyleClass().add("strength-segment");
             HBox.setHgrow(segment, Priority.ALWAYS);
         }

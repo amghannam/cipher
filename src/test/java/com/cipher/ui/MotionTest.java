@@ -43,7 +43,7 @@ class MotionTest {
     @Test
     void enteringNodeEndsOpaqueAndInPlace() throws Exception {
         Node node = FxToolkit.call(() -> {
-            Node entering = show(new Region(), Motion::enter);
+            var entering = show(new Region(), Motion::enter);
             assertEquals(0, entering.getOpacity()); // Checked here because the next frame may already brighten it.
             return entering;
         });
@@ -55,7 +55,7 @@ class MotionTest {
 
     @Test
     void shakenNodeReturnsToItsPlace() throws Exception {
-        Node node = FxToolkit.call(() -> show(new Region(), Motion::shake));
+        var node = FxToolkit.call(() -> show(new Region(), Motion::shake));
 
         FxToolkit.await(() -> node.translateXProperty().map(offset -> offset.doubleValue() != 0));
         FxToolkit.await(() -> node.translateXProperty().map(offset -> offset.doubleValue() == 0));

@@ -102,7 +102,7 @@ public final class DropZone extends Button {
     }
 
     private void receiveFiles(DragEvent event) {
-        List<Path> paths = event.getDragboard().getFiles().stream().map(File::toPath).toList();
+        var paths = event.getDragboard().getFiles().stream().map(File::toPath).toList();
         event.setDropCompleted(!paths.isEmpty());
         event.consume();
 

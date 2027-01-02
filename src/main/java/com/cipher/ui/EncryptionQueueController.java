@@ -1,6 +1,5 @@
 package com.cipher.ui;
 
-import com.cipher.operation.FailureDescription;
 import com.cipher.service.SourceScanner;
 import com.cipher.ui.control.DropZone;
 import java.nio.file.Path;
@@ -175,23 +174,32 @@ public final class EncryptionQueueController {
 
     private void refresh() {
         QueueRow.Totals measured = queue.totals();
+        showTotals(measured);
+        showSpecialItems(measured.skippedLinks());
+        table.sort(); // Keeps the order that the user selected, now that sizes may have changed.
+        table.refresh();
+        clearButton.setDisable(table.getItems().isEmpty());
+        changeListener.run();
+    }
 
+    private void showTotals(QueueRow.Totals measured) {
         int count = table.getItems().size();
         title.setText(String.format(
                 "ENCRYPTION QUEUE / %02d %s", count, DisplayFormat.plural(count, "item").toUpperCase(Locale.ROOT)));
         totals.setText("Total input   " + DisplayFormat.bytes(measured.bytes()) + " in "
                 + DisplayFormat.count(measured.files(), "file"));
+    }
+
+    /**
+     * Points out items that are not encrypted like ordinary files.
+     */
+    private void showSpecialItems(int skippedLinks) {
         long containers = table.getItems().stream().filter(row -> row.item().isContainer()).count();
-        if (measured.skippedLinks() > 0) {
-            showNotice(DisplayFormat.count(measured.skippedLinks(), "link") + " will be left out");
+        if (skippedLinks > 0) {
+            showNotice(DisplayFormat.count(skippedLinks, "link") + " will be left out");
         } else if (containers > 0) {
             showNotice(DisplayFormat.count(containers, "container") + " will be encrypted again");
         }
-
-        table.sort(); // Keeps the order that the user selected, now that sizes may have changed.
-        table.refresh();
-        clearButton.setDisable(table.getItems().isEmpty());
-        changeListener.run();
     }
 
     private void showNotice(String text) {
@@ -222,14 +230,17 @@ public final class EncryptionQueueController {
                 return;
             }
 
-            Optional<FailureDescription> failure = row.failure();
-            var location = row.item().path().toString();
-            setTooltip(new Tooltip(failure
-                    .map(reason -> reason.summary() + " " + reason.advice() + "\n" + reason.path().orElse(location))
-                    .orElse(location)));
-            if (failure.isPresent()) {
+            setTooltip(new Tooltip(describe(row)));
+            if (row.failure().isPresent()) {
                 getStyleClass().add(UNAVAILABLE_STYLE);
             }
+        }
+
+        private static String describe(QueueRow row) {
+            var location = row.item().path().toString();
+            return row.failure()
+                    .map(reason -> reason.summary() + " " + reason.advice() + "\n" + reason.path().orElse(location))
+                    .orElse(location);
         }
     }
 }

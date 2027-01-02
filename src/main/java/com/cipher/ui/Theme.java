@@ -2,6 +2,7 @@ package com.cipher.ui;
 
 import java.util.List;
 import javafx.application.ColorScheme;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 
 /**
@@ -24,5 +25,15 @@ public final class Theme {
     public static void apply(Scene scene, List<String> styleSheets) {
         styleSheets.add(Theme.class.getResource(STYLE_SHEET).toExternalForm());
         scene.getPreferences().setColorScheme(ColorScheme.DARK);
+    }
+
+    /**
+     * Applies the styles of a view at once. Until then, the contents of scroll panes are not attached to the view and
+     * cannot receive focus.
+     *
+     * @param view the view, which must be part of a scene
+     */
+    public static void makeFocusable(Node view) {
+        view.applyCss();
     }
 }

@@ -43,12 +43,7 @@ public final class PassphraseField extends InputField {
         addWarning(capsLockWarning);
         addWarning(characterWarning);
         getStyleClass().add("passphrase-field");
-
-        input.addEventHandler(KeyEvent.KEY_PRESSED, _ -> updateCapsLockWarning());
-        input.addEventHandler(KeyEvent.KEY_RELEASED, _ -> updateCapsLockWarning());
-        input.focusedProperty().addListener(_ -> updateCapsLockWarning());
-        input.focusedProperty().addListener(_ -> updateCharacterWarning());
-        addEditListener(_ -> updateCharacterWarning());
+        observeInput();
     }
 
     /**
@@ -110,6 +105,14 @@ public final class PassphraseField extends InputField {
      */
     public void setOnSubmit(Runnable action) {
         input.setOnAction(_ -> action.run());
+    }
+
+    private void observeInput() {
+        input.addEventHandler(KeyEvent.KEY_PRESSED, _ -> updateCapsLockWarning());
+        input.addEventHandler(KeyEvent.KEY_RELEASED, _ -> updateCapsLockWarning());
+        input.focusedProperty().addListener(_ -> updateCapsLockWarning());
+        input.focusedProperty().addListener(_ -> updateCharacterWarning());
+        addEditListener(_ -> updateCharacterWarning());
     }
 
     private void addWarning(Label warning) {

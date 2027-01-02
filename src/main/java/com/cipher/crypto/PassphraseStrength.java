@@ -49,8 +49,8 @@ public enum PassphraseStrength {
      * @return the highest rating whose threshold is met
      */
     static PassphraseStrength fromBits(double bits) {
-        PassphraseStrength result = WEAK;
-        for (PassphraseStrength candidate : values()) {
+        var result = WEAK;
+        for (var candidate : values()) {
             if (bits >= candidate.minimumBits) {
                 result = candidate;
             }

@@ -91,7 +91,7 @@ class ContainerHeaderCodecTest {
     private static byte[] withValidChecksum(byte[] encoded) {
         var checksum = new CRC32();
         checksum.update(encoded, 0, CHECKSUM_OFFSET);
-        byte[] result = encoded.clone();
+        var result = encoded.clone();
         ByteBuffer.wrap(result).putInt(CHECKSUM_OFFSET, (int) checksum.getValue());
         return result;
     }

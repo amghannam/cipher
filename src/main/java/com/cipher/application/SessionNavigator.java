@@ -139,9 +139,13 @@ final class SessionNavigator {
         LoginController login = view.getController();
         scene.setRoot(view.getRoot());
         login.focusKeypad();
+        prepareApplication();
+        return login;
+    }
+
+    private void prepareApplication() {
         mainView = new MainView(components.viewLoader(), scene.getWidth(), scene.getHeight());
         mainView.prepare();
-        return login;
     }
 
     private void showApplication() {
@@ -150,10 +154,13 @@ final class SessionNavigator {
         shell.installShortcuts(scene);
         shell.show(Screen.ENCRYPT);
         scene.setRoot(mainView.release());
-        scene.getRoot().applyCss(); // Attaches the contents of scroll panes, which cannot receive focus before.
+        Theme.makeFocusable(scene.getRoot());
         Motion.fadeIn(scene.getRoot());
         LOGGER.info("Signed in");
+        openRequestedContainer(shell);
+    }
 
+    private void openRequestedContainer(ShellController shell) {
         if (requestedContainer != null) {
             shell.openContainer(requestedContainer);
             requestedContainer = null;

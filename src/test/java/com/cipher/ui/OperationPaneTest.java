@@ -39,7 +39,7 @@ class OperationPaneTest {
         var status = (Label) find(pane, "#status");
         FxToolkit.await(() -> status.textProperty().map("This folder no longer exists."::equals));
 
-        String details = ((Label) find(pane, "#details")).getText();
+        var details = ((Label) find(pane, "#details")).getText();
         assertTrue(details.contains("deleted") && details.contains(deleted.toString()), details);
         assertFalse(find(pane, "#openButton").isVisible());
     }

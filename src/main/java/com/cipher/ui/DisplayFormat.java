@@ -151,7 +151,7 @@ public final class DisplayFormat {
      * @return minutes and seconds, rounded up so that zero appears only at the end
      */
     public static String countdown(Duration remaining) {
-        Duration rounded = remaining.plusSeconds(1).minusNanos(1);
+        var rounded = remaining.plusSeconds(1).minusNanos(1);
         return String.format(Locale.US, "%02d:%02d", rounded.toMinutes(), rounded.toSecondsPart());
     }
 
