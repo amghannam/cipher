@@ -39,7 +39,6 @@ public final class StartupPane extends BorderPane {
     private static final Phase DISMISS = new Phase(0, 300, Interpolator.EASE_IN); // Follows the introduction.
     private static final Phase EXPAND = new Phase(0, 800, Interpolator.ofSpline(0.6, 0, 0.2, 1));
 
-    private static final double OUTLINE_LENGTH = 425; // Slightly more than the perimeter of the ring.
     private static final double KEY_DISTANCE = 45;
     private static final double FLASH_WIDTH = 5;
     private static final double MARK_SCALE = 2.1;
@@ -89,8 +88,8 @@ public final class StartupPane extends BorderPane {
         ApplicationInfo.NAME.chars().mapToObj(Character::toString).forEach(this::addLetter);
         ring.setContent(EmblemPart.RING.outline());
         key.setContent(EmblemPart.KEY.outline());
-        outline.getStrokeDashArray().setAll(OUTLINE_LENGTH);
-        outline.setStrokeDashOffset(OUTLINE_LENGTH);
+        outline.getStrokeDashArray().setAll(EmblemPart.RING_PERIMETER);
+        outline.setStrokeDashOffset(EmblemPart.RING_PERIMETER);
         mark.setScaleX(MARK_SCALE);
         mark.setScaleY(MARK_SCALE);
         mark.setTranslateY(MARK_OFFSET);
@@ -142,7 +141,7 @@ public final class StartupPane extends BorderPane {
 
     private Stream<KeyFrame> drawMark() {
         return join(
-                TRACE.change(outline.strokeDashOffsetProperty(), OUTLINE_LENGTH, 0),
+                TRACE.change(outline.strokeDashOffsetProperty(), EmblemPart.RING_PERIMETER, 0),
                 FILL.change(ring.opacityProperty(), 0, 1),
                 INSERT_KEY.change(key.opacityProperty(), 0, 1),
                 INSERT_KEY.change(key.translateXProperty(), KEY_DISTANCE, 0),

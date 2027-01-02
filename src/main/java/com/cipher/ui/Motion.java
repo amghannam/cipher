@@ -1,5 +1,6 @@
 package com.cipher.ui;
 
+import com.cipher.ui.control.EmblemLight;
 import javafx.animation.Animation;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
@@ -22,11 +23,11 @@ public final class Motion {
     private static final Duration REVEAL = Duration.millis(320);
     private static final Duration FADE_OUT = Duration.millis(450);
     private static final Duration ENTRANCE = Duration.millis(750);
-    private static final Duration HALF_BREATH = Duration.seconds(3);
+    private static final Duration CIRCUIT_DELAY = Duration.seconds(3);
+    private static final Duration CIRCUIT = Duration.seconds(1.6);
+    private static final Duration CIRCUIT_INTERVAL = Duration.seconds(15);
     private static final Duration HALF_BLINK = Duration.millis(530);
     private static final double ENTRANCE_OFFSET = 28;
-    private static final double EXHALED_OPACITY = 0.2;
-    private static final double AMBIENT_FRAME_RATE = 5; // Enough for a slow change between similar colors.
     private static final double SHAKE_OFFSET = 9;
 
     private Motion() {
@@ -85,23 +86,25 @@ public final class Motion {
     }
 
     /**
-     * Slowly dims and brightens a decorative node for as long as its window is showing.
+     * Sends a light around the emblem at regular intervals for as long as its window is showing. Nothing has to be
+     * drawn in between, so the animation can use the full frame rate without straining the processor. The first round
+     * waits until the login screen has settled and the main view has been prepared, because neither would leave enough
+     * time for a smooth movement.
      *
-     * @param node the node
+     * @param light the light, which stays invisible if motion is reduced
      */
-    static void breathe(Node node) {
+    static void circle(EmblemLight light) {
         if (isReduced()) {
             return;
         }
 
-        var breath = new Timeline(AMBIENT_FRAME_RATE,
-                new KeyFrame(Duration.ZERO, new KeyValue(node.opacityProperty(), 1, Interpolator.EASE_BOTH)),
-                new KeyFrame(HALF_BREATH,
-                        new KeyValue(node.opacityProperty(), EXHALED_OPACITY, Interpolator.EASE_BOTH)));
-        breath.setAutoReverse(true);
-        breath.setCycleCount(Animation.INDEFINITE);
-        node.setCache(true);
-        playWhileShowing(node, breath);
+        var circling = new Timeline(
+                new KeyFrame(CIRCUIT_DELAY, new KeyValue(light.positionProperty(), 0)),
+                new KeyFrame(CIRCUIT_DELAY.add(CIRCUIT),
+                        new KeyValue(light.positionProperty(), 1, Interpolator.EASE_BOTH)),
+                new KeyFrame(CIRCUIT_INTERVAL));
+        circling.setCycleCount(Animation.INDEFINITE);
+        playWhileShowing(light, circling);
     }
 
     /**

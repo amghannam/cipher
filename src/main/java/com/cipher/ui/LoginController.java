@@ -2,6 +2,7 @@ package com.cipher.ui;
 
 import com.cipher.access.AccessCode;
 import com.cipher.access.LoginGuard;
+import com.cipher.ui.control.EmblemLight;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
 import java.util.regex.Pattern;
@@ -45,7 +46,7 @@ public final class LoginController {
     @FXML
     private Parent root;
     @FXML
-    private Node emblem;
+    private EmblemLight light;
     @FXML
     private Node content;
     @FXML
@@ -105,7 +106,7 @@ public final class LoginController {
     @FXML
     private void initialize() {
         countdown.setCycleCount(Animation.INDEFINITE);
-        Motion.breathe(emblem);
+        Motion.circle(light);
         Motion.enter(content);
         Motion.blink(display, CURSOR);
         awaitCode();

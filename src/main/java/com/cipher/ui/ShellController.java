@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -16,6 +17,7 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
+import javafx.scene.layout.Pane;
 
 /**
  * Controls the main window: navigation, the status bar, and keyboard shortcuts.
@@ -27,8 +29,9 @@ public final class ShellController {
     private static final double ENTRANCE_OFFSET = 36;
 
     private final InterfaceContext context;
+    private final ViewLoader loader;
     private final SoundPlayer sounds;
-    private final Map<Screen, Node> views = new EnumMap<>(Screen.class);
+    private final Map<Screen, FXMLLoader> views = new EnumMap<>(Screen.class);
     private final Map<Screen, ToggleButton> buttons = new EnumMap<>(Screen.class);
     private Screen current;
     private Runnable signOutHandler = () -> {
@@ -47,17 +50,7 @@ public final class ShellController {
     @FXML
     private Button signOutButton;
     @FXML
-    private Node encryptView;
-    @FXML
-    private Node decryptView;
-    @FXML
-    private Node inspectView;
-    @FXML
-    private Node activityView;
-    @FXML
-    private Node settingsView;
-    @FXML
-    private DecryptController decryptViewController;
+    private Pane content;
     @FXML
     private StatusBar statusBar;
 
@@ -65,10 +58,12 @@ public final class ShellController {
      * Creates the controller.
      *
      * @param context the shared collaborators
+     * @param loader  the loader for the screens
      * @param sounds  the player for the sign-out sound
      */
-    public ShellController(InterfaceContext context, SoundPlayer sounds) {
+    public ShellController(InterfaceContext context, ViewLoader loader, SoundPlayer sounds) {
         this.context = context;
+        this.loader = loader;
         this.sounds = sounds;
     }
 
@@ -82,16 +77,29 @@ public final class ShellController {
     }
 
     /**
-     * Shows a screen.
+     * Creates a screen in advance, so that it appears without a delay. All prepared screens are visible until one of
+     * them is shown, because JavaFX does not apply styles to hidden ones.
+     *
+     * @param screen the screen
+     */
+    public void prepare(Screen screen) {
+        views.computeIfAbsent(screen, this::create);
+    }
+
+    /**
+     * Shows a screen, which is created first if necessary.
      *
      * @param screen the screen
      */
     public void show(Screen screen) {
+        prepare(screen);
         if (screen != current) {
             // Screens arrive from the side on which their navigation button is.
             boolean isForward = current == null || screen.compareTo(current) > 0;
-            views.values().forEach(view -> view.setVisible(view == views.get(screen)));
-            Motion.slideIn(views.get(screen), isForward ? ENTRANCE_OFFSET : -ENTRANCE_OFFSET, 0);
+            views.forEach((other, view) -> view.<Node>getRoot().setVisible(other == screen));
+            Node root = views.get(screen).getRoot();
+            root.applyCss(); // Attaches the contents of scroll panes, which cannot receive focus before.
+            Motion.slideIn(root, isForward ? ENTRANCE_OFFSET : -ENTRANCE_OFFSET, 0);
             current = screen;
         }
 
@@ -105,7 +113,7 @@ public final class ShellController {
      */
     public void openContainer(Path container) {
         show(Screen.DECRYPT);
-        decryptViewController.open(container);
+        views.get(Screen.DECRYPT).<DecryptController>getController().open(container);
     }
 
     /**
@@ -126,14 +134,11 @@ public final class ShellController {
 
     @FXML
     private void initialize() {
-        views.putAll(Map.of(Screen.ENCRYPT, encryptView, Screen.DECRYPT, decryptView, Screen.INSPECT, inspectView,
-                Screen.ACTIVITY, activityView, Screen.SETTINGS, settingsView));
         buttons.putAll(Map.of(Screen.ENCRYPT, encryptButton, Screen.DECRYPT, decryptButton,
                 Screen.INSPECT, inspectButton, Screen.ACTIVITY, activityButton, Screen.SETTINGS, settingsButton));
         buttons.forEach((screen, button) -> button.setOnAction(_ -> show(screen)));
         context.operations().activeProperty().subscribe(this::showStatus);
         signOutButton.disableProperty().bind(context.operations().busyProperty());
-        show(Screen.ENCRYPT);
     }
 
     @FXML
@@ -145,6 +150,12 @@ public final class ShellController {
     private void signOut() {
         sounds.play(SoundCue.SIGNED_OUT);
         signOutHandler.run();
+    }
+
+    private FXMLLoader create(Screen screen) {
+        FXMLLoader view = loader.load(screen.view());
+        content.getChildren().add(view.getRoot());
+        return view;
     }
 
     private void showStatus(ActiveOperation active) {

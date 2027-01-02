@@ -40,6 +40,7 @@ import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.input.Clipboard;
+import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 import org.junit.jupiter.api.AfterEach;
@@ -575,11 +576,10 @@ class UserInterfaceIntegrationTest {
 
     private void decryptThroughInterface(Path container) throws Exception {
         FXMLLoader shell = load("/fxml/main.fxml");
-        FXMLLoader view = FxToolkit.call(() -> {
+        Parent decryptView = FxToolkit.call(() -> {
             shell.<ShellController>getController().openContainer(container);
-            return shell;
+            return (Parent) ((Pane) shell.getNamespace().get("content")).getChildren().getFirst();
         });
-        Parent decryptView = FxToolkit.call(() -> (Parent) view.getNamespace().get("decryptView"));
         FxToolkit.run(() -> ((TextField) decryptView.lookup(".password-field")).setText(PASSPHRASE));
         performOperation((Button) FxToolkit.call(() -> decryptView.lookup(".primary-button")));
     }

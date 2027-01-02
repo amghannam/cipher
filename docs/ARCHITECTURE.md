@@ -54,7 +54,8 @@ Responsibilities within `ui` are divided as follows:
   the file browser and the `SelectionPane` interface with all dialogs for selecting items.
 - `LatestQuery` discards outdated results when the user selects something else in the meantime.
 - `Theme`, `StatusBar`, and `ApplicationInfo` define the appearance, the bar at the bottom, and the names that all
-  windows show. `EmblemPart` contains the only copy of the emblem.
+  windows show. `EmblemPart` contains the only copy of the emblem. `EmblemLight` is the light that circles it on the
+  login screen.
 - `NewPassphraseController` handles the passphrase for a new container, whether entered or generated.
   `PassphraseClipboard` copies generated ones, and removes them from the system clipboard again.
 - The file browser consists of `FileBrowserPane` for navigation and selection, `EntryTable` for the contents,
@@ -77,7 +78,11 @@ Responsibilities within `ui` are divided as follows:
 2. `LoginController` collects the digits, and `AccessCode` checks them. `LoginGuard` counts failures and locks
    the keypad for 30 minutes after the third one. Shortcuts of the main window are not registered before access is
    granted, and a container passed on the command line waits until then.
-3. Signing out removes a copied passphrase from the clipboard, closes the components, and starts again at step 1.
+3. Meanwhile, `MainView` prepares the application out of sight. It creates one screen after another and handles input in
+   between, because creating all of them at once would freeze the window for about half a second. The result is not part
+   of the window until access is granted. If the user is faster, `ShellController` creates missing screens when they are
+   opened.
+4. Signing out removes a copied passphrase from the clipboard, closes the components, and starts again at step 1.
    Results that arrive after that, such as a list of contents, are not shown. Signing out is disabled while an
    operation is running.
 
@@ -202,6 +207,8 @@ original reason is kept. `OperationRunner` passes it on as a `LeftoverOutput`, a
 | Own file browser instead of the system dialog               | An application cannot change the theme of the system dialog.                            |
 | New components for every session                            | Nothing has to be reset on sign-out, so no state can be forgotten.                      |
 | Motion only in `Motion`, `StartupPane`, and the style sheet | Keeps animations restrained, and ensures that all of them honor reduced motion.         |
+| Light on the login screen rests between its rounds          | A fade between dark colors steps visibly, and constant motion strains the processor.    |
+| Main view prepared in steps on the JavaFX thread            | Signing in takes no noticeable time, and no other thread touches the interface.         |
 | Audio line open but stopped                                 | Opening the first line is slow, and a playing one could keep the system awake.          |
 | Session-only activity history                               | A persistent list of protected files would itself be sensitive.                         |
 | Separate decryption script in Python                        | Files stay accessible without CIPHER, and a second decoder confirms the specification.  |

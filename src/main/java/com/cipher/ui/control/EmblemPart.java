@@ -1,5 +1,8 @@
 package com.cipher.ui.control;
 
+import javafx.geometry.BoundingBox;
+import javafx.geometry.Bounds;
+
 /**
  * The parts of the emblem, drawn in an area of 100 by 100 units.
  */
@@ -20,6 +23,16 @@ public enum EmblemPart {
      * The ring with its key.
      */
     ALL(RING.outline + " " + KEY.outline);
+
+    /**
+     * The length of the outline of the ring, rounded up.
+     */
+    public static final double RING_PERIMETER = 425;
+
+    /**
+     * The area that the ring covers.
+     */
+    static final Bounds RING_BOUNDS = new BoundingBox(11.9, 6, 76.2, 88);
 
     private final String outline;
 

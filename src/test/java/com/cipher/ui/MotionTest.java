@@ -2,6 +2,7 @@ package com.cipher.ui;
 
 import com.cipher.FxToolkit;
 import com.cipher.FxToolkitExtension;
+import com.cipher.ui.control.EmblemLight;
 import java.lang.ref.WeakReference;
 import java.util.function.Consumer;
 import javafx.scene.Node;
@@ -62,8 +63,8 @@ class MotionTest {
 
     @Test
     void ambientAnimationDoesNotKeepRemovedViewInMemory() throws Exception {
-        var removed = new WeakReference<Node>(FxToolkit.call(() -> show(new Region(), Motion::breathe)));
-        FxToolkit.await(() -> removed.get().opacityProperty().map(opacity -> opacity.doubleValue() < 1));
+        var removed = new WeakReference<>(FxToolkit.call(() -> show(new EmblemLight(), Motion::circle)));
+        FxToolkit.await(() -> removed.get().positionProperty().map(position -> position.doubleValue() > 0));
 
         FxToolkit.run(() -> stage.getScene().setRoot(new Pane()));
         for (int i = 0; i < COLLECTION_ATTEMPTS && removed.get() != null; i++) {
@@ -74,7 +75,7 @@ class MotionTest {
         assertNull(removed.get());
     }
 
-    private Node show(Node node, Consumer<Node> motion) {
+    private <T extends Node> T show(T node, Consumer<? super T> motion) {
         motion.accept(node);
         ((Pane) stage.getScene().getRoot()).getChildren().add(node);
         return node;

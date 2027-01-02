@@ -71,7 +71,7 @@ final class CompositionRoot {
         context = new InterfaceContext(operations, settings, new Dialogs(stage));
         controllers = Map.ofEntries(
                 entry(LoginController.class, () -> new LoginController(loginGuard, sounds)),
-                entry(ShellController.class, () -> new ShellController(context, sounds)),
+                entry(ShellController.class, () -> new ShellController(context, viewLoader(), sounds)),
                 entry(EncryptController.class, () -> new EncryptController(context, encryptionService)),
                 entry(EncryptionQueueController.class, () -> new EncryptionQueueController(context, scanner)),
                 entry(NewPassphraseController.class,

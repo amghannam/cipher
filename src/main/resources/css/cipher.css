@@ -245,10 +245,18 @@
     -fx-background-color: -cipher-background;
 }
 
-.login-emblem {
-    -fx-background-color: #20261f;
+.login-emblem, .login-light {
     -fx-max-width: 640px;
     -fx-max-height: 740px;
+}
+
+.login-emblem {
+    -fx-background-color: #20261f;
+}
+
+.login-light .light {
+    -fx-fill: transparent;
+    -fx-stroke: -cipher-amber-dim;
 }
 
 .login-content {

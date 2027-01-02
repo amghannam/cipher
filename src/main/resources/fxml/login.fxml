@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import com.cipher.ui.control.Emblem?>
+<?import com.cipher.ui.control.EmblemLight?>
 <?import com.cipher.ui.control.StatusLabel?>
 <?import com.cipher.ui.StatusBar?>
 <?import javafx.geometry.Insets?>
@@ -18,7 +19,8 @@
             focusTraversable="true" onKeyTyped="#typeDigit" onKeyPressed="#pressKey">
     <center>
         <StackPane>
-            <Emblem fx:id="emblem" part="RING" styleClass="login-emblem"/>
+            <Emblem part="RING" styleClass="login-emblem" cache="true"/>
+            <EmblemLight fx:id="light" styleClass="login-light"/>
             <VBox fx:id="content" styleClass="login-content">
                 <HBox styleClass="login-brand">
                     <Emblem part="ALL" styleClass="brand-mark"/>

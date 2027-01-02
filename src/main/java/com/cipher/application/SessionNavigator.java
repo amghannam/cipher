@@ -4,6 +4,7 @@ import com.cipher.ui.AudioDevice;
 import com.cipher.ui.InterfaceContext;
 import com.cipher.ui.LoginController;
 import com.cipher.ui.Motion;
+import com.cipher.ui.Screen;
 import com.cipher.ui.ShellController;
 import com.cipher.ui.StartupPane;
 import com.cipher.ui.Theme;
@@ -28,7 +29,6 @@ final class SessionNavigator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionNavigator.class);
     private static final String LOGIN_VIEW = "/fxml/login.fxml";
-    private static final String MAIN_VIEW = "/fxml/main.fxml";
     private static final Color BACKGROUND = Color.web("#111411"); // Visible while a view fades in.
     private static final double PREFERRED_WIDTH = 1180;
     private static final double PREFERRED_HEIGHT = 800;
@@ -38,6 +38,7 @@ final class SessionNavigator {
     private final AudioDevice audioDevice = new AudioDevice();
     private final Scene scene = new Scene(new Pane(), PREFERRED_WIDTH, PREFERRED_HEIGHT, BACKGROUND);
     private volatile CompositionRoot components; // The shutdown hook reads this field on its own thread.
+    private MainView mainView;
     private Path requestedContainer;
 
     /**
@@ -138,15 +139,17 @@ final class SessionNavigator {
         LoginController login = view.getController();
         scene.setRoot(view.getRoot());
         login.focusKeypad();
+        mainView = new MainView(components.viewLoader(), scene.getWidth(), scene.getHeight());
+        mainView.prepare();
         return login;
     }
 
     private void showApplication() {
-        FXMLLoader view = components.viewLoader().load(MAIN_VIEW);
-        ShellController shell = view.getController();
+        ShellController shell = mainView.shell();
         shell.setOnSignOut(this::signOut);
         shell.installShortcuts(scene);
-        scene.setRoot(view.getRoot());
+        shell.show(Screen.ENCRYPT);
+        scene.setRoot(mainView.release());
         scene.getRoot().applyCss(); // Attaches the contents of scroll panes, which cannot receive focus before.
         Motion.fadeIn(scene.getRoot());
         LOGGER.info("Signed in");

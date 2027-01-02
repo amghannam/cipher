@@ -66,13 +66,7 @@
         </HBox>
     </top>
     <center>
-        <StackPane>
-            <fx:include fx:id="encryptView" source="encrypt.fxml"/>
-            <fx:include fx:id="decryptView" source="decrypt.fxml"/>
-            <fx:include fx:id="inspectView" source="inspect.fxml"/>
-            <fx:include fx:id="activityView" source="activity.fxml"/>
-            <fx:include fx:id="settingsView" source="settings.fxml"/>
-        </StackPane>
+        <StackPane fx:id="content"/>
     </center>
     <bottom>
         <StatusBar fx:id="statusBar"/>
