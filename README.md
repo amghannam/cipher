@@ -61,8 +61,8 @@ while an operation is running.
 
 CIPHER stops displaying a generated passphrase when the container has been created, and when you edit it, reset the
 screen, or sign out. It cannot be displayed again. Use **Copy** to paste it into a password manager. The clipboard is
-cleared
-after 60 seconds, and when you sign out or exit, unless you have copied something else since.
+cleared after 60 seconds, and when you sign out or exit, unless you have copied something else since. You can copy the
+passphrase again until encryption starts.
 
 **Reset** empties the passphrase fields and suggests the name and destination again. It keeps the queue, which has its
 own **Clear** button.

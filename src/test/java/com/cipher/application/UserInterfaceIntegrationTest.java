@@ -135,6 +135,8 @@ class UserInterfaceIntegrationTest {
             String displayed = generatedPassphrase(view).getText();
             assertEquals(displayed, passphraseInputs(view).getFirst().getText());
             assertEquals(displayed, Clipboard.getSystemClipboard().getString());
+            assertEquals("Copied to the clipboard for 60 seconds. You can copy it again until encryption starts.",
+                    ((Label) generatedPassphrase(view).getParent().lookup("#notice")).getText());
         });
     }
 

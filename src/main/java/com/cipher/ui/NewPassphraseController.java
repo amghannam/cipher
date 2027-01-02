@@ -22,8 +22,9 @@ public final class NewPassphraseController {
 
     private static final String DISPLAY_NOTICE =
             "Shown only until the container is created. Other programs can read what you copy.";
-    private static final String COPY_NOTICE = "Copied. The clipboard is cleared after "
-            + (int) PassphraseClipboard.LIFETIME.toSeconds() + " seconds, or when you sign out or exit.";
+    private static final String COPY_NOTICE = "Copied to the clipboard for "
+            + (int) PassphraseClipboard.LIFETIME.toSeconds() + " seconds. "
+            + "You can copy it again until encryption starts.";
 
     private final PassphraseGenerator generator;
     private final PassphraseClipboard clipboard;
