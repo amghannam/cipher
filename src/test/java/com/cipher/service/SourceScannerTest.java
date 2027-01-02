@@ -1,5 +1,6 @@
 package com.cipher.service;
 
+import com.cipher.container.EntryPath;
 import com.cipher.exception.FileProblem;
 import com.cipher.exception.FileProcessingException;
 import com.cipher.operation.CancellationToken;
@@ -64,8 +65,22 @@ class SourceScannerTest {
     }
 
     @Test
+    void numberedNameMustNotBecomeTooLong() throws IOException {
+        var name = "n".repeat(EntryPath.MAXIMUM_NAME_LENGTH);
+        List<Path> sameNames =
+                List.of(Files.createFile(selected.resolve(name)), Files.createFile(outside.resolve(name)));
+
+        var failure = assertThrows(
+                FileProcessingException.class, () -> scanner.scan(sameNames, new CancellationToken()));
+
+        assertEquals(FileProblem.UNSUPPORTED_NAME, failure.problem());
+    }
+
+    @Test
     void driveRootIsRejected() {
-        assertThrows(FileProcessingException.class, () -> scan(root.getRoot()));
+        var failure = assertThrows(FileProcessingException.class, () -> scan(root.getRoot()));
+
+        assertEquals(FileProblem.WHOLE_DRIVE, failure.problem());
     }
 
     private void assertOnlyRegularFileIsFound(int skippedLinks) {

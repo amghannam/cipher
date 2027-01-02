@@ -78,12 +78,7 @@ public final class EncryptController {
 
     @FXML
     private void encrypt() {
-        var output = directoryField.directory().orElseThrow().resolve(ContainerName.toFilename(nameField.getText()));
-        boolean exists = Files.exists(output);
-        if (!exists || confirmReplacement(output)) {
-            start(new EncryptionRequest(
-                    queueController.paths(), output, passphraseController.copyPassphrase(), exists));
-        }
+        form.startIfReady(this::startEncryption);
     }
 
     @FXML
@@ -94,6 +89,15 @@ public final class EncryptController {
         suggestOutput(); // The default destination may have changed since the last suggestion.
         operationPane.hide();
         passphraseController.focusInput();
+    }
+
+    private void startEncryption() {
+        var output = directoryField.directory().orElseThrow().resolve(ContainerName.toFilename(nameField.getText()));
+        boolean exists = Files.exists(output);
+        if (!exists || confirmReplacement(output)) {
+            start(new EncryptionRequest(
+                    queueController.paths(), output, passphraseController.copyPassphrase(), exists));
+        }
     }
 
     private boolean confirmReplacement(Path output) {
@@ -129,6 +133,10 @@ public final class EncryptController {
     }
 
     private Optional<String> nameBlocker() {
+        if (ContainerName.isTooLong(nameField.getText())) {
+            return Optional.of("Shorten the container name.");
+        }
+
         return ContainerName.isValid(nameField.getText())
                 ? Optional.empty()
                 : Optional.of("Enter a valid container name.");

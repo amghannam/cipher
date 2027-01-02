@@ -21,6 +21,9 @@ public final class ContainerName {
     /**
      * Suggests a name without an extension for a container.
      *
+     * <p>An item that is named like a container itself gets a numbered name, because the new container would otherwise
+     * have to replace it.
+     *
      * @param sources the files and directories to encrypt
      * @return the name, or an empty string if nothing is selected
      */
@@ -35,6 +38,10 @@ public final class ContainerName {
         }
 
         var filename = first.getFileName().toString();
+        if (hasContainerExtension(filename)) {
+            return FilenameParts.of(NumberedName.forFile(filename, filename::equals)).stem();
+        }
+
         return Files.isDirectory(first) ? filename : FilenameParts.of(filename).stem();
     }
 
@@ -46,6 +53,16 @@ public final class ContainerName {
      */
     public static boolean isValid(String name) {
         return !name.isBlank() && EntryPath.isSafeName(toFilename(name));
+    }
+
+    /**
+     * Returns whether a name that the user entered exceeds the length that filesystems support.
+     *
+     * @param name the name, with or without the extension of containers
+     * @return {@code true} if it has to be shortened
+     */
+    public static boolean isTooLong(String name) {
+        return toFilename(name).length() > EntryPath.MAXIMUM_NAME_LENGTH;
     }
 
     /**

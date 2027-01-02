@@ -147,6 +147,8 @@ class FileBrowserPaneTest {
 
         createFolder("bad/name");
         assertEquals("Enter a valid folder name", shownStatus());
+        createFolder("n".repeat(300));
+        assertEquals("Enter a valid folder name", shownStatus());
         createFolder("z folder");
         assertEquals("This name is already in use", shownStatus());
         createFolder("Created");

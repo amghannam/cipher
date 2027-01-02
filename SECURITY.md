@@ -22,7 +22,10 @@ example on a lost drive, in cloud storage, or in transit:
 
 - **A compromised computer.** Malware, keyloggers, or other users with administrator rights can read the passphrase and
   the files while they are in use.
-- **Weak passphrases.** Someone with the container can guess passphrases offline without any limit on attempts.
+- **Weak passphrases.** Someone with the container can guess passphrases offline without any limit on attempts. CIPHER
+  rejects passphrases with fewer than 12 characters, and those that are little more than repetitions, sequences,
+  neighboring keys, or very common words. It rates other weak ones but accepts them, and it cannot recognize names,
+  dates, or quotations.
 - **Metadata of the container.** Its name, approximate content size, creation time, and use of CIPHER are visible.
 - **The original files.** Encryption leaves them in place, and CIPHER does not provide secure deletion. Deleted files
   may be recoverable, particularly from solid-state drives.
@@ -32,6 +35,8 @@ example on a lost drive, in cloud storage, or in transit:
   the user account can end it by deleting `login.json` or setting the system clock forward. Containers can be opened by
   anyone with the file and its passphrase.
 - **Identity of the sender.** Anyone who knows the passphrase can create a container.
+- **Harmful contents.** CIPHER never opens or runs what it restores, but it does not check for malware either. Treat
+  files from others as you would treat any download.
 
 ## Cryptographic Design
 
@@ -104,9 +109,10 @@ There is no recovery mechanism, master key, or backdoor. Without the passphrase,
 
 - Entry names are validated against the rules of all supported systems, and the resulting path must stay inside the
   staging folder. Duplicate names are rejected, including those that differ only in case.
+- The output never replaces a selected file, even if its path leads there through a junction or hard link.
 - Symbolic links and junctions are never followed during encryption and cannot be represented in a container.
-- Limits on entries, path lengths, manifest size, and iterations bound the resources a hostile container can consume.
-  The declared size is compared with the actual size and the free space before files are written.
+- Limits on entries, name and path lengths, manifest size, and iterations bound the resources a hostile container can
+  consume. The declared size is compared with the actual size and the free space before files are written.
 
 ## Reporting a Vulnerability
 

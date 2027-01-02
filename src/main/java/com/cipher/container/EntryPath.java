@@ -24,6 +24,11 @@ public record EntryPath(List<String> names) {
      */
     static final int MAXIMUM_LENGTH_BYTES = 8192;
 
+    /**
+     * The longest accepted name in UTF-16 code units, which is the limit of Windows.
+     */
+    public static final int MAXIMUM_NAME_LENGTH = 255;
+
     private static final char SEPARATOR = '/';
     private static final Pattern FORBIDDEN_CHARACTERS = Pattern.compile("[\\x00-\\x1F\\x7F/\\\\:*?\"<>|]");
     private static final Pattern RESERVED_NAME = Pattern.compile(
@@ -66,6 +71,7 @@ public record EntryPath(List<String> names) {
      */
     public static boolean isSafeName(String name) {
         return !name.isBlank()
+                && name.length() <= MAXIMUM_NAME_LENGTH
                 && !name.endsWith(".")
                 && !name.endsWith(" ")
                 && !FORBIDDEN_CHARACTERS.matcher(name).find()

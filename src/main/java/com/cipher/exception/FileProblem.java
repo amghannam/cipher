@@ -61,6 +61,11 @@ public enum FileProblem {
     UNSUPPORTED_FILE_TYPE("Links and special files cannot be encrypted."),
 
     /**
+     * The root of a drive or network share was selected, which has no name to store.
+     */
+    WHOLE_DRIVE("An entire drive cannot be encrypted at once."),
+
+    /**
      * The folder with the result of an earlier operation is gone.
      */
     FOLDER_MISSING("This folder no longer exists."),

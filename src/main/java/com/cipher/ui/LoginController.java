@@ -4,6 +4,7 @@ import com.cipher.access.AccessCode;
 import com.cipher.access.LoginGuard;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
+import java.util.regex.Pattern;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.PauseTransition;
@@ -30,7 +31,7 @@ public final class LoginController {
     private static final Duration CONFIRMATION_TIME = Duration.millis(450);
     private static final Duration COUNTDOWN_INTERVAL = Duration.millis(250);
     private static final String CODE_HINT = " Every seasoned agent tries the same code first.";
-    private static final int DECIMAL = 10;
+    private static final Pattern DIGIT = Pattern.compile("[0-9]");
 
     private final LoginGuard guard;
     private final SoundPlayer sounds;
@@ -120,10 +121,9 @@ public final class LoginController {
 
     @FXML
     private void typeDigit(KeyEvent event) {
-        String character = event.getCharacter();
-        int digit = character.isEmpty() ? -1 : Character.digit(character.charAt(0), DECIMAL);
-        if (digit >= 0) {
-            enter(digit);
+        String typed = event.getCharacter();
+        if (DIGIT.matcher(typed).matches()) {
+            enter(Integer.parseInt(typed));
         }
     }
 

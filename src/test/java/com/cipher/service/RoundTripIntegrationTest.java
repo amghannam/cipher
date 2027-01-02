@@ -1,6 +1,7 @@
 package com.cipher.service;
 
 import com.cipher.exception.ContainerProblem;
+import com.cipher.exception.IncorrectPassphraseException;
 import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -12,10 +13,13 @@ import java.util.Random;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RoundTripIntegrationTest {
@@ -109,6 +113,32 @@ class RoundTripIntegrationTest {
 
         assertEquals(Map.of("output", "<directory>", "output/a.txt", "a"),
                 ServiceFixture.contentsOf(fixture.decrypt().directory()));
+    }
+
+    @Test
+    void containerCanBeEncryptedAgain() throws IOException {
+        fixture.encrypt(fixture.writeSource("a.txt", "abc"));
+        Path inner = Files.move(fixture.container, fixture.sources.resolve("inner.cph"));
+
+        fixture.encrypt(inner);
+        var restored = fixture.decrypt().directory().resolve("inner.cph");
+
+        assertEquals(-1, Files.mismatch(inner, restored));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"'; DROP TABLE users; --", "${jndi:ldap://x/a}", "%s%n%x%d%s%n%x%d",
+            "../../../../etc/passwd", "<script>alert(1)</script>",
+            "& del /q C:\\* & ||", "$(whoami) `id`", "{} {} \"quoted\" \\",
+            "\u202Ereversed text", "\uD83D\uDE00 \u0436\u0639\u4E2D \u00FC\u00DF abcd"})
+    void specialCharactersInPassphraseAreOrdinaryText(String passphrase) throws IOException {
+        fixture.encryptWith(passphrase, fixture.writeSource("a.txt", "abc"));
+
+        var result = fixture.decrypt(passphrase, ServiceFixture.monitor());
+
+        assertEquals(Map.of("a.txt", "abc"), ServiceFixture.contentsOf(result.directory()));
+        assertThrows(IncorrectPassphraseException.class,
+                () -> fixture.decrypt(passphrase + " ", ServiceFixture.monitor()));
     }
 
     @Test

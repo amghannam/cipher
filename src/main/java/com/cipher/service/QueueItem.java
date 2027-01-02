@@ -16,6 +16,15 @@ public record QueueItem(Path path, boolean directory) {
      * @return the last element of the path, or the whole path for a drive root
      */
     public String name() {
-        return path.getFileName() == null ? path.toString() : path.getFileName().toString();
+        return PathText.nameOf(path);
+    }
+
+    /**
+     * Returns whether this item is already a container according to its name.
+     *
+     * @return {@code true} if it is a file with the extension of containers
+     */
+    public boolean isContainer() {
+        return !directory && ContainerName.hasContainerExtension(name());
     }
 }

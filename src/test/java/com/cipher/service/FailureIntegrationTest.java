@@ -205,6 +205,25 @@ class FailureIntegrationTest {
     }
 
     @Test
+    void outputMustNotReplaceSourceUnderAnotherPath() throws IOException {
+        Files.createLink(fixture.container, source);
+
+        assertProblem(FileProblem.OUTPUT_IS_SOURCE,
+                () -> fixture.encrypt(true, ServiceFixture.monitor(), source));
+
+        assertTrue(Files.isSameFile(source, fixture.container));
+    }
+
+    @Test
+    void directoryIsNoContainer() throws IOException {
+        Files.createDirectory(fixture.container);
+
+        var failure = assertThrows(ContainerFormatException.class, fixture::inspect);
+
+        assertEquals(ContainerProblem.NOT_A_CONTAINER, failure.problem());
+    }
+
+    @Test
     void missingItemsAreReported() throws IOException {
         assertProblem(FileProblem.NOT_FOUND, () -> fixture.encrypt(fixture.sources.resolve("missing.txt")));
         assertProblem(FileProblem.NOT_FOUND, fixture::inspect);

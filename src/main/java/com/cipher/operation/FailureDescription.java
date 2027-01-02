@@ -80,6 +80,7 @@ public record FailureDescription(String summary, String advice, String affectedP
             case TOO_MANY_ENTRIES -> "Divide the files among several containers.";
             case OUTPUT_IS_SOURCE -> "Choose a different container name or destination.";
             case UNSUPPORTED_FILE_TYPE -> "Select the original file or folder instead.";
+            case WHOLE_DRIVE -> "Select the files and folders on the drive instead.";
             case FOLDER_MISSING -> "It may have been moved, renamed, or deleted, or its drive may be disconnected. "
                     + "If you still need restored files, decrypt their container again.";
             case FOLDER_NOT_OPENED -> "Open it in your file manager instead.";

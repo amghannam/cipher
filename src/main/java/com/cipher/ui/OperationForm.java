@@ -48,8 +48,20 @@ final class OperationForm {
      * Updates the actions after the input has changed.
      */
     void refresh() {
-        view.actions().showBlocker(
-                operations.isBusy() ? Optional.of("Another operation is running.") : blocker.get());
+        view.actions().showBlocker(currentBlocker());
+    }
+
+    /**
+     * Checks the input once more and then starts. A folder, for example, can disappear after the user selected it.
+     *
+     * @param start the action, which runs only if nothing blocks the operation
+     */
+    void startIfReady(Runnable start) {
+        Optional<String> reason = currentBlocker();
+        view.actions().showBlocker(reason);
+        if (reason.isEmpty()) {
+            start.run();
+        }
     }
 
     /**
@@ -68,5 +80,9 @@ final class OperationForm {
                 return task.work().perform(monitor);
             }
         }), observer);
+    }
+
+    private Optional<String> currentBlocker() {
+        return operations.isBusy() ? Optional.of("Another operation is running.") : blocker.get();
     }
 }

@@ -94,6 +94,13 @@ class LoginGuardTest {
         assertEquals(recorded, Files.readString(directory.resolve("login.json")));
     }
 
+    @Test
+    void damagedCountNeverGrantsMoreAttempts() throws Exception {
+        Files.writeString(directory.resolve("login.json"), "{\"failures\": " + Integer.MAX_VALUE + "}");
+
+        assertEquals(0, guardAfter(Duration.ZERO).recordFailure());
+    }
+
     private void fail(int count) {
         var guard = guardAfter(Duration.ZERO);
         for (int i = 0; i < count; i++) {

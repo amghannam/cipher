@@ -6,7 +6,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 
 /**
- * Interprets text that is supposed to name a file or directory.
+ * Converts between paths and the text that users enter or see.
  */
 public final class PathText {
 
@@ -26,6 +26,16 @@ public final class PathText {
         } catch (InvalidPathException _) {
             return Optional.empty();
         }
+    }
+
+    /**
+     * Returns the name of a file or directory to present to users.
+     *
+     * @param path the path
+     * @return the last element of the path, or the whole path for the root of a drive
+     */
+    public static String nameOf(Path path) {
+        return path.getFileName() == null ? path.toString() : path.getFileName().toString();
     }
 
     /**

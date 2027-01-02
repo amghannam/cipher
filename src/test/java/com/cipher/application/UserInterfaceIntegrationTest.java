@@ -34,6 +34,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -172,6 +173,48 @@ class UserInterfaceIntegrationTest {
         });
         FxToolkit.await(() -> hintLabel(view).textProperty()
                 .map("Repeat the same passphrase to confirm it."::equals));
+    }
+
+    @Test
+    void patternsAreNotAcceptedAsPassphrase() throws Exception {
+        FXMLLoader view = loadWithQueuedFile();
+
+        FxToolkit.run(() -> {
+            passphraseInputs(view).forEach(input -> input.setText("aaaaaaaaaaaa"));
+
+            assertEquals("This passphrase is too easy to guess. Avoid repetitions, sequences, and common words.",
+                    hint(view));
+            assertTrue(button(view).isDisabled());
+        });
+    }
+
+    @Test
+    void folderThatDisappearsIsNoticedAtTheStart() throws Exception {
+        Path destination = Files.createDirectory(directory.resolve("gone"));
+        FXMLLoader view = loadWithQueuedFile();
+
+        FxToolkit.run(() -> {
+            ((DirectoryField) view.getNamespace().get("directoryField")).textProperty().set(destination.toString());
+            enterPassphrase(view);
+            assertFalse(button(view).isDisabled());
+            assertDoesNotThrow(() -> Files.delete(destination));
+
+            button(view).fire();
+
+            assertEquals("Select an existing destination folder.", hint(view));
+            assertFalse(components.context().operations().isBusy());
+        });
+    }
+
+    @Test
+    void driveIsExplainedAsUnreadableContainer() throws Exception {
+        FXMLLoader view = load("/fxml/decrypt.fxml");
+        var selection = (ContainerSelectionController) view.getNamespace().get("selectionController");
+
+        FxToolkit.run(() -> selection.select(directory.toAbsolutePath().getRoot()));
+
+        var structure = (Label) FxToolkit.call(() -> find(view, "#structure"));
+        FxToolkit.await(() -> structure.textProperty().map("File not readable"::equals));
     }
 
     @ParameterizedTest

@@ -7,6 +7,7 @@ import com.cipher.container.EncryptedPayload;
 import com.cipher.crypto.Passphrase;
 import com.cipher.exception.CipherException;
 import com.cipher.exception.ContainerFormatException;
+import com.cipher.exception.ContainerProblem;
 import com.cipher.exception.FileProcessingException;
 import com.cipher.operation.OperationMonitor;
 import com.cipher.operation.OperationPhase;
@@ -15,6 +16,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.channels.Channels;
 import java.nio.channels.FileChannel;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import org.slf4j.Logger;
@@ -56,9 +58,14 @@ final class ContainerFile implements AutoCloseable {
      * @param engine the container engine
      * @param path   the container
      * @return the open file
-     * @throws FileProcessingException if the file cannot be opened
+     * @throws FileProcessingException  if the file cannot be opened
+     * @throws ContainerFormatException if the path refers to a directory
      */
     static ContainerFile open(ContainerEngine engine, Path path) {
+        if (Files.isDirectory(path)) {
+            throw new ContainerFormatException(ContainerProblem.NOT_A_CONTAINER);
+        }
+
         return access(path, () -> new ContainerFile(engine, path));
     }
 

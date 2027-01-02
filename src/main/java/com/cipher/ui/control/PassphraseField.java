@@ -9,16 +9,21 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
 /**
- * An input for passphrases with a visibility toggle and a Caps Lock warning.
+ * An input for passphrases with a visibility toggle, and warnings about Caps Lock and characters
+ * that are easily overlooked.
  *
  * <p>JavaFX keeps the text of input controls in memory that an application cannot overwrite. {@link #clear()} releases
  * the text, but the Java runtime decides when it actually disappears.
  */
 public final class PassphraseField extends InputField {
 
+    private static final String SURROUNDING_SPACE = "Starts or ends with a space, which is part of the passphrase";
+    private static final String INVISIBLE_CHARACTER = "Contains an invisible character or an unusual space";
+
     private final MaskedTextField input;
     private final ToggleButton visibility;
     private final Label capsLockWarning = new Label("Caps Lock is on");
+    private final Label characterWarning = new Label();
 
     /**
      * Creates an empty field that masks its text.
@@ -35,15 +40,15 @@ public final class PassphraseField extends InputField {
         visibility.setAccessibleText("Show passphrase");
         visibility.selectedProperty().subscribe(input::setRevealed);
 
-        capsLockWarning.getStyleClass().add("warning-text");
-        Visibility.collapseWhenHidden(capsLockWarning);
-        capsLockWarning.setVisible(false);
-        getChildren().add(capsLockWarning);
+        addWarning(capsLockWarning);
+        addWarning(characterWarning);
         getStyleClass().add("passphrase-field");
 
         input.addEventHandler(KeyEvent.KEY_PRESSED, _ -> updateCapsLockWarning());
         input.addEventHandler(KeyEvent.KEY_RELEASED, _ -> updateCapsLockWarning());
         input.focusedProperty().addListener(_ -> updateCapsLockWarning());
+        input.focusedProperty().addListener(_ -> updateCharacterWarning());
+        addEditListener(_ -> updateCharacterWarning());
     }
 
     /**
@@ -105,6 +110,25 @@ public final class PassphraseField extends InputField {
      */
     public void setOnSubmit(Runnable action) {
         input.setOnAction(_ -> action.run());
+    }
+
+    private void addWarning(Label warning) {
+        warning.getStyleClass().add("warning-text");
+        warning.setWrapText(true);
+        Visibility.collapseWhenHidden(warning);
+        warning.setVisible(false);
+        getChildren().add(warning);
+    }
+
+    /**
+     * Warns after the input is complete, because a space between two words is at the end while the user is typing.
+     */
+    private void updateCharacterWarning() {
+        try (var passphrase = copyPassphrase()) {
+            boolean invisible = passphrase.hasInvisibleCharacter();
+            characterWarning.setText(invisible ? INVISIBLE_CHARACTER : SURROUNDING_SPACE);
+            characterWarning.setVisible(!input.isFocused() && (invisible || passphrase.hasSurroundingSpace()));
+        }
     }
 
     private void updateCapsLockWarning() {

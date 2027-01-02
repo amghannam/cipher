@@ -76,10 +76,7 @@ public final class DecryptController {
 
     @FXML
     private void decrypt() {
-        Path destination = directoryField.directory().orElseThrow();
-        var request = new DecryptionRequest(input.container(), destination, input.copyPassphrase());
-        var task = new OperationTask<>(OperationType.DECRYPTION, monitor -> service.decrypt(request, monitor));
-        form.start(task, request.passphrase(), new PaneObserver<>(operationPane, this::showResult));
+        form.startIfReady(this::startDecryption);
     }
 
     @FXML
@@ -87,6 +84,13 @@ public final class DecryptController {
         input.clear();
         suggestedDirectory.clear();
         operationPane.hide();
+    }
+
+    private void startDecryption() {
+        Path destination = directoryField.directory().orElseThrow();
+        var request = new DecryptionRequest(input.container(), destination, input.copyPassphrase());
+        var task = new OperationTask<>(OperationType.DECRYPTION, monitor -> service.decrypt(request, monitor));
+        form.start(task, request.passphrase(), new PaneObserver<>(operationPane, this::showResult));
     }
 
     private void showResult(DecryptionResult result) {

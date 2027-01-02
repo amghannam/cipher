@@ -94,9 +94,24 @@ public final class EncryptionService {
         return Files.getLastModifiedTime(file).toMillis();
     }
 
+    /**
+     * Protects the selected files from being replaced. The output can refer to one of them under another path, for
+     * example through a junction, so the files themselves are compared. Comparing sizes first keeps this fast.
+     */
     private static void requireSeparateOutput(SourceTree tree, Path output) {
-        if (tree.files().stream().anyMatch(file -> file.path().equals(output))) {
-            throw new FileProcessingException(FileProblem.OUTPUT_IS_SOURCE, output);
+        if (!Files.exists(output)) {
+            return;
+        }
+
+        try {
+            long size = Files.size(output);
+            for (SourceFile file : tree.files()) {
+                if (file.entry().size() == size && Files.isSameFile(file.path(), output)) {
+                    throw new FileProcessingException(FileProblem.OUTPUT_IS_SOURCE, output);
+                }
+            }
+        } catch (IOException e) {
+            throw new FileProcessingException(e, output);
         }
     }
 

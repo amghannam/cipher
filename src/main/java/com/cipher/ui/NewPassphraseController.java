@@ -2,6 +2,8 @@ package com.cipher.ui;
 
 import com.cipher.crypto.Passphrase;
 import com.cipher.crypto.PassphraseGenerator;
+import com.cipher.crypto.PassphrasePolicy;
+import com.cipher.crypto.PassphraseProblem;
 import com.cipher.crypto.PassphraseStrengthEstimator;
 import com.cipher.ui.control.PassphraseField;
 import com.cipher.ui.control.StrengthMeter;
@@ -80,14 +82,11 @@ public final class NewPassphraseController {
 
         try (var passphrase = passphraseField.copyPassphrase();
              var confirmation = confirmationField.copyPassphrase()) {
-            if (!passphrase.meetsMinimumLength()) {
-                return Optional.of(
-                        "Enter a passphrase of at least " + Passphrase.MINIMUM_LENGTH + " characters.");
-            }
-
-            return passphrase.matches(confirmation)
-                    ? Optional.empty()
-                    : Optional.of("Repeat the same passphrase to confirm it.");
+            return PassphrasePolicy.problemOf(passphrase)
+                    .map(NewPassphraseController::explain)
+                    .or(() -> passphrase.matches(confirmation)
+                            ? Optional.empty()
+                            : Optional.of("Repeat the same passphrase to confirm it."));
         }
     }
 
@@ -166,11 +165,19 @@ public final class NewPassphraseController {
 
     private void rateStrength() {
         try (var passphrase = passphraseField.copyPassphrase()) {
-            if (passphrase.isEmpty()) {
+            if (passphrase.isEmpty() || passphrase.length() > PassphrasePolicy.MAXIMUM_LENGTH) {
                 strengthMeter.clear();
             } else {
                 strengthMeter.show(PassphraseStrengthEstimator.estimate(passphrase));
             }
         }
+    }
+
+    private static String explain(PassphraseProblem problem) {
+        return switch (problem) {
+            case TOO_SHORT -> "Enter a passphrase of at least " + PassphrasePolicy.MINIMUM_LENGTH + " characters.";
+            case TOO_LONG -> "Shorten the passphrase to at most " + PassphrasePolicy.MAXIMUM_LENGTH + " characters.";
+            case PREDICTABLE -> "This passphrase is too easy to guess. Avoid repetitions, sequences, and common words.";
+        };
     }
 }

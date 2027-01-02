@@ -180,8 +180,11 @@ public final class EncryptionQueueController {
                 "ENCRYPTION QUEUE / %02d %s", count, DisplayFormat.plural(count, "item").toUpperCase(Locale.ROOT)));
         totals.setText("Total input   " + DisplayFormat.bytes(measured.bytes()) + " in "
                 + DisplayFormat.count(measured.files(), "file"));
+        long containers = table.getItems().stream().filter(row -> row.item().isContainer()).count();
         if (measured.skippedLinks() > 0) {
             showNotice(DisplayFormat.count(measured.skippedLinks(), "link") + " will be left out");
+        } else if (containers > 0) {
+            showNotice(DisplayFormat.count(containers, "container") + " will be encrypted again");
         }
 
         table.refresh();

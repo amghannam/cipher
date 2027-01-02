@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Supplier;
 
 /**
  * Enumerates selected files and directories and assigns their paths inside a container.
@@ -67,7 +68,8 @@ public final class SourceScanner {
             var source = selection.toAbsolutePath().normalize();
             var kind = FileKind.of(source, attributesOf(source));
             requireStorable(source, kind);
-            add(source, EntryPath.parse(reserveName(source.getFileName().toString(), kind)));
+            var name = reserveName(source.getFileName().toString(), kind);
+            add(source, storedPath(source, () -> EntryPath.parse(name)));
         }
 
         private static void requireStorable(Path source, FileKind kind) {
@@ -75,7 +77,11 @@ public final class SourceScanner {
                 throw new FileProcessingException(FileProblem.UNSUPPORTED_FILE_TYPE, source);
             }
 
-            if (source.getFileName() == null || !EntryPath.isSafeName(source.getFileName().toString())) {
+            if (source.getFileName() == null) {
+                throw new FileProcessingException(FileProblem.WHOLE_DRIVE, source);
+            }
+
+            if (!EntryPath.isSafeName(source.getFileName().toString())) {
                 throw new FileProcessingException(FileProblem.UNSUPPORTED_NAME, source);
             }
         }
@@ -117,7 +123,7 @@ public final class SourceScanner {
                     throw new FileProcessingException(FileProblem.DUPLICATE_NAME, child);
                 }
 
-                add(child, childPath(path, child));
+                add(child, storedPath(child, () -> path.child(child.getFileName().toString())));
             }
         }
 
@@ -128,11 +134,11 @@ public final class SourceScanner {
             return entry;
         }
 
-        private static EntryPath childPath(EntryPath parent, Path child) {
+        private static EntryPath storedPath(Path source, Supplier<EntryPath> path) {
             try {
-                return parent.child(child.getFileName().toString());
+                return path.get();
             } catch (IllegalArgumentException _) {
-                throw new FileProcessingException(FileProblem.UNSUPPORTED_NAME, child);
+                throw new FileProcessingException(FileProblem.UNSUPPORTED_NAME, source);
             }
         }
 

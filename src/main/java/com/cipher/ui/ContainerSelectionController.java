@@ -6,6 +6,7 @@ import com.cipher.exception.ContainerProblem;
 import com.cipher.operation.FailureDescription;
 import com.cipher.service.ContainerInspection;
 import com.cipher.service.InspectionService;
+import com.cipher.service.PathText;
 import com.cipher.ui.control.DropZone;
 import com.cipher.ui.control.Fact;
 import com.cipher.ui.control.StatusLabel;
@@ -136,9 +137,10 @@ public final class ContainerSelectionController {
     }
 
     private void showFile(Path container, String formattedSize) {
-        dropZone.setTitle(container.getFileName().toString());
+        var name = PathText.nameOf(container);
+        dropZone.setTitle(name);
         dropZone.setDescription("Drop another container here, or click to select one.");
-        filename.setValue(container.getFileName().toString());
+        filename.setValue(name);
         size.setValue(formattedSize);
     }
 

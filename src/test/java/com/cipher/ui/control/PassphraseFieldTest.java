@@ -3,6 +3,7 @@ package com.cipher.ui.control;
 import com.cipher.FxToolkit;
 import com.cipher.FxToolkitExtension;
 import com.cipher.crypto.Passphrase;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.text.Text;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(FxToolkitExtension.class)
@@ -39,6 +41,25 @@ class PassphraseFieldTest {
             try (var entered = field.copyPassphrase(); var expected = Passphrase.copyOf("secret")) {
                 assertTrue(entered.matches(expected));
             }
+        });
+    }
+
+    @Test
+    void overlookedCharactersAreMentionedOutsideFocus() throws Exception {
+        FxToolkit.run(() -> {
+            var field = showField("two words ");
+            var warning = field.lookupAll(".warning-text").stream()
+                    .map(Label.class::cast)
+                    .filter(Label::isVisible)
+                    .findFirst()
+                    .orElseThrow();
+            assertTrue(warning.getText().startsWith("Starts or ends with a space"));
+
+            input(field).setText("two\u00A0words");
+            assertTrue(warning.getText().startsWith("Contains an invisible character"));
+
+            input(field).setText("two words");
+            assertFalse(warning.isVisible());
         });
     }
 

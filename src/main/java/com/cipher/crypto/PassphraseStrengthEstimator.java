@@ -11,6 +11,7 @@ import java.util.stream.IntStream;
  * <p>The text is divided into runs of letters, digits, and other characters. Letter runs are treated as likely words,
  * and repetitions, sequences, and very common words contribute almost nothing. The result is a heuristic that leans
  * toward caution. It cannot recognize personal information or quotations, and it is not a measurement of security.
+ * Every passphrase that {@link PassphrasePolicy} considers predictable is weak.
  */
 public final class PassphraseStrengthEstimator {
 
@@ -22,13 +23,7 @@ public final class PassphraseStrengthEstimator {
     private static final double BITS_PER_LETTER_BEYOND_TYPICAL_WORD = 2;
     private static final double BITS_PER_PATTERN = 3;
     private static final double BITS_PER_REPETITION = 1;
-    private static final int LARGEST_DIGIT = 9;
-    private static final int SHORTEST_WORD = 3;
     private static final int TYPICAL_WORD_LENGTH = 6;
-    private static final List<String> COMMON_WORDS = List.of(
-            "password", "passphrase", "passwort", "qwerty", "qwertz", "azerty", "asdf", "asdfgh", "letmein", "welcome",
-            "admin", "administrator", "iloveyou", "dragon", "monkey", "football", "baseball", "master", "sunshine",
-            "princess", "superman", "batman", "secret", "login", "hello", "cipher", "changeme", "test", "user");
 
     private PassphraseStrengthEstimator() {
         // Prevents instantiation because estimation is stateless.
@@ -41,19 +36,24 @@ public final class PassphraseStrengthEstimator {
      * @return the rating
      */
     public static PassphraseStrength estimate(Passphrase passphrase) {
+        if (PassphrasePolicy.isPredictable(passphrase)) {
+            return PassphraseStrength.WEAK;
+        }
+
+        var text = new PredictableText(passphrase.characters());
         List<Run> runs = Run.split(passphrase.characters());
         double bits = 0;
         for (int i = 0; i < runs.size(); i++) {
             var run = runs.get(i);
             boolean repeated = runs.subList(0, i).stream().anyMatch(run::hasSameText);
-            bits += repeated ? BITS_PER_REPETITION : estimateBits(run);
+            bits += repeated ? BITS_PER_REPETITION : estimateBits(run, text);
         }
 
         return PassphraseStrength.fromBits(bits);
     }
 
-    private static double estimateBits(Run run) {
-        if (run.length() >= SHORTEST_WORD && (run.isSequence() || run.isCommonWord())) {
+    private static double estimateBits(Run run, PredictableText text) {
+        if (text.patternLengthAt(run.start()) >= run.length()) {
             return BITS_PER_PATTERN;
         }
 
@@ -110,38 +110,6 @@ public final class PassphraseStrengthEstimator {
 
         private boolean hasSameText(Run other) {
             return length() == other.length() && allMatch(i -> text[start + i] == text[other.start + i]);
-        }
-
-        /**
-         * Recognizes constant steps such as {@code aaaa}, {@code 7890}, and {@code fedc}.
-         */
-        private boolean isSequence() {
-            int step = stepTo(start + 1);
-            for (int i = start + 2; i < end; i++) {
-                if (stepTo(i) != step) {
-                    return false;
-                }
-            }
-
-            return Math.abs(step) <= 1;
-        }
-
-        /**
-         * Returns the distance from the previous character, where nine and zero count as neighbors.
-         */
-        private int stepTo(int position) {
-            int step = text[position] - text[position - 1];
-            boolean wrapsAround = kind == Kind.DIGITS && Math.abs(step) == LARGEST_DIGIT;
-            return wrapsAround ? -Integer.signum(step) : step;
-        }
-
-        private boolean isCommonWord() {
-            return COMMON_WORDS.stream().anyMatch(this::equalsIgnoringCase);
-        }
-
-        private boolean equalsIgnoringCase(String word) {
-            return length() == word.length()
-                    && allMatch(i -> Character.toLowerCase(text[start + i]) == word.charAt(i));
         }
 
         private boolean allMatch(IntPredicate condition) {

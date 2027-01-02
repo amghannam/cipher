@@ -30,6 +30,7 @@ class ContainerNameTest {
         assertEquals(".profile", ContainerName.suggestFor(List.of(hidden)));
         assertEquals("Photos 2.0", ContainerName.suggestFor(List.of(folder)));
         assertEquals("Encrypted files", ContainerName.suggestFor(List.of(file, folder)));
+        assertEquals("Backup (2)", ContainerName.suggestFor(List.of(directory.resolve("Backup.CPH"))));
         assertEquals("Encrypted files", ContainerName.suggestFor(List.of(directory.getRoot())));
     }
 
@@ -49,5 +50,13 @@ class ContainerNameTest {
     @ValueSource(strings = {"", "   ", "a/b", "a\\b", "what?", "CON"})
     void unusableNamesAreRejected(String name) {
         assertFalse(ContainerName.isValid(name));
+    }
+
+    @Test
+    void extensionCountsTowardLength() {
+        assertTrue(ContainerName.isValid("n".repeat(251)));
+        assertFalse(ContainerName.isTooLong("n".repeat(251)));
+        assertFalse(ContainerName.isValid("n".repeat(252)));
+        assertTrue(ContainerName.isTooLong("n".repeat(252)));
     }
 }

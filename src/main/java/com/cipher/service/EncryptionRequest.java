@@ -1,6 +1,7 @@
 package com.cipher.service;
 
 import com.cipher.crypto.Passphrase;
+import com.cipher.crypto.PassphrasePolicy;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -17,7 +18,7 @@ public record EncryptionRequest(List<Path> sources, Path output, Passphrase pass
     /**
      * Creates a request.
      *
-     * @throws IllegalArgumentException if nothing is selected or the passphrase is too short
+     * @throws IllegalArgumentException if nothing is selected or the passphrase is not acceptable
      */
     public EncryptionRequest {
         sources = List.copyOf(sources);
@@ -27,8 +28,8 @@ public record EncryptionRequest(List<Path> sources, Path output, Passphrase pass
             throw new IllegalArgumentException("At least one file or directory is required");
         }
 
-        if (!passphrase.meetsMinimumLength()) {
-            throw new IllegalArgumentException("The passphrase is too short");
-        }
+        PassphrasePolicy.problemOf(passphrase).ifPresent(problem -> {
+            throw new IllegalArgumentException("The passphrase is not acceptable: " + problem);
+        });
     }
 }

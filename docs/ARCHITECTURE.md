@@ -29,7 +29,7 @@ The diagram shows the main direction of dependencies. No package depends on one 
 | `service`     | Use cases: encrypt, decrypt, inspect, and verify, including access to file contents       |
 | `operation`   | Background execution, progress, cancellation, and activity history, independent of JavaFX |
 | `container`   | The `.cph` format on top of streams, without access to the filesystem                     |
-| `crypto`      | Passphrases and their generation, key derivation, and authenticated encryption            |
+| `crypto`      | Passphrases, their rules and generation, key derivation, and authenticated encryption     |
 | `config`      | Settings and the locations of application files                                           |
 | `exception`   | The failures that CIPHER can explain to the user                                          |
 
@@ -39,7 +39,8 @@ Responsibilities within `ui` are divided as follows:
   inputs without overwriting what the user entered, and `ContainerName` and `DefaultDestination` in
   `service` hold the rules for names and default folders.
 - `OperationForm` contains what the screens for encryption, decryption, and inspection have in common: when an operation
-  can start, and how it starts. `OperationActions` holds their buttons. `ContainerInput` combines the container and the
+  can start, and how it starts. It checks the input again at the start, because a folder can disappear in the
+  meantime. `OperationActions` holds their buttons. `ContainerInput` combines the container and the
   passphrase, which both decryption and inspection need.
 - `LatestQuery` discards outdated results when the user selects something else in the meantime.
 - `Theme`, `StatusBar`, and `ApplicationInfo` define the appearance, the bar at the bottom, and the names that all
@@ -53,8 +54,8 @@ Responsibilities within `ui` are divided as follows:
 - `AudioDevice` outlasts the sessions and holds one audio line open, so that sounds start without a noticeable delay.
 - `SoundPlayer` joins sounds that belong together, such as the last digit and its result, into one. They cannot overlap,
   which a delay could not guarantee.
-- `OperationCenter` only publishes the state of the running operation. `CompositionRoot` connects its outcomes to
-  sounds.
+- `OperationCenter` publishes the state of the running operation and passes on requests to stop it. `CompositionRoot`
+  connects its outcomes to sounds.
 
 ## Workflows
 
@@ -71,8 +72,8 @@ Responsibilities within `ui` are divided as follows:
 ### Encryption
 
 1. `SourceScanner` lists the selected items and creates the manifest. Links are skipped and counted.
-2. `EncryptionService` rejects an output that is also a source, creates a `PendingFile`, and checks the free space. The
-   final size is known exactly in advance.
+2. `EncryptionService` rejects an output that is also a source, even under another path. It creates a `PendingFile`, and
+   checks the free space. The final size is known exactly in advance.
 3. `ContainerEngine` derives the keys, writes the header, and returns a `ContainerWriter`.
 4. `ContentCopier` streams each file. If a file changed since the scan, the operation fails instead of storing an
    inconsistent copy.
@@ -126,6 +127,27 @@ their
 defaults individually, so a damaged file never prevents startup. Logs rotate daily and at 1 MB, and are limited to
 14 days and 10 MB.
 
+## Input Validation
+
+No input is trusted, whether it comes from the user, a file, or a container. The interface explains problems early, and
+the layers below enforce the rules again where a violation could cause harm.
+
+| Input                         | Rules                                                                       | Location                                |
+|:------------------------------|:----------------------------------------------------------------------------|:----------------------------------------|
+| Access code                   | Only the digits `0` to `9`, one at a time                                   | `LoginController`                       |
+| New passphrase                | 12 to 1,000 characters, and not predictable                                 | `PassphrasePolicy`, `EncryptionRequest` |
+| Passphrase of a container     | Any text, because the key commitment decides                                | `ContainerEngine`                       |
+| Container and folder names    | Allowed on every system, at most 255 characters                             | `EntryPath`, `ContainerName`            |
+| Destination folder            | Full path of an existing folder, checked again at the start                 | `PathText`, `OperationForm`             |
+| Selected files and folders    | No links, devices, or entire drives                                         | `SourceScanner`, `FileKind`             |
+| Output of an encryption       | Not one of the selected files, and replaced only after confirmation         | `EncryptionService`, `PendingFile`      |
+| Containers                    | See the [reader requirements](CONTAINER_FORMAT.md#reader-requirements)      | `container`                             |
+| Settings and sign-in attempts | Invalid values fall back to their defaults, and impossible ones are limited | `SettingsStore`, `LoginGuard`           |
+| Command line argument         | Ignored unless it can be a path, then treated like a selected container     | `CipherApplication`                     |
+
+`PassphrasePolicy` divides a passphrase into parts and requires at least six. `PredictableText` finds the repetitions,
+sequences, rows of neighboring keys, and common words that count as a single part.
+
 ## Failure Handling
 
 Expected failures are subclasses of the unchecked `CipherException` and carry a category rather than text to be parsed.
@@ -146,6 +168,7 @@ original reason is kept. `OperationRunner` passes it on as a `LeftoverOutput`, a
 | Manifest before contents                                    | Validates all names and sizes before the first file is written.                         |
 | Key commitment                                              | Distinguishes a wrong passphrase from damage, and ties a container to one key.          |
 | PBKDF2 from the JDK                                         | Avoids another cryptographic library. See [SECURITY.md](../SECURITY.md).                |
+| Predictable passphrases are rejected, weak ones only rated  | A pattern protects nothing, but ratings are too inaccurate to overrule the user.        |
 | Generated passphrases are made of words                     | They are easy to write down and type, and their strength is known.                      |
 | Generated passphrases require a confirmation                | Repeating one would only reveal typing errors, not whether the user has saved it.       |
 | New folder for every decryption                             | Removes the need to merge with or overwrite existing files.                             |

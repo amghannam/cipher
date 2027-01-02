@@ -61,7 +61,7 @@ public final class LoginGuard {
      * @return the number of attempts left, which is 0 if a lockout started
      */
     public int recordFailure() {
-        int failures = Math.max(0, store.load().failures()) + 1;
+        int failures = Math.clamp(store.load().failures(), 0, MAXIMUM_FAILURES) + 1;
         if (failures >= MAXIMUM_FAILURES) {
             lock();
             LOGGER.warn("Signing in was locked after repeated failures");

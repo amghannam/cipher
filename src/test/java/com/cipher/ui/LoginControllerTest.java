@@ -12,10 +12,12 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
+import javafx.event.EventType;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -65,6 +67,32 @@ class LoginControllerTest {
     }
 
     @Test
+    void onlyDigitsAreAcceptedAmongAllCharacters() throws Exception {
+        var accepted = new StringBuilder();
+
+        FxToolkit.run(() -> {
+            Parent login = loadLogin().getRoot();
+            for (int character = 0; character <= Character.MAX_VALUE; character++) {
+                int soundsBefore = played.size();
+                fireKey(login, KeyEvent.KEY_TYPED, Character.toString(character));
+                fireKey(login, KeyEvent.KEY_PRESSED, "");
+                if (played.size() > soundsBefore) {
+                    accepted.appendCodePoint(character);
+                }
+            }
+        });
+
+        assertEquals("0123456789", accepted.toString());
+    }
+
+    @Test
+    void severalCharactersAtOnceAreIgnored() throws Exception {
+        FxToolkit.run(() -> fireKey(loadLogin().getRoot(), KeyEvent.KEY_TYPED, "0451"));
+
+        assertEquals(List.of(), played);
+    }
+
+    @Test
     void otherCharactersAreSilent() throws Exception {
         type("a -");
 
@@ -106,9 +134,13 @@ class LoginControllerTest {
     private void type(String characters) throws Exception {
         FxToolkit.run(() -> {
             Parent login = loadLogin().getRoot();
-            characters.chars().mapToObj(Character::toString).forEach(character -> login.fireEvent(
-                    new KeyEvent(KeyEvent.KEY_TYPED, character, "", null, false, false, false, false)));
+            characters.chars().mapToObj(Character::toString)
+                    .forEach(character -> fireKey(login, KeyEvent.KEY_TYPED, character));
         });
+    }
+
+    private static void fireKey(Parent login, EventType<KeyEvent> type, String character) {
+        login.fireEvent(new KeyEvent(type, character, "", KeyCode.BACK_SPACE, false, false, false, false));
     }
 
     private FXMLLoader loadLogin() {

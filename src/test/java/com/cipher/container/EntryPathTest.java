@@ -10,6 +10,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -32,8 +33,14 @@ class EntryPathTest {
     }
 
     @Test
+    void longestNameIsAccepted() {
+        assertTrue(EntryPath.isSafeName("a".repeat(EntryPath.MAXIMUM_NAME_LENGTH)));
+        assertFalse(EntryPath.isSafeName("a".repeat(EntryPath.MAXIMUM_NAME_LENGTH + 1)));
+    }
+
+    @Test
     void excessivelyLongPathsAreRejected() {
-        var longPath = "a".repeat(EntryPath.MAXIMUM_LENGTH_BYTES + 1);
+        var longPath = "a/".repeat(EntryPath.MAXIMUM_LENGTH_BYTES / 2) + "a";
 
         assertThrows(IllegalArgumentException.class, () -> EntryPath.parse(longPath));
     }

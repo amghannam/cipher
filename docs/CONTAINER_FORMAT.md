@@ -51,7 +51,8 @@ All other identifiers are unassigned and must be rejected.
 
 ## Key Derivation
 
-1. Normalize the passphrase to Unicode Normalization Form C and encode it as UTF-8.
+1. Normalize the passphrase to Unicode Normalization Form C and encode it as UTF-8. An unpaired surrogate, which UTF-8
+   cannot represent, becomes `?`.
 2. `rootKey = PBKDF2-HMAC-SHA256(passphrase, salt, iterations, 32 bytes)`
 3. `payloadKey = HKDF-Expand-SHA256(rootKey, "CIPHER v1 payload key", 32 bytes)`
 4. `keyCommitment = HKDF-Expand-SHA256(rootKey, "CIPHER v1 key commitment", 32 bytes)`
@@ -124,6 +125,7 @@ Each entry consists of:
 A path consists of one or more names. Every name must satisfy all of these rules on every operating system, so that a
 container can be restored anywhere:
 
+- It has at most 255 UTF-16 code units, which is the limit of Windows.
 - It is not empty or blank, and does not end with a dot or a space. This excludes `.` and `..`.
 - It contains no control characters (`00` to `1F`, `7F`) and none of `/ \ : * ? " < > |`.
 - It is not a name reserved by Windows, ignoring case, trailing spaces, and any extension: `CON`, `PRN`, `AUX`, `NUL`,

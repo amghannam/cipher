@@ -16,6 +16,8 @@ class PassphraseStrengthEstimatorTest {
             "Password123!, WEAK",
             "98765432109876, WEAK",
             "password password password, WEAK",
+            "passwordpassword, WEAK",
+            "qwertyuiop12, WEAK",
             "sunflower canyon, FAIR",
             "correct horse battery staple, GOOD",
             "copper lantern orbit velvet thunder maple, STRONG",

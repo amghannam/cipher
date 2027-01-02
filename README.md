@@ -55,9 +55,13 @@ while an operation is running.
 
 ### Encrypt
 
-1. Drop files or folders onto the **Encrypt** screen, or use **Add Files** and **Add Folder**.
-2. Enter a passphrase of at least 12 characters twice. Several unrelated words work well. Alternatively, select
-   **Generate** to get six random words, save them, and confirm that you did.
+1. Drop files or folders onto the **Encrypt** screen, or use **Add Files** and **Add Folder**. Files can have any type
+   and any size that fits on the destination drive. A container can be encrypted again, and then needs both
+   passphrases.
+2. Enter a passphrase of 12 to 1,000 characters twice. Several unrelated words work well. Mere patterns such as
+   `aaaaaaaaaaaa` or `password1234` are rejected. Alternatively, select **Generate** to get six random words, save them,
+   and confirm that you did. Letters of all languages, digits, symbols, spaces, and emoji are allowed. CIPHER warns
+   about invisible characters and about spaces at either end, and the field drops line breaks and tabs.
 3. Check the container name and destination, then select **Initiate Encryption**.
 4. Select **Open Folder** to see the new container highlighted in the file manager.
 
@@ -65,6 +69,9 @@ CIPHER stops displaying a generated passphrase when the container has been creat
 screen, or sign out. It cannot be displayed again. Use **Copy** to paste it into a password manager. The clipboard is
 cleared after 60 seconds, and when you sign out or exit, unless you have copied something else since. You can copy the
 passphrase again until encryption starts.
+
+If you close the window during an operation, CIPHER asks first. It then stays open until the operation has stopped and
+its temporary files are deleted. If some cannot be deleted, it shows where they are.
 
 **Reset** empties the passphrase fields and suggests the name and destination again. It keeps the queue, which has its
 own **Clear** button.
@@ -175,7 +182,11 @@ the build, so check its license before distributing the result.
   not.
 - Symbolic links and junctions are skipped inside folders and cannot be selected directly. Shortcuts are stored as
   ordinary files.
-- Items with names that Windows does not allow cannot be encrypted on any system.
+- An entire drive cannot be selected, only the files and folders on it.
+- One container holds up to 1,000,000 files and folders.
+- Files that another program has locked cannot be read. The operation then stops instead of leaving them out.
+- Drives formatted with FAT32 cannot store files of 4 GB or more, which includes containers.
+- Items with names that Windows does not allow, or with more than 255 characters, cannot be encrypted on any system.
 - A container cannot be extended or partially extracted.
 - An operation cannot be paused or resumed.
 - The application is not digitally signed, so Windows may show a warning when it starts.

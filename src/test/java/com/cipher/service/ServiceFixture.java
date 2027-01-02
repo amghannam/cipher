@@ -46,8 +46,13 @@ final class ServiceFixture {
 
     EncryptionResult encrypt(boolean replaceExisting, OperationMonitor monitor, Path... selection) {
         try (var passphrase = Passphrase.copyOf(ContainerFixtures.PASSPHRASE)) {
-            var request = new EncryptionRequest(List.of(selection), container, passphrase, replaceExisting);
-            return new EncryptionService(ENGINE, new SourceScanner()).encrypt(request, monitor);
+            return encrypt(new EncryptionRequest(List.of(selection), container, passphrase, replaceExisting), monitor);
+        }
+    }
+
+    EncryptionResult encryptWith(String passphraseText, Path... selection) {
+        try (var passphrase = Passphrase.copyOf(passphraseText)) {
+            return encrypt(new EncryptionRequest(List.of(selection), container, passphrase, false), monitor());
         }
     }
 
@@ -70,6 +75,10 @@ final class ServiceFixture {
 
     ContainerInspection inspect() {
         return new InspectionService(ENGINE).inspect(container);
+    }
+
+    private static EncryptionResult encrypt(EncryptionRequest request, OperationMonitor monitor) {
+        return new EncryptionService(ENGINE, new SourceScanner()).encrypt(request, monitor);
     }
 
     /**
