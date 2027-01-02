@@ -44,10 +44,17 @@ public final class LocationList extends VBox {
         getChildren().forEach(node -> node.pseudoClassStateChanged(CURRENT, node.getUserData().equals(current)));
     }
 
-    private void show(List<BrowserLocation> found, Consumer<Path> onSelected) {
+    /**
+     * Adds a button for each location.
+     *
+     * @param found      the locations
+     * @param onSelected the receiver of a location that the user selects
+     */
+    void show(List<BrowserLocation> found, Consumer<Path> onSelected) {
         for (var location : found) {
             var button = new Button(location.name());
             button.getStyleClass().addAll("quiet-button", "location");
+            button.setMnemonicParsing(false); // Drive labels can contain underscores.
             button.setMaxWidth(Double.MAX_VALUE);
             button.setUserData(location.path());
             button.setOnAction(_ -> onSelected.accept(location.path()));

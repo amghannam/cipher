@@ -142,6 +142,21 @@ class FileBrowserPaneTest {
     }
 
     @Test
+    void folderCannotBeConfirmedWhileAnotherPathIsEntered() throws Exception {
+        open(BrowserMode.FOLDER);
+        select(0);
+
+        FxToolkit.run(() -> ((TextField) browser.lookup("#pathField")).setText(folder.toString()));
+        assertFalse(isReady());
+        assertEquals("Press Enter to open the entered path", shownStatus());
+
+        enterPath(folder.toString());
+        awaitFolder(folder);
+        assertTrue(isReady());
+        assertEquals(List.of(folder), selection());
+    }
+
+    @Test
     void newFolderIsCreatedAndOpened() throws Exception {
         open(BrowserMode.FOLDER);
 

@@ -130,9 +130,10 @@ folders.
 
 ### Select Files and Folders
 
-CIPHER has its own file browser. Open folders with a double-click, or paste a full path into the field at the top. Type
-while the list has the focus to filter it by name. When you select a destination, **New Folder** creates one on the
-spot. Shortcuts pinned to the Windows file dialog, and devices without a drive letter such as phones, are not listed.
+CIPHER has its own file browser. Open folders with a double-click, or paste a full path into the field at the top and
+press `Enter`. Type while the list has the focus to filter it by name. When you select a destination, **New Folder**
+creates one on the spot. Shortcuts pinned to the Windows file dialog, and devices without a drive letter such as phones,
+are not listed.
 
 ### Settings
 

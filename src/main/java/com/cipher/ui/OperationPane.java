@@ -49,7 +49,7 @@ public final class OperationPane extends VBox {
         Visibility.collapseWhenHidden(
                 this, percentage, progressBar, leftoverWarning, cancelButton, openButton, dismissButton);
         setMinHeight(USE_PREF_SIZE); // Keeps a crowded window from squeezing out the progress bar.
-        openButton.setOnAction(_ -> DesktopFolders.open(result, this::showFailure));
+        openButton.setOnAction(_ -> openResult());
         dismissButton.setOnAction(_ -> hide());
         setVisible(false);
     }
@@ -145,6 +145,23 @@ public final class OperationPane extends VBox {
      */
     public void hide() {
         setVisible(false);
+    }
+
+    /**
+     * Explains why a folder could not be opened, unless the panel shows something else by now.
+     *
+     * @param location the location that was supposed to open
+     * @param failure  the reason
+     */
+    void showOpeningFailure(ResultLocation location, FailureDescription failure) {
+        if (openButton.isVisible() && location.equals(result)) {
+            showFailure(failure);
+        }
+    }
+
+    private void openResult() {
+        var location = result;
+        DesktopFolders.open(location, failure -> showOpeningFailure(location, failure));
     }
 
     private void offer(ResultLocation location) {

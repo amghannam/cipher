@@ -29,7 +29,8 @@ public final class EntryTable<E extends TableEntry> extends TableView<E> {
     private static final Comparator<TableEntry> BY_NAME =
             Comparator.comparing(TableEntry::name, String.CASE_INSENSITIVE_ORDER);
     private static final double NAME_WIDTH = 330;
-    private static final double DETAIL_WIDTH = 120;
+    private static final double TIMESTAMP_WIDTH = 165;
+    private static final double SIZE_WIDTH = 110;
 
     private final ObservableList<E> entries = FXCollections.observableArrayList();
     private final FilteredList<E> matches = new FilteredList<>(entries);
@@ -45,10 +46,12 @@ public final class EntryTable<E extends TableEntry> extends TableView<E> {
         name.setPrefWidth(NAME_WIDTH);
         TableColumn<E, E> modified = createColumn("MODIFIED",
                 entry -> DisplayFormat.timestamp(entry.modified()), Comparator.comparing(E::modified));
+        fixWidth(modified, TIMESTAMP_WIDTH);
         TableColumn<E, E> size = createColumn("SIZE",
                 entry -> entry.folder() ? "" : DisplayFormat.bytes(entry.size()),
                 Comparator.comparingLong(E::size));
         size.getStyleClass().add("numeric");
+        fixWidth(size, SIZE_WIDTH);
 
         var sorted = new SortedList<E>(matches);
         sorted.comparatorProperty().bind(Bindings.createObjectBinding(this::foldersFirst, comparatorProperty()));
@@ -129,8 +132,16 @@ public final class EntryTable<E extends TableEntry> extends TableView<E> {
             String title, Function<E, String> text, Comparator<? super E> order) {
         var column = new TableColumn<E, E>(title);
         TableColumns.show(column, text, order);
-        column.setPrefWidth(DETAIL_WIDTH);
         return column;
+    }
+
+    /**
+     * Leaves all additional width to the names, whose lengths vary.
+     */
+    private static void fixWidth(TableColumn<?, ?> column, double width) {
+        column.setMinWidth(width);
+        column.setPrefWidth(width);
+        column.setMaxWidth(width);
     }
 
     /**

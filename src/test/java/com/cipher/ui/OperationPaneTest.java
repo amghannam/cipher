@@ -3,6 +3,7 @@ package com.cipher.ui;
 import com.cipher.FxToolkit;
 import com.cipher.FxToolkitExtension;
 import com.cipher.exception.LeftoverContents;
+import com.cipher.operation.FailureDescription;
 import com.cipher.operation.LeftoverOutput;
 import java.nio.file.Path;
 import java.util.Optional;
@@ -41,6 +42,20 @@ class OperationPaneTest {
         String details = ((Label) find(pane, "#details")).getText();
         assertTrue(details.contains("deleted") && details.contains(deleted.toString()), details);
         assertFalse(find(pane, "#openButton").isVisible());
+    }
+
+    @Test
+    void lateFailureToOpenFolderDoesNotHideRunningOperation() throws Exception {
+        var missing = new ResultLocation(directory.resolve("Restored files"), Optional.empty());
+        var pane = FxToolkit.call(OperationPane::new);
+
+        FxToolkit.run(() -> {
+            pane.showSuccess("Files restored", "1 item", missing);
+            pane.begin();
+            pane.showOpeningFailure(missing, FailureDescription.of(new IllegalStateException()));
+        });
+
+        assertTrue(find(pane, "#cancelButton").isVisible());
     }
 
     @Test

@@ -350,11 +350,7 @@ class UserInterfaceIntegrationTest {
             fire(view, "#selectButton");
         });
         Scene dialog = awaitDialog();
-        FxToolkit.run(() -> {
-            ((TableView<?>) dialog.getRoot().lookup(".table-view")).getSelectionModel().select(0);
-            dialog.getRoot().lookupAll(".button").stream().map(Button.class::cast)
-                    .filter(button -> button.getText().equals("Select items")).forEach(Button::fire);
-        });
+        FxToolkit.run(() -> selectFirstItem(dialog));
         assertEquals("1 selected item", FxToolkit.call(() -> ((Label) find(view, "#summary")).getText()));
 
         performOperation(view);
@@ -362,6 +358,37 @@ class UserInterfaceIntegrationTest {
         assertTrue(Files.isDirectory(directory.resolve("sample/Documents")));
         assertEquals("Everything in the container",
                 FxToolkit.call(() -> ((Label) find(view, "#summary")).getText()));
+    }
+
+    @Test
+    void selectedItemsAreNotAppliedToAnotherContainer() throws Exception {
+        FXMLLoader view = loadWithSelectedContainer("/fxml/decrypt.fxml");
+        var selection = (ContainerSelectionController) view.getNamespace().get("selectionController");
+        Path other = Files.copy(directory.resolve("sample.cph"), directory.resolve("other.cph"));
+        FxToolkit.run(() -> {
+            passphraseInputs(view).getFirst().setText(SAMPLE_PASSPHRASE);
+            fire(view, "#selectButton");
+        });
+        Scene dialog = awaitDialog();
+
+        FxToolkit.run(() -> selection.select(other));
+        FxToolkit.await(() -> selection.inspectionProperty().map(inspection -> inspection.file().equals(other)));
+        FxToolkit.run(() -> selectFirstItem(dialog));
+
+        assertEquals("Everything in the container",
+                FxToolkit.call(() -> ((Label) find(view, "#summary")).getText()));
+    }
+
+    @Test
+    void folderWithNameOfContainerIsNotOfferedForReplacement() throws Exception {
+        Files.createDirectory(directory.resolve("notes.cph"));
+        FXMLLoader view = loadWithQueuedFile();
+        FxToolkit.run(() -> enterPassphrase(view));
+
+        performOperation(view);
+
+        assertEquals("The output already exists.",
+                FxToolkit.call(() -> ((Label) find(view, ".operation-pane").lookup("#status")).getText()));
     }
 
     @Test
@@ -619,6 +646,12 @@ class UserInterfaceIntegrationTest {
     private static Scene awaitDialog() throws Exception {
         FxToolkit.await(() -> Bindings.isNotEmpty(Window.getWindows()));
         return FxToolkit.call(() -> Window.getWindows().getFirst().getScene());
+    }
+
+    private static void selectFirstItem(Scene dialog) {
+        ((TableView<?>) dialog.getRoot().lookup(".table-view")).getSelectionModel().select(0);
+        dialog.getRoot().lookupAll(".button").stream().map(Button.class::cast)
+                .filter(button -> button.getText().equals("Select items")).forEach(Button::fire);
     }
 
     private FXMLLoader load(String resource) throws Exception {

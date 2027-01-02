@@ -91,9 +91,9 @@ public final class EncryptController {
 
     private void startEncryption() {
         var output = destination.folder().resolve(ContainerName.toFilename(nameField.getText()));
-        boolean exists = Files.exists(output);
-        if (!exists || confirmReplacement(output)) {
-            var options = new EncryptionRequest.Options(exists, context.settings().current().verifyContainers());
+        boolean replaces = Files.exists(output) && !Files.isDirectory(output); // Folders are never replaced.
+        if (!replaces || confirmReplacement(output)) {
+            var options = new EncryptionRequest.Options(replaces, context.settings().current().verifyContainers());
             start(new EncryptionRequest(
                     queueController.paths(), output, passphraseController.copyPassphrase(), options));
         }

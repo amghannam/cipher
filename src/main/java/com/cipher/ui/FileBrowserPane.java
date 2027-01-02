@@ -87,7 +87,8 @@ final class FileBrowserPane extends VBox implements SelectionPane<Path> {
     }
 
     /**
-     * Returns the selected paths. Without a selected entry, a browser for folders selects the folder it shows.
+     * Returns the selected paths. Without a selected entry, a browser for folders selects the folder it shows, unless
+     * the user is entering another path.
      *
      * @return the paths, or an empty list if the selection cannot be confirmed
      */
@@ -95,7 +96,7 @@ final class FileBrowserPane extends VBox implements SelectionPane<Path> {
     public List<Path> selection() {
         List<FolderEntry> selected = table.selectedEntries();
         if (mode == BrowserMode.FOLDER && selected.isEmpty()) {
-            return Optional.ofNullable(folder).stream().toList();
+            return isPathEdited() ? List.of() : folder().stream().toList();
         }
 
         boolean selectable = selected.stream().allMatch(entry -> entry.folder() == (mode == BrowserMode.FOLDER));
@@ -142,6 +143,7 @@ final class FileBrowserPane extends VBox implements SelectionPane<Path> {
         table.addEventHandler(KeyEvent.KEY_TYPED, this::startFiltering);
         table.getSelectionModel().getSelectedItems().addListener((InvalidationListener) _ -> followSelection());
         table.getSelectionModel().selectedItemProperty().subscribe(() -> followSelection());
+        pathField.textProperty().subscribe(() -> followPath());
         filterField.textProperty().subscribe(() -> applyFilter());
         showHidden.selectedProperty().subscribe(() -> applyFilter());
         showAllTypes.selectedProperty().subscribe(() -> applyFilter());
@@ -193,6 +195,14 @@ final class FileBrowserPane extends VBox implements SelectionPane<Path> {
         ready.set(!selection().isEmpty());
     }
 
+    private void followPath() {
+        if (isPathEdited()) {
+            table.getSelectionModel().clearSelection(); // Confirming must not return anything but the entered path.
+        }
+
+        followSelection();
+    }
+
     private void followSelection() {
         updateReady();
         describeSelection();
@@ -208,11 +218,15 @@ final class FileBrowserPane extends VBox implements SelectionPane<Path> {
             long bytes = selected.stream().mapToLong(FolderEntry::size).sum();
             status.show(Tone.NEUTRAL, DisplayFormat.count(selection.size(), "file") + " selected, "
                     + DisplayFormat.bytes(bytes));
+        } else if (!selected.isEmpty()) {
+            status.show(Tone.NEUTRAL, "Double-click a folder to open it");
         } else {
-            status.show(Tone.NEUTRAL, selected.isEmpty()
-                    ? "Nothing selected"
-                    : "Double-click a folder to open it");
+            status.show(Tone.NEUTRAL, isPathEdited() ? "Press Enter to open the entered path" : "Nothing selected");
         }
+    }
+
+    private boolean isPathEdited() {
+        return folder != null && !pathField.getText().equals(folder.toString());
     }
 
     private void applyFilter() {

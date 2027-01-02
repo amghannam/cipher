@@ -5,6 +5,7 @@ import com.cipher.container.Manifest;
 import com.cipher.service.ContentSelection;
 import com.cipher.service.InspectionService;
 import com.cipher.ui.control.Visibility;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import javafx.fxml.FXML;
@@ -103,20 +104,21 @@ public final class ContentChoiceController {
             try (passphrase) {
                 return service.listContents(container, passphrase);
             }
-        }, this::offer, failure -> {
+        }, contents -> offer(container, contents), failure -> {
             finishReading();
             pane.showFailure(failure);
         });
     }
 
-    private void offer(Manifest contents) {
+    private void offer(Path container, Manifest contents) {
         finishReading();
         if (isSignedOut()) {
             return; // No name may be shown anymore.
         }
 
         List<EntryPath> selected = context.dialogs().selectContents(contents);
-        if (!selected.isEmpty()) {
+        boolean isCurrent = input.isSelected(container); // Another one may have been loaded behind the dialog.
+        if (isCurrent && !selected.isEmpty()) {
             choose(ContentSelection.of(selected), DisplayFormat.count(selected.size(), "selected item"));
         }
     }
