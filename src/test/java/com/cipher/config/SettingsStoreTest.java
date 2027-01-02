@@ -20,7 +20,8 @@ class SettingsStoreTest {
 
     @Test
     void savedSettingsAreRestored() {
-        var settings = new Settings("C:\\Vault \"A\"", "", false, new Settings.Sounds(true, false, true, false),
+        var settings = new Settings("C:\\Vault \"A\"", "", false, false,
+                new Settings.Sounds(true, false, true, false),
                 new Settings.Confirmations(false, true));
         var nested = directory.resolve("not/yet/created");
 

@@ -94,9 +94,12 @@ There is no recovery mechanism, master key, or backdoor. Without the passphrase,
 
 - Encryption writes to `.cipher-<random>.partial` in the destination folder, flushes it to the drive, and then renames
   it. An existing container is replaced only after confirmation, and only once the new one is complete.
+- Before the renaming, CIPHER reads the new container back and authenticates all of it, unless this is turned off in the
+  settings. It first asks the operating system to discard the copy in memory, so that the drive itself is tested. This
+  works on Windows if no other program uses the file at that moment. A drive can still fail later.
 - Decryption writes to a folder with a name of the same form in the destination folder. Every segment is authenticated
   before its contents are written there. The folder receives its final name only after the entire container has been
-  authenticated.
+  authenticated, even if only selected items are restored.
 - A failed or cancelled operation deletes its temporary files. If another program keeps them in use, CIPHER retries for
   about two seconds, deletes everything else, and then shows what remains and where.
 - **After a power failure, a crash, or a forced termination, temporary files can remain without a warning.** The same
@@ -116,6 +119,7 @@ There is no recovery mechanism, master key, or backdoor. Without the passphrase,
 
 ## Reporting a Vulnerability
 
-No public reporting address has been established yet. Please contact the person who gave you CIPHER privately, and do
-not publish details before a correction is available. Include the version, the steps to reproduce the problem, and its
-impact. Never send real passphrases or containers with private contents.
+Use **Report a vulnerability** on the [Security page](https://github.com/amghannam/cipher/security) of the repository,
+which keeps the report private. If the button is missing, contact the person who gave you CIPHER privately. Please do
+not open a public issue or publish details before a correction is available. Include the version, the steps to reproduce
+the problem, and its impact. Never send real passphrases or containers with private contents.

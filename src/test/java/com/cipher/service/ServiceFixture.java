@@ -2,15 +2,19 @@ package com.cipher.service;
 
 import com.cipher.container.ContainerEngine;
 import com.cipher.container.ContainerFixtures;
+import com.cipher.container.EntryPath;
+import com.cipher.container.Manifest;
 import com.cipher.crypto.Passphrase;
 import com.cipher.operation.CancellationToken;
 import com.cipher.operation.OperationMonitor;
+import com.cipher.service.EncryptionRequest.Options;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 
 /**
  * Runs the services against a temporary directory with a source and a destination area.
@@ -46,13 +50,19 @@ final class ServiceFixture {
 
     EncryptionResult encrypt(boolean replaceExisting, OperationMonitor monitor, Path... selection) {
         try (var passphrase = Passphrase.copyOf(ContainerFixtures.PASSPHRASE)) {
-            return encrypt(new EncryptionRequest(List.of(selection), container, passphrase, replaceExisting), monitor);
+            return encrypt(List.of(selection), passphrase, new Options(replaceExisting, false), monitor);
+        }
+    }
+
+    EncryptionResult encryptVerified(OperationMonitor monitor, Path... selection) {
+        try (var passphrase = Passphrase.copyOf(ContainerFixtures.PASSPHRASE)) {
+            return encrypt(List.of(selection), passphrase, new Options(true, true), monitor);
         }
     }
 
     EncryptionResult encryptWith(String passphraseText, Path... selection) {
         try (var passphrase = Passphrase.copyOf(passphraseText)) {
-            return encrypt(new EncryptionRequest(List.of(selection), container, passphrase, false), monitor());
+            return encrypt(List.of(selection), passphrase, new Options(false, false), monitor());
         }
     }
 
@@ -62,8 +72,20 @@ final class ServiceFixture {
 
     DecryptionResult decrypt(String passphraseText, OperationMonitor monitor) {
         try (var passphrase = Passphrase.copyOf(passphraseText)) {
-            return new DecryptionService(ENGINE)
-                    .decrypt(new DecryptionRequest(container, output, passphrase), monitor);
+            return decrypt(passphrase, ContentSelection.everything(), monitor);
+        }
+    }
+
+    DecryptionResult decryptOnly(String... paths) {
+        try (var passphrase = Passphrase.copyOf(ContainerFixtures.PASSPHRASE)) {
+            var selection = ContentSelection.of(Stream.of(paths).map(EntryPath::parse).toList());
+            return decrypt(passphrase, selection, monitor());
+        }
+    }
+
+    Manifest listContents(String passphraseText) {
+        try (var passphrase = Passphrase.copyOf(passphraseText)) {
+            return new InspectionService(ENGINE).listContents(container, passphrase);
         }
     }
 
@@ -77,8 +99,15 @@ final class ServiceFixture {
         return new InspectionService(ENGINE).inspect(container);
     }
 
-    private static EncryptionResult encrypt(EncryptionRequest request, OperationMonitor monitor) {
-        return new EncryptionService(ENGINE, new SourceScanner()).encrypt(request, monitor);
+    private EncryptionResult encrypt(
+            List<Path> selection, Passphrase passphrase, Options options, OperationMonitor monitor) {
+        return new EncryptionService(ENGINE, new SourceScanner())
+                .encrypt(new EncryptionRequest(selection, container, passphrase, options), monitor);
+    }
+
+    private DecryptionResult decrypt(Passphrase passphrase, ContentSelection selection, OperationMonitor monitor) {
+        return new DecryptionService(ENGINE)
+                .decrypt(new DecryptionRequest(container, output, passphrase, selection), monitor);
     }
 
     /**

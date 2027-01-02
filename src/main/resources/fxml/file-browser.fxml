@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import com.cipher.ui.control.StatusLabel?>
-<?import com.cipher.ui.FolderTable?>
+<?import com.cipher.ui.EntryTable?>
 <?import com.cipher.ui.LocationList?>
 <?import com.cipher.ui.NewFolderForm?>
 <?import javafx.scene.control.Button?>
@@ -42,11 +42,11 @@
             </ScrollPane>
         </VBox>
         <VBox styleClass="panel, browser-contents" HBox.hgrow="ALWAYS">
-            <FolderTable fx:id="table" VBox.vgrow="ALWAYS" accessibleText="Folder contents">
+            <EntryTable fx:id="table" VBox.vgrow="ALWAYS" accessibleText="Folder contents">
                 <placeholder>
                     <Label fx:id="placeholder" styleClass="placeholder-text"/>
                 </placeholder>
-            </FolderTable>
+            </EntryTable>
         </VBox>
     </HBox>
     <NewFolderForm fx:id="newFolderForm"/>

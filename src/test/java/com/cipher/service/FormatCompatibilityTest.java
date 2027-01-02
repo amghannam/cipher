@@ -27,7 +27,8 @@ class FormatCompatibilityTest {
 
         var engine = new ContainerEngine(KeyDerivationPolicy.standard());
         try (var passphrase = Passphrase.copyOf("compatibility sample")) {
-            var request = new DecryptionRequest(container, directory, passphrase);
+            var request = new DecryptionRequest(
+                    container, directory, passphrase, ContentSelection.everything());
             Path restored = new DecryptionService(engine).decrypt(request, ServiceFixture.monitor()).directory();
 
             var expected = Map.of(

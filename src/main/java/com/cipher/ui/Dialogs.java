@@ -1,10 +1,12 @@
 package com.cipher.ui;
 
+import com.cipher.container.EntryPath;
+import com.cipher.container.Manifest;
 import com.cipher.operation.LeftoverOutput;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
@@ -131,6 +133,29 @@ public final class Dialogs {
         return browse(BrowserMode.FOLDER, start.orElse(lastFolder)).stream().findFirst();
     }
 
+    /**
+     * Asks the user which files and folders of a container to restore.
+     *
+     * @param contents the contents of the container
+     * @return the selected items, or an empty list if the user cancelled
+     */
+    public List<EntryPath> selectContents(Manifest contents) {
+        return select("Select the items to restore", "Select items", new ContentsPane(contents));
+    }
+
+    /**
+     * Shows the contents of a container.
+     *
+     * @param contents the contents of the container
+     */
+    public void showContents(Manifest contents) {
+        var dialog = new Dialog<Void>();
+        dialog.setHeaderText("Contents of the container");
+        dialog.setResizable(true);
+        dialog.getDialogPane().setContent(new ContentsPane(contents));
+        showUntilClosed(dialog);
+    }
+
     private void showUntilClosed(Dialog<Void> dialog) {
         dialog.getDialogPane().getButtonTypes().add(new ButtonType("Close", ButtonData.CANCEL_CLOSE));
         prepare(dialog);
@@ -139,32 +164,31 @@ public final class Dialogs {
 
     private List<Path> browse(BrowserMode mode, Path start) {
         var browser = new FileBrowserPane(mode);
-        Dialog<List<Path>> dialog = createBrowserDialog(mode, browser);
-        browser.open(Files.isDirectory(start) ? start : BrowserLocation.home());
-
-        List<Path> selected = dialog.showAndWait().orElse(List.of());
+        browser.start(start);
+        List<Path> selected = select(mode.title(), mode.action(), browser);
         browser.folder().ifPresent(folder -> lastFolder = folder);
         return selected;
     }
 
-    private Dialog<List<Path>> createBrowserDialog(BrowserMode mode, FileBrowserPane browser) {
-        var action = new ButtonType(mode.action(), ButtonData.OK_DONE);
-        var dialog = new Dialog<List<Path>>();
-        dialog.setHeaderText(mode.title());
+    private <T, P extends Node & SelectionPane<T>> List<T> select(String title, String action, P pane) {
+        var confirmation = new ButtonType(action, ButtonData.OK_DONE);
+        var dialog = new Dialog<List<T>>();
+        dialog.setHeaderText(title);
         dialog.setResizable(true);
-        dialog.setResultConverter(choice -> choice == action ? browser.selection() : List.of());
-        dialog.setOnShown(_ -> browser.focusContents());
-        dialog.getDialogPane().setContent(browser);
-        dialog.getDialogPane().getButtonTypes().addAll(action, new ButtonType("Cancel", ButtonData.CANCEL_CLOSE));
+        dialog.setResultConverter(choice -> choice == confirmation ? pane.selection() : List.of());
+        dialog.setOnShown(_ -> pane.focusContents());
+        dialog.getDialogPane().setContent(pane);
+        dialog.getDialogPane().getButtonTypes()
+                .addAll(confirmation, new ButtonType("Cancel", ButtonData.CANCEL_CLOSE));
         prepare(dialog);
-        connectConfirmation((Button) dialog.getDialogPane().lookupButton(action), browser);
-        return dialog;
+        connectConfirmation((Button) dialog.getDialogPane().lookupButton(confirmation), pane);
+        return dialog.showAndWait().orElse(List.of());
     }
 
-    private static void connectConfirmation(Button confirmation, FileBrowserPane browser) {
-        confirmation.setDefaultButton(false); // The Enter key opens the selected folder instead.
-        confirmation.disableProperty().bind(browser.readyProperty().not());
-        browser.setOnConfirmed(confirmation::fire);
+    private static void connectConfirmation(Button confirmation, SelectionPane<?> pane) {
+        confirmation.setDefaultButton(false); // The Enter key opens the selected folder in the file browser instead.
+        confirmation.disableProperty().bind(pane.readyProperty().not());
+        pane.setOnConfirmed(confirmation::fire);
     }
 
     private void prepare(Dialog<?> dialog) {

@@ -21,6 +21,7 @@
                         <Label text="CIPHER has no recovery mechanism. Without the passphrase, the contents cannot be restored by anyone."
                                styleClass="help-text" wrapText="true" minHeight="-Infinity"/>
                     </VBox>
+                    <fx:include fx:id="contents" source="content-choice.fxml"/>
                     <VBox styleClass="panel, form">
                         <Label text="EXTRACTION DESTINATION" styleClass="section-title"/>
                         <DirectoryField fx:id="directoryField" promptText="Folder for the restored files"/>

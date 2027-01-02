@@ -4,6 +4,7 @@ import com.cipher.container.ContainerEngine;
 import com.cipher.container.ContainerHeader;
 import com.cipher.container.ContainerReader;
 import com.cipher.container.EncryptedPayload;
+import com.cipher.container.Manifest;
 import com.cipher.crypto.Passphrase;
 import com.cipher.exception.CipherException;
 import com.cipher.exception.ContainerFormatException;
@@ -11,6 +12,7 @@ import com.cipher.exception.ContainerProblem;
 import com.cipher.exception.FileProcessingException;
 import com.cipher.operation.OperationMonitor;
 import com.cipher.operation.OperationPhase;
+import com.cipher.service.ContentCopier.Endpoint;
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -114,6 +116,25 @@ final class ContainerFile implements AutoCloseable {
             reader.verifyEnd();
             return reader;
         });
+    }
+
+    /**
+     * Authenticates the complete contents. Decrypted data is discarded and never written to disk.
+     *
+     * @param passphrase the passphrase
+     * @param monitor    the receiver of progress
+     * @param phase      the phase to report while the contents are read
+     * @return the manifest, which is returned only if every byte authenticated
+     * @throws CipherException if the container is not authentic, or the operation fails or is cancelled
+     */
+    Manifest authenticate(Passphrase passphrase, OperationMonitor monitor, OperationPhase phase) {
+        var reader = unlock(passphrase, monitor);
+        var manifest = reader.manifest();
+
+        monitor.enterPhase(phase, manifest.totalSize());
+        new ContentCopier(monitor).discardFromContainer(new Endpoint<>(reader.contents(), path), manifest.totalSize());
+        verifyEnd(reader);
+        return manifest;
     }
 
     private static <T> T access(Path path, FileAccess<T> access) {

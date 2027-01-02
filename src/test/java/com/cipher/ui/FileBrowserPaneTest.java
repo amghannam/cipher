@@ -213,8 +213,9 @@ class FileBrowserPaneTest {
         return FxToolkit.call(() -> status().getText());
     }
 
-    private FolderTable table() {
-        return (FolderTable) browser.lookup("#table");
+    @SuppressWarnings("unchecked")
+    private EntryTable<FolderEntry> table() {
+        return (EntryTable<FolderEntry>) browser.lookup("#table");
     }
 
     private Label status() {

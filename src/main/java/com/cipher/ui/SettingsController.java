@@ -25,12 +25,17 @@ public final class SettingsController {
     private final PauseTransition messageTime = new PauseTransition(MESSAGE_TIME);
     private final InterfaceContext context;
     private final SoundPlayer soundPlayer;
+    private CheckedFolder encryptionFolder;
+    private CheckedFolder decryptionFolder;
+    private String unsavedChange = "";
     private boolean showing;
 
     @FXML
     private DirectoryField encryptionDirectory;
     @FXML
     private DirectoryField decryptionDirectory;
+    @FXML
+    private CheckBox verifyContainers;
     @FXML
     private CheckBox startupAnimation;
     @FXML
@@ -63,6 +68,8 @@ public final class SettingsController {
 
     @FXML
     private void initialize() {
+        encryptionFolder = new CheckedFolder(encryptionDirectory, this::saveUnsavedChange);
+        decryptionFolder = new CheckedFolder(decryptionDirectory, this::saveUnsavedChange);
         show(context.settings().current());
         List.of(encryptionDirectory, decryptionDirectory)
                 .forEach(field -> field.setFolderSelector(context.dialogs()::selectFolder));
@@ -88,6 +95,7 @@ public final class SettingsController {
         showing = true;
         encryptionDirectory.textProperty().set(settings.encryptionDirectory());
         decryptionDirectory.textProperty().set(settings.decryptionDirectory());
+        verifyContainers.setSelected(settings.verifyContainers());
         startupAnimation.setSelected(settings.startupAnimation());
         soundsEnabled.setSelected(settings.sounds().enabled());
         completionSound.setSelected(settings.sounds().completion());
@@ -101,6 +109,7 @@ public final class SettingsController {
     private void saveChanges() {
         saveChanges(encryptionDirectory, NEW_CONTAINERS);
         saveChanges(decryptionDirectory, DECRYPTED_FILES);
+        saveChanges(verifyContainers, "verification of new containers");
         saveChanges(startupAnimation, "startup animation");
         saveChanges(soundsEnabled, "interface sounds");
         saveChanges(completionSound, "startup, completion, and sign-in sounds");
@@ -120,13 +129,25 @@ public final class SettingsController {
     }
 
     private void save(String change) {
-        if (showing) {
+        if (!showing) {
+            unsavedChange = change;
+            saveUnsavedChange();
+        }
+    }
+
+    /**
+     * Saves as soon as both folders are checked, which can take a moment.
+     */
+    private void saveUnsavedChange() {
+        if (unsavedChange.isEmpty() || encryptionFolder.isChecking() || decryptionFolder.isChecking()) {
             return;
         }
 
-        if (!isUsable(encryptionDirectory)) {
+        var change = unsavedChange;
+        unsavedChange = "";
+        if (!isUsable(encryptionFolder)) {
             warnAboutFolder(NEW_CONTAINERS);
-        } else if (!isUsable(decryptionDirectory)) {
+        } else if (!isUsable(decryptionFolder)) {
             warnAboutFolder(DECRYPTED_FILES);
         } else {
             update(change);
@@ -165,6 +186,7 @@ public final class SettingsController {
                 encryptionDirectory.textProperty().get().strip(),
                 decryptionDirectory.textProperty().get().strip(),
                 startupAnimation.isSelected(),
+                verifyContainers.isSelected(),
                 new Settings.Sounds(soundsEnabled.isSelected(), completionSound.isSelected(),
                         failureSound.isSelected(), notificationSound.isSelected()),
                 new Settings.Confirmations(confirmClearQueue.isSelected(), confirmClearActivity.isSelected()));
@@ -174,7 +196,7 @@ public final class SettingsController {
         box.setOnAction(_ -> soundPlayer.play(cue));
     }
 
-    private static boolean isUsable(DirectoryField field) {
-        return field.textProperty().get().isBlank() || field.directory().isPresent();
+    private static boolean isUsable(CheckedFolder folder) {
+        return folder.isBlank() || folder.folder().isPresent();
     }
 }

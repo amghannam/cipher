@@ -1,7 +1,6 @@
 package com.cipher.service;
 
 import com.cipher.container.ContainerEngine;
-import com.cipher.container.ContainerReader;
 import com.cipher.container.EntryPath;
 import com.cipher.container.Manifest;
 import com.cipher.container.ManifestEntry;
@@ -20,9 +19,10 @@ import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.FileTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
- * Restores the contents of containers.
+ * Restores the contents of containers, either completely or in part.
  *
  * <p>Contents are restored into a staging directory and become visible under their final name only after the whole
  * container has authenticated. Existing files are never overwritten.
@@ -60,12 +60,15 @@ public final class DecryptionService {
     private static DecryptionResult restore(
             ContainerFile container, DecryptionRequest request, OperationMonitor monitor) {
         var reader = container.unlock(request.passphrase(), monitor);
-        var manifest = reader.manifest();
+        var manifest = request.contents().applyTo(reader.manifest(), request.container());
         try (var staging = StagingDirectory.create(request.destination())) {
             DiskSpace.require(request.destination(), manifest.totalSize());
+            FileSizeLimit.require(request.destination(), largestFile(manifest));
 
-            monitor.startProcessing(manifest.totalSize());
-            restoreEntries(reader, request.container(), new Target(staging.location(), new ContentCopier(monitor)));
+            monitor.enterPhase(OperationPhase.PROCESSING, reader.manifest().totalSize());
+            var contents = new Endpoint<InputStream>(reader.contents(), request.container());
+            var target = new Target(staging.location(), Set.copyOf(manifest.entries()), new ContentCopier(monitor));
+            restoreEntries(reader.manifest(), contents, target);
             container.verifyEnd(reader);
 
             monitor.enterPhase(OperationPhase.FINALIZING);
@@ -76,19 +79,30 @@ public final class DecryptionService {
         }
     }
 
-    private static void restoreEntries(ContainerReader reader, Path container, Target target) {
-        var contents = new Endpoint<InputStream>(reader.contents(), container);
-        for (var entry : reader.manifest().entries()) {
-            Path output = resolve(entry, target.directory());
-            try {
-                if (entry.isFile()) {
-                    restoreFile(entry, output, contents, target.copier());
-                } else {
-                    Files.createDirectory(output);
-                }
-            } catch (IOException e) {
-                throw DiskSpace.explainWriteFailure(e, output);
+    /**
+     * Reads all contents in order, because the complete container has to be authenticated even if only a part of it is
+     * restored.
+     */
+    private static void restoreEntries(Manifest manifest, Endpoint<InputStream> contents, Target target) {
+        for (var entry : manifest.entries()) {
+            if (target.entries().contains(entry)) {
+                restoreEntry(entry, contents, target);
+            } else {
+                target.copier().discardFromContainer(contents, entry.size());
             }
+        }
+    }
+
+    private static void restoreEntry(ManifestEntry entry, Endpoint<InputStream> contents, Target target) {
+        Path output = resolve(entry, target.directory());
+        try {
+            if (entry.isFile()) {
+                restoreFile(entry, output, contents, target.copier());
+            } else {
+                Files.createDirectory(output);
+            }
+        } catch (IOException e) {
+            throw DiskSpace.explainWriteFailure(e, output);
         }
     }
 
@@ -120,6 +134,10 @@ public final class DecryptionService {
         }
     }
 
+    private static long largestFile(Manifest manifest) {
+        return manifest.entries().stream().mapToLong(ManifestEntry::size).max().orElse(0);
+    }
+
     private static Optional<Path> onlyItem(Manifest manifest, Path root) {
         List<ManifestEntry> topLevel =
                 manifest.entries().stream().filter(entry -> entry.path().parent().isEmpty()).toList();
@@ -139,6 +157,6 @@ public final class DecryptionService {
         return EntryPath.isSafeName(name) ? name : FALLBACK_DIRECTORY_NAME;
     }
 
-    private record Target(Path directory, ContentCopier copier) {
+    private record Target(Path directory, Set<ManifestEntry> entries, ContentCopier copier) {
     }
 }

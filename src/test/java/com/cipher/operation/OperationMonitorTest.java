@@ -19,7 +19,7 @@ class OperationMonitorTest {
 
     @Test
     void limitsReportRateButAlwaysReportsCompletion() {
-        monitor.startProcessing(100);
+        monitor.enterPhase(OperationPhase.PROCESSING, 100);
         monitor.advance(10);
         now += Duration.ofMillis(200).toNanos();
         monitor.advance(10);
@@ -31,7 +31,7 @@ class OperationMonitorTest {
 
     @Test
     void cancellationStopsNextStep() {
-        monitor.startProcessing(100);
+        monitor.enterPhase(OperationPhase.PROCESSING, 100);
         cancellation.cancel();
 
         assertThrows(OperationCancelledException.class, () -> monitor.advance(1));

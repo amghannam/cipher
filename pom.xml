@@ -195,7 +195,7 @@
                 <configuration>
                     <mainClass>${application.mainClass}</mainClass>
                     <options>
-                        <option>--enable-native-access=javafx.graphics</option>
+                        <option>--enable-native-access=javafx.graphics,ALL-UNNAMED</option>
                     </options>
                 </configuration>
             </plugin>

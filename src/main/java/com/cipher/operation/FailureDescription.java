@@ -75,6 +75,9 @@ public record FailureDescription(String summary, String advice, String affectedP
             case ACCESS_DENIED -> "Check your permissions, or select another location.";
             case ALREADY_EXISTS -> "Choose a different name.";
             case INSUFFICIENT_SPACE -> "Free up disk space, or select another drive.";
+            case TOO_LARGE_FOR_DRIVE -> "Select another drive, or divide the files among several containers.";
+            case VERIFICATION_FAILED -> "Your original files are unchanged. Use another drive, as this one may fail.";
+            case SELECTION_OUTDATED -> "Select the items again.";
             case CHANGED_DURING_READ -> "Close programs that use the file, then try again.";
             case UNSUPPORTED_NAME, DUPLICATE_NAME -> "Rename the item, then try again.";
             case TOO_MANY_ENTRIES -> "Divide the files among several containers.";

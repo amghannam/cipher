@@ -19,7 +19,8 @@ import java.util.Optional;
  * @param size     the number of bytes of a file, or zero for a folder
  * @param modified the time of the last change
  */
-record FolderEntry(Path path, boolean folder, boolean hidden, long size, Instant modified) {
+record FolderEntry(Path path, boolean folder, boolean hidden, long size, Instant modified)
+        implements TableEntry {
 
     /**
      * Lists the contents of a folder. Entries whose attributes cannot be read, such as broken links, are left out.
@@ -32,12 +33,8 @@ record FolderEntry(Path path, boolean folder, boolean hidden, long size, Instant
         return DirectoryListing.of(folder).stream().map(FolderEntry::read).flatMap(Optional::stream).toList();
     }
 
-    /**
-     * Returns the name without its location.
-     *
-     * @return the filename
-     */
-    String name() {
+    @Override
+    public String name() {
         return path.getFileName().toString();
     }
 

@@ -92,14 +92,35 @@ final class PendingFile implements AutoCloseable {
     }
 
     /**
-     * Flushes the data to the storage device and gives the file its final name.
+     * Returns the temporary file, which can be read once it is complete.
+     *
+     * @return the temporary location
+     */
+    Path location() {
+        return temporary;
+    }
+
+    /**
+     * Flushes the data to the storage device. Nothing can be written afterward.
+     *
+     * @throws FileProcessingException if the data cannot be stored
+     */
+    void complete() {
+        try {
+            channel.force(true);
+            channel.close();
+        } catch (IOException e) {
+            throw DiskSpace.explainWriteFailure(e, target);
+        }
+    }
+
+    /**
+     * Gives the completed file its final name.
      *
      * @throws FileProcessingException if the target came into existence meanwhile, or the file cannot be renamed
      */
     void commit() {
         try {
-            channel.force(true);
-            channel.close();
             if (replaceExisting) {
                 TolerantFiles.move(
                         temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);

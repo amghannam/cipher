@@ -47,6 +47,17 @@ record ContainerInput(ContainerSelectionController selection, PassphraseField pa
     }
 
     /**
+     * Checks whether a container is still the selected one. The selection can change while an operation runs, because
+     * files are examined in the background.
+     *
+     * @param container the container
+     * @return {@code true} if it is selected and valid
+     */
+    boolean isSelected(Path container) {
+        return selection.validContainer().filter(container::equals).isPresent();
+    }
+
+    /**
      * Copies the entered passphrase.
      *
      * @return the passphrase, which the caller must close

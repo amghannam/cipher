@@ -1,10 +1,14 @@
 package com.cipher.service;
 
 import com.cipher.container.ContainerEngine;
+import com.cipher.container.Manifest;
 import com.cipher.exception.CipherException;
+import com.cipher.exception.ContainerFormatException;
+import com.cipher.exception.ContainerProblem;
 import com.cipher.exception.FileProblem;
 import com.cipher.exception.FileProcessingException;
 import com.cipher.exception.LeftoverOutputException;
+import com.cipher.exception.OperationCancelledException;
 import com.cipher.operation.OperationMonitor;
 import com.cipher.operation.OperationPhase;
 import com.cipher.service.ContentCopier.Endpoint;
@@ -50,14 +54,19 @@ public final class EncryptionService {
         requireSeparateOutput(tree, request.output());
 
         // The scan comes first because the output may be located inside a selected directory.
-        try (var pending = PendingFile.create(request.output(), request.replaceExisting())) {
+        try (var pending = PendingFile.create(request.output(), request.options().replaceExisting())) {
             var manifest = tree.manifest();
-            DiskSpace.require(request.output().getParent(), ContainerEngine.containerLength(manifest));
-            writeContainer(request, tree, new Output(pending, monitor));
+            requireRoom(request.output().getParent(), ContainerEngine.containerLength(manifest));
+            var output = new Output(pending, monitor);
+            writeContainer(request, tree, output);
+            if (request.options().verify()) {
+                requireIntact(request, manifest, output);
+            }
+
             monitor.enterPhase(OperationPhase.FINALIZING);
             pending.commit();
-            return new EncryptionResult(
-                    request.output(), manifest.entries().size(), manifest.totalSize(), tree.skippedLinks());
+            return new EncryptionResult(request.output(), manifest.entries().size(), manifest.totalSize(),
+                    tree.skippedLinks(), request.options().verify());
         }
     }
 
@@ -65,16 +74,42 @@ public final class EncryptionService {
         output.monitor().enterPhase(OperationPhase.DERIVING_KEY);
         try {
             var writer = engine.create(output.file().stream(), request.passphrase(), tree.manifest());
-            output.monitor().startProcessing(tree.manifest().totalSize());
+            output.monitor().enterPhase(OperationPhase.PROCESSING, tree.manifest().totalSize());
             var copier = new ContentCopier(output.monitor());
             for (SourceFile file : tree.files()) {
                 copyFile(file, new Endpoint<>(writer.contents(), request.output()), copier);
             }
 
             writer.finish();
+            output.monitor().enterPhase(OperationPhase.FINALIZING);
+            output.file().complete();
         } catch (IOException e) {
             throw DiskSpace.explainWriteFailure(e, request.output());
         }
+    }
+
+    /**
+     * Reads the new container back while it still has its temporary name. An existing container is therefore replaced
+     * only by one that is known to be intact.
+     */
+    private void requireIntact(EncryptionRequest request, Manifest expected, Output output) {
+        Path written = output.file().location();
+        FileCache.discard(written);
+        try (var container = ContainerFile.open(engine, written)) {
+            var stored = container.authenticate(request.passphrase(), output.monitor(), OperationPhase.VERIFYING);
+            if (!stored.entries().equals(expected.entries())) {
+                throw new ContainerFormatException(ContainerProblem.MALFORMED);
+            }
+        } catch (OperationCancelledException e) {
+            throw e;
+        } catch (CipherException e) {
+            throw new FileProcessingException(FileProblem.VERIFICATION_FAILED, request.output(), e);
+        }
+    }
+
+    private static void requireRoom(Path directory, long containerBytes) {
+        FileSizeLimit.require(directory, containerBytes);
+        DiskSpace.require(directory, containerBytes);
     }
 
     private static void copyFile(SourceFile file, Endpoint<OutputStream> target, ContentCopier copier) {

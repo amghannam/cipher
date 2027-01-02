@@ -31,6 +31,21 @@ public enum FileProblem {
     INSUFFICIENT_SPACE("There is not enough free disk space at the destination."),
 
     /**
+     * A file is larger than the filesystem of the destination allows.
+     */
+    TOO_LARGE_FOR_DRIVE("The destination drive uses FAT32, which cannot store files of 4 GB or more."),
+
+    /**
+     * A new container could not be read back intact.
+     */
+    VERIFICATION_FAILED("The new container was not stored correctly, so it was discarded."),
+
+    /**
+     * The container changed after items in it were selected.
+     */
+    SELECTION_OUTDATED("The container no longer holds all selected items."),
+
+    /**
      * A source file changed while it was being read.
      */
     CHANGED_DURING_READ("A file changed while it was being encrypted."),

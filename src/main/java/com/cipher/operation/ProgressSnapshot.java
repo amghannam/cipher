@@ -24,7 +24,7 @@ public record ProgressSnapshot(OperationPhase phase, long processedBytes, long t
      * @return a value from 0 to 1, or an empty result if the phase has no measurable progress
      */
     public OptionalDouble fraction() {
-        if (phase != OperationPhase.PROCESSING || totalBytes <= 0) {
+        if (!phase.isMeasurable() || totalBytes <= 0) {
             return OptionalDouble.empty();
         }
 
@@ -37,7 +37,7 @@ public record ProgressSnapshot(OperationPhase phase, long processedBytes, long t
      * @return the rate in bytes per second, or an empty result until at least one second was measured
      */
     public OptionalDouble bytesPerSecond() {
-        if (phase != OperationPhase.PROCESSING || processedBytes <= 0 || elapsed.compareTo(MINIMUM_SAMPLE) < 0) {
+        if (!phase.isMeasurable() || processedBytes <= 0 || elapsed.compareTo(MINIMUM_SAMPLE) < 0) {
             return OptionalDouble.empty();
         }
 

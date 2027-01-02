@@ -1,5 +1,6 @@
 package com.cipher.ui;
 
+import com.cipher.container.Manifest;
 import com.cipher.operation.FailureDescription;
 import com.cipher.operation.OperationTask;
 import com.cipher.operation.OperationType;
@@ -8,9 +9,11 @@ import com.cipher.service.VerificationResult;
 import com.cipher.ui.control.PassphraseField;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
+import com.cipher.ui.control.Visibility;
 import java.nio.file.Path;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 
 /**
@@ -22,6 +25,7 @@ public final class InspectController {
     private final InspectionService service;
     private ContainerInput input;
     private OperationForm form;
+    private Manifest contents;
 
     @FXML
     private ContainerSelectionController selectionController;
@@ -31,6 +35,8 @@ public final class InspectController {
     private StatusLabel integrity;
     @FXML
     private Label integrityExplanation;
+    @FXML
+    private Button contentsButton;
     @FXML
     private PassphraseField passphraseField;
     @FXML
@@ -51,10 +57,12 @@ public final class InspectController {
 
     @FXML
     private void initialize() {
+        Visibility.collapseWhenHidden(contentsButton);
         input = new ContainerInput(selectionController, passphraseField);
         form = new OperationForm(
                 context.operations(), new OperationForm.View(options, actions, operationPane), input::blocker);
         input.connect(form, actions);
+        showUnverified();
         selectionController.inspectionProperty().subscribe(() -> {
             showUnverified();
             form.refresh();
@@ -68,7 +76,8 @@ public final class InspectController {
         showUnverified();
         var task = new OperationTask<>(
                 OperationType.VERIFICATION, monitor -> service.verify(container, passphrase, monitor));
-        form.start(task, passphrase, new PaneObserver<>(operationPane, this::showVerified, this::showFailure));
+        form.start(task, passphrase, new PaneObserver<>(
+                operationPane, result -> showVerified(container, result), failure -> showFailure(container, failure)));
     }
 
     @FXML
@@ -78,21 +87,37 @@ public final class InspectController {
         operationPane.hide();
     }
 
+    @FXML
+    private void showContents() {
+        context.dialogs().showContents(contents);
+    }
+
     private void showUnverified() {
+        offerContents(null);
         integrity.show(Tone.NEUTRAL, "Not verified");
         integrityExplanation.setText("Enter the passphrase to authenticate every byte without restoring any files.");
     }
 
-    private void showVerified(VerificationResult result) {
-        integrity.show(Tone.SUCCESS, "Integrity verified");
-        integrityExplanation.setText(
-                "The container is complete and unmodified. It holds " + DisplayFormat.totals(result) + ".");
+    private void showVerified(Path container, VerificationResult result) {
         operationPane.hide();
         passphraseField.clear();
+        if (input.isSelected(container)) {
+            integrity.show(Tone.SUCCESS, "Integrity verified");
+            integrityExplanation.setText(
+                    "The container is complete and unmodified. It holds " + DisplayFormat.totals(result) + ".");
+            offerContents(result.contents());
+        }
     }
 
-    private void showFailure(FailureDescription failure) {
-        integrity.show(Tone.ERROR, "Verification failed");
-        integrityExplanation.setText(failure.summary());
+    private void offerContents(Manifest verified) {
+        contents = verified;
+        contentsButton.setVisible(verified != null);
+    }
+
+    private void showFailure(Path container, FailureDescription failure) {
+        if (input.isSelected(container)) {
+            integrity.show(Tone.ERROR, "Verification failed");
+            integrityExplanation.setText(failure.summary());
+        }
     }
 }

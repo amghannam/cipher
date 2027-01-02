@@ -12,6 +12,7 @@ import com.cipher.ui.control.Fact;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -24,6 +25,7 @@ import javafx.scene.control.Label;
  */
 public final class ContainerSelectionController {
 
+    private static final String DROP_HINT = "Drop another container here, or click to select one.";
 
     private final InterfaceContext context;
     private final InspectionService service;
@@ -88,10 +90,7 @@ public final class ContainerSelectionController {
      * @param container the file
      */
     public void select(Path container) {
-        inspections.run(
-                () -> service.inspect(container),
-                result -> show(container, result),
-                failure -> showFailure(container, failure));
+        select(container, DROP_HINT);
     }
 
     /**
@@ -109,9 +108,20 @@ public final class ContainerSelectionController {
         structureExplanation.setText("File and folder names stay hidden until the passphrase is entered.");
     }
 
+    /**
+     * Selects the first of several dropped files, and tells the user if others are ignored.
+     *
+     * @param dropped the files
+     */
+    void selectFirst(List<Path> dropped) {
+        select(dropped.getFirst(), dropped.size() == 1
+                ? DROP_HINT
+                : "Only the first of " + dropped.size() + " items was selected. " + DROP_HINT);
+    }
+
     @FXML
     private void initialize() {
-        dropZone.setOnPathsDropped(paths -> select(paths.getFirst()));
+        dropZone.setOnPathsDropped(this::selectFirst);
         root.disableProperty().bind(context.operations().busyProperty());
         clear();
     }
@@ -119,6 +129,19 @@ public final class ContainerSelectionController {
     @FXML
     private void chooseContainer() {
         context.dialogs().selectContainer().ifPresent(this::select);
+    }
+
+    private void select(Path container, String description) {
+        inspections.run(
+                () -> service.inspect(container),
+                result -> {
+                    show(container, result);
+                    dropZone.setDescription(description);
+                },
+                failure -> {
+                    showFailure(container, failure);
+                    dropZone.setDescription(description);
+                });
     }
 
     private void show(Path container, ContainerInspection result) {
@@ -139,7 +162,6 @@ public final class ContainerSelectionController {
     private void showFile(Path container, String formattedSize) {
         var name = PathText.nameOf(container);
         dropZone.setTitle(name);
-        dropZone.setDescription("Drop another container here, or click to select one.");
         filename.setValue(name);
         size.setValue(formattedSize);
     }

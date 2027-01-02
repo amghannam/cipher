@@ -62,15 +62,16 @@ public final class OperationMonitor {
     }
 
     /**
-     * Starts the processing phase.
+     * Starts a phase with measurable progress.
      *
+     * @param newPhase      the phase to enter
      * @param expectedBytes the number of content bytes that will be processed
      * @throws OperationCancelledException if cancellation was requested
      */
-    public void startProcessing(long expectedBytes) {
+    public void enterPhase(OperationPhase newPhase, long expectedBytes) {
         processedBytes = 0;
         totalBytes = expectedBytes;
-        enterPhase(OperationPhase.PROCESSING);
+        enterPhase(newPhase);
     }
 
     /**

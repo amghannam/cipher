@@ -17,8 +17,9 @@ It works entirely offline, without accounts, servers, or telemetry.
 
 - Encrypt any combination of files and folders into a single container. Original files are never changed.
 - Use your own passphrase, or generate a strong one from random words.
-- Restore everything into a new folder. Existing files are never overwritten.
-- Inspect a container without its passphrase, or verify its integrity without extracting it.
+- Verify every new container right after it was written, before it replaces anything.
+- Restore everything, or only the files you select, into a new folder. Existing files are never overwritten.
+- Inspect a container without its passphrase, or verify its integrity and list its contents without extracting it.
 - Detect wrong passphrases, modifications, and incomplete transfers.
 - Process large files with constant memory, visible progress, and safe cancellation.
 - Follow the system setting for reduced motion, which turns off all interface animations, including the one at startup.
@@ -65,6 +66,9 @@ while an operation is running.
 3. Check the container name and destination, then select **Initiate Encryption**.
 4. Select **Open Folder** to see the new container highlighted in the file manager.
 
+CIPHER reads every new container back from the drive, and discards it if anything is wrong with it. This takes
+additional time, especially for large containers. You can turn it off in the [Settings](#settings).
+
 CIPHER stops displaying a generated passphrase when the container has been created, and when you edit it, reset the
 screen, or sign out. It cannot be displayed again. Use **Copy** to paste it into a password manager. The clipboard is
 cleared after 60 seconds, and when you sign out or exit, unless you have copied something else since. You can copy the
@@ -78,24 +82,27 @@ own **Clear** button.
 
 ### Decrypt
 
-1. Drop a `.cph` file onto the **Decrypt** screen.
-2. Enter its passphrase, check the destination, then select **Initiate Decryption**.
+1. Drop a `.cph` file onto the **Decrypt** screen. If you drop several, only the first one is used.
+2. Enter its passphrase.
+3. To restore only a part of the container, choose **Select** and mark files and folders in the list. Hold `Ctrl` or
+   `Shift` to mark several. A folder includes everything inside it.
+4. Check the destination, then select **Initiate Decryption**.
 
-The files appear in a new folder named after the container once all of them have been authenticated. **Open Folder**
-shows them in the file manager, and highlights the item if there is only one. **Reset** empties all fields and deselects
-the container, here and on the **Inspect** screen.
+The files appear in a new folder named after the container once the whole container has been authenticated, even if you
+restore only a part of it. **Open Folder** shows them in the file manager, and highlights the item if there is only one.
+**Reset** empties all fields and deselects the container, here and on the **Inspect** screen.
 
 ### Inspect
 
 Select a container to see its format and algorithms. This only validates its structure. Enter the passphrase and select
-**Verify Integrity** to prove that the contents are complete and unmodified.
+**Verify Integrity** to prove that the contents are complete and unmodified. **Show Contents** then lists the files and
+folders.
 
 ### Select Files and Folders
 
 CIPHER has its own file browser. Open folders with a double-click, or paste a full path into the field at the top. Type
 while the list has the focus to filter it by name. When you select a destination, **New Folder** creates one on the
-spot.
-Shortcuts pinned to the Windows file dialog, and devices without a drive letter such as phones, are not listed.
+spot. Shortcuts pinned to the Windows file dialog, and devices without a drive letter such as phones, are not listed.
 
 ### Settings
 
@@ -105,6 +112,7 @@ default location refers to a folder that does not exist. **Restore Defaults** re
 | Section           | Options                                                                           |
 |:------------------|:----------------------------------------------------------------------------------|
 | Default locations | The folders that are suggested for new containers and decrypted files             |
+| Encryption        | Whether new containers are verified right after they were written                 |
 | Startup           | Whether the startup animation plays, together with its sound                      |
 | Interface sounds  | Whether sounds play at all, and which events they accompany                       |
 | Confirmations     | Whether CIPHER asks before you clear the encryption queue or the activity history |
@@ -147,7 +155,8 @@ The tests include the user interface and need no display. They temporarily requi
 1. Open the directory that contains `pom.xml`, and let IntelliJ import the Maven project.
 2. Under **File > Project Structure > Project**, select a JDK 25.
 3. Run the **CipherLauncher** configuration, which is stored in `.run`. It passes the option that allows JavaFX to load
-   its native libraries. Without `--enable-native-access=ALL-UNNAMED`, Java prints a warning at startup.
+   its native libraries and CIPHER to call Windows. Without `--enable-native-access=ALL-UNNAMED`, Java prints a warning
+   at startup.
 
 Start `CipherLauncher` rather than `CipherApplication`, which cannot be started directly from the class path.
 
@@ -155,19 +164,26 @@ Start `CipherLauncher` rather than `CipherApplication`, which cannot be started 
 
 The `dist` profile uses `jpackage` to create `target/dist/CIPHER`. This folder includes the Java runtime and runs on
 computers without Java. Start `CIPHER.exe`, and delete the folder to remove the application. Settings and logs are
-stored
-separately, as listed in [ARCHITECTURE.md](docs/ARCHITECTURE.md#configuration).
+stored separately, as listed in [ARCHITECTURE.md](docs/ARCHITECTURE.md#configuration).
 
-To build an installer that adds a Start menu entry and opens `.cph` files with CIPHER, install the
-[WiX Toolset](https://wixtoolset.org) and run:
+To build an installer that adds a Start menu entry and opens `.cph` files with CIPHER, install version 3.14 of the
+[WiX Toolset](https://github.com/wixtoolset/wix3/releases) and run:
 
 ```shell
 ./mvnw clean verify -Pdist -Dpackage.type=msi
 ```
 
+The installer needs no administrator rights and always uses the folder `%LOCALAPPDATA%\CIPHER App`, because uninstalling
+deletes that folder completely. Settings and logs are kept. `packaging/test-installer.ps1` installs, starts, and
+uninstalls CIPHER to check all of this.
+
 Packages can only be built for the operating system that runs the build. The included runtime comes from the JDK used
-for
-the build, so check its license before distributing the result.
+for the build, so check its license before distributing the result.
+
+### Continuous Integration
+
+GitHub runs all tests on Windows, macOS, and Linux for every change to `main` and every pull request, and tests the
+Windows installer. The steps are defined in `.github/workflows/build.yml`.
 
 ### Documentation
 
@@ -185,17 +201,16 @@ the build, so check its license before distributing the result.
 - An entire drive cannot be selected, only the files and folders on it.
 - One container holds up to 1,000,000 files and folders.
 - Files that another program has locked cannot be read. The operation then stops instead of leaving them out.
-- Drives formatted with FAT32 cannot store files of 4 GB or more, which includes containers.
+- Drives formatted with FAT32 cannot store files of 4 GB or more, which includes containers. CIPHER checks this before
+  it starts writing.
 - Items with names that Windows does not allow, or with more than 255 characters, cannot be encrypted on any system.
-- A container cannot be extended or partially extracted.
+- A container cannot be extended. Restoring only a part of it still reads all of it.
 - An operation cannot be paused or resumed.
 - The application is not digitally signed, so Windows may show a warning when it starts.
-- The installer configuration has not been tested yet, because it requires the WiX Toolset.
-- CIPHER has been tested on Windows 11. macOS and Linux are prepared for but untested.
+- CIPHER has been used on Windows 11 only. On macOS and Linux, only the automatic tests run.
 
 ## License
 
 CIPHER is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use, change, and share
-it
-for any noncommercial purpose. Commercial use requires separate permission from the copyright holder. Third-party
+it for any noncommercial purpose. Commercial use requires separate permission from the copyright holder. Third-party
 components remain under [their own licenses](THIRD_PARTY_NOTICES.md).

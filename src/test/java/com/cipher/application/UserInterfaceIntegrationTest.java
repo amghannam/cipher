@@ -15,16 +15,22 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
+import javafx.beans.binding.Bindings;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.input.Clipboard;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,7 +40,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -46,6 +51,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class UserInterfaceIntegrationTest {
 
     private static final String PASSPHRASE = "copper lantern orbit";
+    private static final String SAMPLE_PASSPHRASE = "compatibility sample";
 
     @TempDir
     private Path directory;
@@ -89,10 +95,13 @@ class UserInterfaceIntegrationTest {
         FXMLLoader view = load("/fxml/encrypt.fxml");
 
         FxToolkit.run(() -> {
+            queueOf(view).add(List.of(source));
+        });
+        awaitDestination(view);
+        FxToolkit.run(() -> {
             var queue = queueOf(view);
             var name = (TextField) view.getNamespace().get("nameField");
             var destination = (DirectoryField) view.getNamespace().get("directoryField");
-            queue.add(List.of(source));
             enterPassphrase(view);
             name.setText("Other");
             destination.textProperty().set("Elsewhere");
@@ -196,14 +205,17 @@ class UserInterfaceIntegrationTest {
         FxToolkit.run(() -> {
             ((DirectoryField) view.getNamespace().get("directoryField")).textProperty().set(destination.toString());
             enterPassphrase(view);
-            assertFalse(button(view).isDisabled());
-            assertDoesNotThrow(() -> Files.delete(destination));
-
-            button(view).fire();
-
-            assertEquals("Select an existing destination folder.", hint(view));
-            assertFalse(components.context().operations().isBusy());
+            assertEquals("Checking the destination folder.", hint(view));
         });
+        Button start = FxToolkit.call(() -> button(view));
+        FxToolkit.await(() -> start.disabledProperty().map(disabled -> !disabled));
+        Files.delete(destination);
+
+        FxToolkit.run(start::fire);
+
+        Label hint = FxToolkit.call(() -> hintLabel(view));
+        FxToolkit.await(() -> hint.textProperty().map("Select an existing destination folder."::equals));
+        assertFalse(FxToolkit.call(() -> components.context().operations().isBusy()));
     }
 
     @Test
@@ -233,6 +245,84 @@ class UserInterfaceIntegrationTest {
             if (view.getNamespace().get("directoryField") instanceof DirectoryField destination) {
                 assertEquals("", destination.textProperty().get());
             }
+        });
+    }
+
+    @Test
+    void onlySelectedItemsAreRestored() throws Exception {
+        FXMLLoader view = loadWithSelectedContainer("/fxml/decrypt.fxml");
+        FxToolkit.run(() -> {
+            passphraseInputs(view).getFirst().setText(SAMPLE_PASSPHRASE);
+            fire(view, "#selectButton");
+        });
+        Scene dialog = awaitDialog();
+        FxToolkit.run(() -> {
+            ((TableView<?>) dialog.getRoot().lookup(".table-view")).getSelectionModel().select(0);
+            dialog.getRoot().lookupAll(".button").stream().map(Button.class::cast)
+                    .filter(button -> button.getText().equals("Select items")).forEach(Button::fire);
+        });
+        assertEquals("1 selected item", FxToolkit.call(() -> ((Label) find(view, "#summary")).getText()));
+
+        performOperation(view);
+
+        assertTrue(Files.isDirectory(directory.resolve("sample/Documents")));
+        assertEquals("Everything in the container",
+                FxToolkit.call(() -> ((Label) find(view, "#summary")).getText()));
+    }
+
+    @Test
+    void resettingInspectionRestoresInitialState() throws Exception {
+        FXMLLoader initial = load("/fxml/inspect.fxml");
+        FXMLLoader view = loadWithSelectedContainer("/fxml/inspect.fxml");
+        FxToolkit.run(() -> passphraseInputs(view).getFirst().setText(SAMPLE_PASSPHRASE));
+        performOperation(view);
+
+        FxToolkit.run(() -> {
+            fire(view, "#resetButton");
+
+            assertFalse(find(initial, "#contentsButton").isVisible());
+            assertFalse(find(view, "#contentsButton").isVisible());
+            assertEquals("Not verified", ((Label) find(initial, "#integrity")).getText());
+            for (String label : List.of("#integrity", "#integrityExplanation")) {
+                assertEquals(((Label) find(initial, label)).getText(), ((Label) find(view, label)).getText());
+                assertEquals(find(initial, label).getPseudoClassStates(), find(view, label).getPseudoClassStates());
+                assertEquals(find(initial, label).getStyleClass(), find(view, label).getStyleClass());
+            }
+        });
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {SAMPLE_PASSPHRASE, PASSPHRASE})
+    void resultIsNotShownForAnotherFile(String passphrase) throws Exception {
+        FXMLLoader view = loadWithSelectedContainer("/fxml/inspect.fxml");
+        var selection = (ContainerSelectionController) view.getNamespace().get("selectionController");
+        Path other = writeNotes();
+        FxToolkit.run(() -> {
+            passphraseInputs(view).getFirst().setText(passphrase);
+            button(view).addEventHandler(ActionEvent.ACTION, _ -> selection.select(other));
+        });
+
+        performOperation(view);
+
+        FxToolkit.await(() -> selection.inspectionProperty().map(inspection -> inspection.file().equals(other)));
+        FxToolkit.run(() -> {
+            assertEquals("Not verified", ((Label) find(view, "#integrity")).getText());
+            assertFalse(find(view, "#contentsButton").isVisible());
+        });
+    }
+
+    @Test
+    void contentsAreOfferedOnlyAfterVerification() throws Exception {
+        FXMLLoader view = loadWithSelectedContainer("/fxml/inspect.fxml");
+        assertFalse(FxToolkit.call(() -> find(view, "#contentsButton").isVisible()));
+        FxToolkit.run(() -> passphraseInputs(view).getFirst().setText(SAMPLE_PASSPHRASE));
+
+        performOperation(view);
+
+        FxToolkit.run(() -> {
+            assertTrue(find(view, "#contentsButton").isVisible());
+            fire(view, "#resetButton");
+            assertFalse(find(view, "#contentsButton").isVisible());
         });
     }
 
@@ -285,10 +375,25 @@ class UserInterfaceIntegrationTest {
         FxToolkit.run(() -> {
             var folder = (DirectoryField) view.getNamespace().get("decryptionDirectory");
             folder.textProperty().set(directory.resolve("missing").toString());
-
-            assertEquals("Not saved: enter an existing folder for decrypted files, or leave the field empty",
-                    ((Label) view.getNamespace().get("status")).getText());
         });
+
+        var status = (Label) view.getNamespace().get("status");
+        FxToolkit.await(() -> status.textProperty()
+                .map("Not saved: enter an existing folder for decrypted files, or leave the field empty"::equals));
+        assertEquals("", new SettingsStore(directory.resolve("config")).load().decryptionDirectory());
+    }
+
+    @Test
+    void settingsSaveFolderOnceItIsFound() throws Exception {
+        FXMLLoader view = load("/fxml/settings.fxml");
+        var status = (Label) view.getNamespace().get("status");
+
+        FxToolkit.run(() -> ((DirectoryField) view.getNamespace().get("encryptionDirectory"))
+                .textProperty().set(directory.toString()));
+
+        FxToolkit.await(() -> status.textProperty().map("Saved: folder for new containers changed"::equals));
+        assertEquals(directory.toString(),
+                new SettingsStore(directory.resolve("config")).load().encryptionDirectory());
     }
 
     @Test
@@ -362,9 +467,24 @@ class UserInterfaceIntegrationTest {
 
     private void performOperation(Button button) throws Exception {
         FxToolkit.await(() -> button.disabledProperty().map(disabled -> !disabled));
-        FxToolkit.run(button::fire);
-        FxToolkit.await(() -> components.context().operations().activeProperty().isNull());
+        var ended = new SimpleBooleanProperty();
+        FxToolkit.run(() -> {
+            components.context().operations().activeProperty()
+                    .subscribe((previous, current) -> ended.set(previous != null && current == null));
+            button.fire();
+        });
+        FxToolkit.await(() -> ended);
         assertFalse(FxToolkit.call(() -> components.context().operations().isBusy()));
+    }
+
+    private void awaitDestination(FXMLLoader view) throws Exception {
+        var destination = (DirectoryField) view.getNamespace().get("directoryField");
+        FxToolkit.await(() -> destination.textProperty().map(directory.toString()::equals));
+    }
+
+    private static Scene awaitDialog() throws Exception {
+        FxToolkit.await(() -> Bindings.isNotEmpty(Window.getWindows()));
+        return FxToolkit.call(() -> Window.getWindows().getFirst().getScene());
     }
 
     private FXMLLoader load(String resource) throws Exception {

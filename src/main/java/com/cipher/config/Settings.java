@@ -8,12 +8,13 @@ package com.cipher.config;
  * @param decryptionDirectory the default destination for decrypted files, or an empty string to use the directory of
  *                            the container
  * @param startupAnimation    whether an animation with sound introduces the application
+ * @param verifyContainers    whether new containers are read back before they are used
  * @param sounds              the interface sound preferences
  * @param confirmations       the preferences for optional confirmation dialogs
  */
 public record Settings(
-        String encryptionDirectory, String decryptionDirectory, boolean startupAnimation, Sounds sounds,
-        Confirmations confirmations) {
+        String encryptionDirectory, String decryptionDirectory, boolean startupAnimation, boolean verifyContainers,
+        Sounds sounds, Confirmations confirmations) {
 
     /**
      * The interface sound preferences.
@@ -42,6 +43,7 @@ public record Settings(
      * @return the default settings
      */
     public static Settings defaults() {
-        return new Settings("", "", true, new Sounds(true, true, true, true), new Confirmations(true, true));
+        return new Settings(
+                "", "", true, true, new Sounds(true, true, true, true), new Confirmations(true, true));
     }
 }

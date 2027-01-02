@@ -1,12 +1,22 @@
 package com.cipher.service;
 
+import com.cipher.container.Manifest;
 import com.cipher.operation.OperationOutcome;
 
 /**
  * The result of a successful integrity verification.
  *
- * @param itemCount      the number of files and directories in the container
- * @param processedBytes the combined size of the files
+ * @param contents the authenticated list of everything in the container
  */
-public record VerificationResult(int itemCount, long processedBytes) implements OperationOutcome {
+public record VerificationResult(Manifest contents) implements OperationOutcome {
+
+    @Override
+    public int itemCount() {
+        return contents.entries().size();
+    }
+
+    @Override
+    public long processedBytes() {
+        return contents.totalSize();
+    }
 }

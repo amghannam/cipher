@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.cipher.ui.control.StatusLabel?>
+<?import com.cipher.ui.EntryTable?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<fx:root type="javafx.scene.layout.VBox" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+         styleClass="file-browser">
+    <HBox styleClass="input-group">
+        <TextField fx:id="filterField" onAction="#leaveFilter" HBox.hgrow="ALWAYS" promptText="Filter by name"
+                   accessibleText="Filter by name"/>
+    </HBox>
+    <VBox styleClass="panel, browser-contents" VBox.vgrow="ALWAYS">
+        <EntryTable fx:id="table" VBox.vgrow="ALWAYS" accessibleText="Contents of the container">
+            <placeholder>
+                <Label text="No name matches the filter." styleClass="placeholder-text"/>
+            </placeholder>
+        </EntryTable>
+    </VBox>
+    <StatusLabel fx:id="status"/>
+</fx:root>

@@ -49,7 +49,7 @@ class DialogsTest {
         var listFocused = new CompletableFuture<Boolean>();
 
         List<Path> selected = answer(Dialogs::selectFiles, dialog -> {
-            listFocused.complete(dialog.getFocusOwner() instanceof FolderTable);
+            listFocused.complete(dialog.getFocusOwner() instanceof EntryTable<?>);
             dialog.getWindow().hide();
         });
 

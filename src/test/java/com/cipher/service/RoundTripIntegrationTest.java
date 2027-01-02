@@ -1,12 +1,18 @@
 package com.cipher.service;
 
+import com.cipher.container.ContainerFixtures;
 import com.cipher.exception.ContainerProblem;
 import com.cipher.exception.IncorrectPassphraseException;
+import com.cipher.operation.CancellationToken;
+import com.cipher.operation.OperationMonitor;
+import com.cipher.operation.OperationPhase;
 import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
+import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
@@ -148,9 +154,60 @@ class RoundTripIntegrationTest {
         VerificationResult verification = fixture.verify();
         var inspection = fixture.inspect();
 
-        assertEquals(new VerificationResult(1, 3), verification);
+        assertEquals(1, verification.itemCount());
+        assertEquals(3, verification.processedBytes());
         assertEquals(Optional.<ContainerProblem>empty(), inspection.problem());
         assertTrue(inspection.header().isPresent());
+        assertEquals(1, fixture.outputNames().size());
+    }
+
+    @Test
+    void newContainerIsVerifiedFromDriveOnRequest() throws IOException {
+        var phases = EnumSet.noneOf(OperationPhase.class);
+        var monitor = new OperationMonitor(new CancellationToken(), progress -> phases.add(progress.phase()));
+
+        EncryptionResult result = fixture.encryptVerified(monitor, fixture.writeSource("a.txt", "abc"));
+
+        assertTrue(result.verified());
+        assertTrue(phases.contains(OperationPhase.VERIFYING));
+        assertEquals(Map.of("a.txt", "abc"), ServiceFixture.contentsOf(fixture.decrypt().directory()));
+    }
+
+    @Test
+    void verifiedContainerCanBeReplaced() throws IOException {
+        fixture.encryptVerified(ServiceFixture.monitor(), fixture.writeSource("a.txt", "abc"));
+
+        fixture.encryptVerified(ServiceFixture.monitor(), fixture.writeSource("b.txt", "new"));
+
+        assertEquals(Map.of("b.txt", "new"), ServiceFixture.contentsOf(fixture.decrypt().directory()));
+    }
+
+    @Test
+    void onlySelectedItemsAreRestored() throws IOException {
+        fixture.writeSource("docs/a.txt", "a");
+        fixture.writeSource("docs/b.txt", "b");
+        fixture.writeSource("docs/deep/c.txt", "c");
+        fixture.writeSource("docs/deep/er/d.txt", "d");
+        fixture.encrypt(fixture.sources.resolve("docs"), fixture.writeSource("e.txt", "e"));
+
+        var result = fixture.decryptOnly("docs/b.txt", "docs/deep");
+
+        assertEquals(Map.of("docs", "<directory>", "docs/b.txt", "b", "docs/deep", "<directory>",
+                        "docs/deep/c.txt", "c", "docs/deep/er", "<directory>", "docs/deep/er/d.txt", "d"),
+                ServiceFixture.contentsOf(result.directory()));
+        assertEquals(6, result.itemCount());
+        assertEquals(3, result.processedBytes());
+    }
+
+    @Test
+    void contentsCanBeListedWithoutRestoring() throws IOException {
+        fixture.encrypt(fixture.writeSource("docs/a.txt", "abc").getParent());
+
+        var contents = fixture.listContents(ContainerFixtures.PASSPHRASE);
+
+        assertEquals(List.of("docs", "docs/a.txt"),
+                contents.entries().stream().map(entry -> entry.path().toString()).toList());
+        assertThrows(IncorrectPassphraseException.class, () -> fixture.listContents("wrong passphrase"));
         assertEquals(1, fixture.outputNames().size());
     }
 

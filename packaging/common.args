@@ -5,4 +5,4 @@
 --app-content LICENSE.md,THIRD_PARTY_NOTICES.md
 --add-modules java.base,java.desktop,java.logging,java.naming,java.xml,jdk.unsupported,javafx.controls,javafx.fxml
 --jlink-options "--strip-debug --no-header-files --no-man-pages --compress zip-6"
---java-options "--enable-native-access=javafx.graphics"
+--java-options "--enable-native-access=javafx.graphics,ALL-UNNAMED"

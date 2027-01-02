@@ -36,13 +36,13 @@ public final class FileProcessingException extends CipherException {
     }
 
     /**
-     * Creates an exception for a filesystem failure whose problem is already known.
+     * Creates an exception for a failure whose problem is already known.
      *
      * @param problem the filesystem problem
      * @param path    the affected file or folder
-     * @param failure the failure reported by the filesystem, or {@code null} if there is none
+     * @param failure the underlying failure, or {@code null} if there is none
      */
-    public FileProcessingException(FileProblem problem, Path path, IOException failure) {
+    public FileProcessingException(FileProblem problem, Path path, Exception failure) {
         super(Objects.requireNonNull(problem).description(), failure);
         this.problem = problem;
         this.path = Objects.requireNonNull(path);

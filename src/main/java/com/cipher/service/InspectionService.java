@@ -1,13 +1,14 @@
 package com.cipher.service;
 
 import com.cipher.container.ContainerEngine;
+import com.cipher.container.Manifest;
 import com.cipher.crypto.Passphrase;
 import com.cipher.exception.CipherException;
 import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.FileProcessingException;
+import com.cipher.operation.CancellationToken;
 import com.cipher.operation.OperationMonitor;
-import com.cipher.service.ContentCopier.Endpoint;
-import java.io.OutputStream;
+import com.cipher.operation.OperationPhase;
 import java.nio.file.Path;
 
 /**
@@ -54,16 +55,23 @@ public final class InspectionService {
      */
     public VerificationResult verify(Path path, Passphrase passphrase, OperationMonitor monitor) {
         try (var container = ContainerFile.open(engine, path)) {
-            var reader = container.unlock(passphrase, monitor);
-            var manifest = reader.manifest();
+            return new VerificationResult(container.authenticate(passphrase, monitor, OperationPhase.PROCESSING));
+        }
+    }
 
-            monitor.startProcessing(manifest.totalSize());
-            var discarded = new Endpoint<OutputStream>(OutputStream.nullOutputStream(), path);
-            var copier = new ContentCopier(monitor);
-            copier.copyFromContainer(new Endpoint<>(reader.contents(), path), discarded, manifest.totalSize());
-
-            container.verifyEnd(reader);
-            return new VerificationResult(manifest.entries().size(), manifest.totalSize());
+    /**
+     * Reads what a container holds. Names and sizes are authentic, but the files themselves are not examined.
+     *
+     * @param path       the container
+     * @param passphrase the passphrase, which the caller remains responsible for clearing
+     * @return the contents
+     * @throws CipherException if the passphrase is wrong, the list is not authentic, or the file cannot be read
+     */
+    public Manifest listContents(Path path, Passphrase passphrase) {
+        var monitor = new OperationMonitor(new CancellationToken(), _ -> {
+        });
+        try (var container = ContainerFile.open(engine, path)) {
+            return container.unlock(passphrase, monitor).manifest();
         }
     }
 }

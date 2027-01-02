@@ -15,6 +15,8 @@ import com.cipher.operation.LeftoverOutput;
 import com.cipher.operation.OperationMonitor;
 import com.cipher.operation.OperationPhase;
 import java.io.IOException;
+import java.io.RandomAccessFile;
+import java.io.UncheckedIOException;
 import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -22,6 +24,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -244,6 +247,59 @@ class FailureIntegrationTest {
         assertTrue(fixture.outputNames().isEmpty());
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {20, 200, 2 * SEGMENT})
+    void newContainerThatIsNotStoredCorrectlyIsDiscarded(int position) throws IOException {
+        Files.writeString(fixture.container, "existing");
+        var derivations = new AtomicInteger();
+        var monitor = new OperationMonitor(new CancellationToken(), progress -> {
+            if (progress.phase() == OperationPhase.DERIVING_KEY && derivations.incrementAndGet() == 2) {
+                invertByte(onlyTemporaryFile(), position);
+            }
+        });
+
+        assertProblem(FileProblem.VERIFICATION_FAILED, () -> fixture.encryptVerified(monitor, source));
+
+        assertEquals("existing", Files.readString(fixture.container));
+        assertOnlyContainerRemains();
+    }
+
+    @Test
+    void verificationCanBeCancelled() throws IOException {
+        assertThrows(OperationCancelledException.class,
+                () -> fixture.encryptVerified(monitorCancelledDuring(OperationPhase.VERIFYING), source));
+
+        assertTrue(fixture.outputNames().isEmpty());
+    }
+
+    @Test
+    void selectionThatContainerDoesNotHoldIsReported() throws IOException {
+        fixture.encrypt(source);
+
+        assertProblem(FileProblem.SELECTION_OUTDATED, () -> fixture.decryptOnly("a.txt", "missing.txt"));
+
+        assertOnlyContainerRemains();
+    }
+
+    @Test
+    void damageOutsideTheSelectionIsStillDetected() throws IOException {
+        Path small = fixture.writeSource("b.txt", "b");
+        fixture.encrypt(small, source);
+        invertByte(fixture.container, 2 * SEGMENT);
+
+        assertThrows(ContainerAuthenticationException.class, () -> fixture.decryptOnly("b.txt"));
+
+        assertOnlyContainerRemains();
+    }
+
+    private Path onlyTemporaryFile() {
+        try (var files = Files.list(fixture.output)) {
+            return files.filter(file -> !file.equals(fixture.container)).findFirst().orElseThrow();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     private void truncateContainer(long length) {
         truncate(fixture.container, length);
     }
@@ -263,6 +319,17 @@ class FailureIntegrationTest {
             channel.truncate(length);
         } catch (IOException e) {
             throw new FileProcessingException(e, file);
+        }
+    }
+
+    private static void invertByte(Path file, long position) {
+        try (var contents = new RandomAccessFile(file.toFile(), "rw")) {
+            contents.seek(position);
+            int value = contents.read();
+            contents.seek(position);
+            contents.write(~value);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 

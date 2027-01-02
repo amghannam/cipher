@@ -21,6 +21,12 @@
                 <DirectoryField fx:id="decryptionDirectory" promptText="Same folder as the container"/>
             </VBox>
             <VBox styleClass="panel, form">
+                <Label text="ENCRYPTION" styleClass="section-title"/>
+                <CheckBox fx:id="verifyContainers" text="Verify new containers"/>
+                <Label text="Reads every new container back from the drive before it is used. This makes sure that it is intact, but encryption takes longer."
+                       styleClass="help-text" wrapText="true" minHeight="-Infinity"/>
+            </VBox>
+            <VBox styleClass="panel, form">
                 <Label text="STARTUP" styleClass="section-title"/>
                 <CheckBox fx:id="startupAnimation" text="Play the startup animation"/>
                 <Label text="Includes the startup sound. Neither plays if your system is set to reduce motion."

@@ -15,6 +15,7 @@ import com.cipher.service.SourceScanner;
 import com.cipher.ui.ActivityController;
 import com.cipher.ui.AudioDevice;
 import com.cipher.ui.ContainerSelectionController;
+import com.cipher.ui.ContentChoiceController;
 import com.cipher.ui.DecryptController;
 import com.cipher.ui.Dialogs;
 import com.cipher.ui.EncryptController;
@@ -48,6 +49,7 @@ final class CompositionRoot {
     private final OperationRunner runner = new OperationRunner(Platform::runLater, history, clock);
     private final SourceScanner scanner = new SourceScanner();
     private final ContainerEngine engine = new ContainerEngine(KeyDerivationPolicy.standard());
+    private final EncryptionService encryptionService = new EncryptionService(engine, scanner);
     private final InspectionService inspectionService = new InspectionService(engine);
     private final PassphraseClipboard clipboard = new PassphraseClipboard();
     private final SoundPlayer sounds;
@@ -67,20 +69,20 @@ final class CompositionRoot {
         sounds = new SoundPlayer(settings, audioDevice);
         var operations = new OperationCenter(runner, outcome -> sounds.play(SoundCue.forOutcome(outcome)));
         context = new InterfaceContext(operations, settings, new Dialogs(stage));
-        controllers = Map.of(
-                LoginController.class, () -> new LoginController(loginGuard, sounds),
-                ShellController.class, () -> new ShellController(context, sounds),
-                EncryptController.class,
-                () -> new EncryptController(context, new EncryptionService(engine, scanner)),
-                EncryptionQueueController.class, () -> new EncryptionQueueController(context, scanner),
-                NewPassphraseController.class,
-                () -> new NewPassphraseController(new PassphraseGenerator(), clipboard),
-                DecryptController.class, () -> new DecryptController(context, new DecryptionService(engine)),
-                ContainerSelectionController.class,
-                () -> new ContainerSelectionController(context, inspectionService),
-                InspectController.class, () -> new InspectController(context, inspectionService),
-                ActivityController.class, () -> new ActivityController(context, history),
-                SettingsController.class, () -> new SettingsController(context, sounds));
+        controllers = Map.ofEntries(
+                entry(LoginController.class, () -> new LoginController(loginGuard, sounds)),
+                entry(ShellController.class, () -> new ShellController(context, sounds)),
+                entry(EncryptController.class, () -> new EncryptController(context, encryptionService)),
+                entry(EncryptionQueueController.class, () -> new EncryptionQueueController(context, scanner)),
+                entry(NewPassphraseController.class,
+                        () -> new NewPassphraseController(new PassphraseGenerator(), clipboard)),
+                entry(DecryptController.class, () -> new DecryptController(context, new DecryptionService(engine))),
+                entry(ContainerSelectionController.class,
+                        () -> new ContainerSelectionController(context, inspectionService)),
+                entry(ContentChoiceController.class, () -> new ContentChoiceController(context, inspectionService)),
+                entry(InspectController.class, () -> new InspectController(context, inspectionService)),
+                entry(ActivityController.class, () -> new ActivityController(context, history)),
+                entry(SettingsController.class, () -> new SettingsController(context, sounds)));
     }
 
     /**
@@ -126,5 +128,9 @@ final class CompositionRoot {
      */
     ViewLoader viewLoader() {
         return new ViewLoader(type -> controllers.get(type).get());
+    }
+
+    private static Map.Entry<Class<?>, Supplier<Object>> entry(Class<?> type, Supplier<Object> controller) {
+        return Map.entry(type, controller);
     }
 }

@@ -9,7 +9,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 
 /**
- * An input for an existing directory that can be typed or selected in a dialog.
+ * An input for a directory that can be typed or selected in a dialog. It does not check whether the directory exists.
  */
 public final class DirectoryField extends InputField {
 
@@ -37,30 +37,10 @@ public final class DirectoryField extends InputField {
     /**
      * Sets the dialog that the button opens.
      *
-     * @param selector the dialog, which receives the entered directory and returns the selected one
+     * @param selector the dialog, which receives the entered path, if there is one, and returns the selected one
      */
     public void setFolderSelector(Function<Optional<Path>, Optional<Path>> selector) {
         folderSelector = selector;
-    }
-
-    /**
-     * Returns the entered directory.
-     *
-     * @return the directory, or an empty result unless the text is the absolute path of an existing directory
-     */
-    public Optional<Path> directory() {
-        return PathText.existingDirectory(input.getText());
-    }
-
-    /**
-     * Explains why the field does not contain a destination yet.
-     *
-     * @return the reason, or an empty result if the directory can be used
-     */
-    public Optional<String> destinationBlocker() {
-        return directory().isPresent()
-                ? Optional.empty()
-                : Optional.of("Select an existing destination folder.");
     }
 
     /**
@@ -73,6 +53,6 @@ public final class DirectoryField extends InputField {
     }
 
     private void selectDirectory() {
-        folderSelector.apply(directory()).map(Path::toString).ifPresent(input::setText);
+        folderSelector.apply(PathText.fullPath(input.getText())).map(Path::toString).ifPresent(input::setText);
     }
 }

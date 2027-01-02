@@ -8,9 +8,9 @@ import com.cipher.ui.control.Visibility;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
-import javafx.beans.binding.Bindings;
+import java.util.function.Supplier;
+import javafx.beans.InvalidationListener;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
 import javafx.event.ActionEvent;
@@ -27,7 +27,7 @@ import javafx.scene.layout.VBox;
 /**
  * Browses folders to select files, a container, or a folder in the style of the application.
  */
-final class FileBrowserPane extends VBox {
+final class FileBrowserPane extends VBox implements SelectionPane<Path> {
 
     private final BrowserMode mode;
     private final ReadOnlyBooleanWrapper ready = new ReadOnlyBooleanWrapper();
@@ -45,7 +45,7 @@ final class FileBrowserPane extends VBox {
     @FXML
     private LocationList locations;
     @FXML
-    private FolderTable table;
+    private EntryTable<FolderEntry> table;
     @FXML
     private Label placeholder;
     @FXML
@@ -76,21 +76,13 @@ final class FileBrowserPane extends VBox {
         locations.load(this::open, this::showFailure);
     }
 
-    /**
-     * Returns whether the current selection can be confirmed.
-     *
-     * @return the property
-     */
-    ReadOnlyBooleanProperty readyProperty() {
+    @Override
+    public ReadOnlyBooleanProperty readyProperty() {
         return ready.getReadOnlyProperty();
     }
 
-    /**
-     * Sets the action for a double-click on a selectable file.
-     *
-     * @param handler the action
-     */
-    void setOnConfirmed(Runnable handler) {
+    @Override
+    public void setOnConfirmed(Runnable handler) {
         confirmationHandler = handler;
     }
 
@@ -99,7 +91,8 @@ final class FileBrowserPane extends VBox {
      *
      * @return the paths, or an empty list if the selection cannot be confirmed
      */
-    List<Path> selection() {
+    @Override
+    public List<Path> selection() {
         List<FolderEntry> selected = table.selectedEntries();
         if (mode == BrowserMode.FOLDER && selected.isEmpty()) {
             return Optional.ofNullable(folder).stream().toList();
@@ -118,11 +111,18 @@ final class FileBrowserPane extends VBox {
         return Optional.ofNullable(folder);
     }
 
-    /**
-     * Moves the keyboard focus to the contents of the folder.
-     */
-    void focusContents() {
+    @Override
+    public void focusContents() {
         table.requestFocus();
+    }
+
+    /**
+     * Shows the first folder. The home folder replaces one that cannot be used, such as on a disconnected drive.
+     *
+     * @param preferred the folder to start with
+     */
+    void start(Path preferred) {
+        list(() -> Files.isDirectory(preferred) ? preferred : BrowserLocation.home(), Optional.empty());
     }
 
     /**
@@ -140,7 +140,7 @@ final class FileBrowserPane extends VBox {
         table.setOnActivated(this::activate);
         table.addEventFilter(KeyEvent.KEY_PRESSED, this::handleKey);
         table.addEventHandler(KeyEvent.KEY_TYPED, this::startFiltering);
-        Bindings.size(table.getSelectionModel().getSelectedItems()).subscribe(() -> followSelection());
+        table.getSelectionModel().getSelectedItems().addListener((InvalidationListener) _ -> followSelection());
         table.getSelectionModel().selectedItemProperty().subscribe(() -> followSelection());
         filterField.textProperty().subscribe(() -> applyFilter());
         showHidden.selectedProperty().subscribe(() -> applyFilter());
@@ -149,31 +149,39 @@ final class FileBrowserPane extends VBox {
 
     private void open(Path path, Path highlighted) {
         var target = path.toAbsolutePath().normalize();
+        list(() -> Files.isRegularFile(target) ? target.getParent() : target, Optional.of(highlighted));
+    }
+
+    private void list(Supplier<Path> location, Optional<Path> highlighted) {
         ready.set(false);
         status.show(Tone.ACTIVE, "Opening folder");
         listings.run(
                 () -> {
-                    Path opened = Files.isRegularFile(target) ? target.getParent() : target;
+                    Path opened = location.get();
                     return new Listing(opened, FolderEntry.list(opened));
                 },
                 listing -> show(listing, highlighted),
                 this::showFailure);
     }
 
-    private void show(Listing listing, Path highlighted) {
+    private void show(Listing listing, Optional<Path> highlighted) {
         folder = listing.folder();
         pathField.setText(folder.toString());
         upButton.setDisable(folder.getParent() == null);
         newFolderForm.closeAndMoveTo(folder);
         filterField.clear();
         table.show(listing.entries());
-        table.getItems().stream().filter(entry -> entry.path().equals(highlighted)).findFirst().ifPresent(entry -> {
+        highlighted.flatMap(this::entryOf).ifPresent(entry -> {
             table.getSelectionModel().select(entry);
             table.scrollTo(entry);
         });
         locations.markCurrent(folder);
         followSelection();
         Motion.fadeIn(table);
+    }
+
+    private Optional<FolderEntry> entryOf(Path path) {
+        return table.getItems().stream().filter(entry -> entry.path().equals(path)).findFirst();
     }
 
     private void showFailure(FailureDescription failure) {
@@ -208,11 +216,10 @@ final class FileBrowserPane extends VBox {
     }
 
     private void applyFilter() {
-        var text = filterField.getText().strip().toLowerCase(Locale.ROOT);
-        table.filter(entry -> mode.lists(entry, showAllTypes.isSelected())
-                && (showHidden.isSelected() || !entry.hidden())
-                && entry.name().toLowerCase(Locale.ROOT).contains(text));
-        placeholder.setText(text.isEmpty() ? mode.emptyText() : "No name matches the filter.");
+        var text = filterField.getText();
+        table.filterByName(text, entry -> mode.lists(entry, showAllTypes.isSelected())
+                && (showHidden.isSelected() || !entry.hidden()));
+        placeholder.setText(text.isBlank() ? mode.emptyText() : "No name matches the filter.");
     }
 
     private void activate(FolderEntry entry) {
@@ -264,8 +271,7 @@ final class FileBrowserPane extends VBox {
     @FXML
     private void leaveFilter(ActionEvent event) {
         event.consume();
-        table.requestFocus();
-        table.getSelectionModel().selectFirst();
+        table.focusFirst();
     }
 
     @FXML

@@ -76,6 +76,17 @@ final class ContentCopier {
         }
     }
 
+    /**
+     * Reads contents of a container without keeping them, which still authenticates them.
+     *
+     * @param source    the contents of the container
+     * @param byteCount the number of bytes that the manifest declares
+     * @throws ContainerFormatException if the container ends early
+     */
+    void discardFromContainer(Endpoint<InputStream> source, long byteCount) {
+        copyFromContainer(source, new Endpoint<>(OutputStream.nullOutputStream(), source.file()), byteCount);
+    }
+
     private int read(Endpoint<InputStream> source, int limit) {
         try {
             return source.stream().read(buffer, 0, limit);

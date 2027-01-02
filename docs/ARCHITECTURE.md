@@ -36,18 +36,22 @@ The diagram shows the main direction of dependencies. No package depends on one 
 Responsibilities within `ui` are divided as follows:
 
 - Each controller handles the input and output of one view. `MeasuredQueue` measures queued items, `SuggestedText` fills
-  inputs without overwriting what the user entered, and `ContainerName` and `DefaultDestination` in
-  `service` hold the rules for names and default folders.
+  inputs without overwriting what the user entered, and `ContainerName` and `DefaultDestination` in `service` hold the
+  rules for names and default folders.
 - `OperationForm` contains what the screens for encryption, decryption, and inspection have in common: when an operation
-  can start, and how it starts. It checks the input again at the start, because a folder can disappear in the
-  meantime. `OperationActions` holds their buttons. `ContainerInput` combines the container and the
-  passphrase, which both decryption and inspection need.
+  can start, and how it starts. It checks the input again at the start, because a folder can disappear in the meantime.
+  `OperationActions` holds their buttons. `ContainerInput` combines the container and the passphrase, which both
+  decryption and inspection need. It also tells whether a result still belongs to the selected container.
+- `DestinationInput` suggests and checks the destination folder. `CheckedFolder` does the checking in the background,
+  because an unreachable network folder would otherwise freeze the window for seconds.
+- `ContentChoiceController` lets the user select what to restore. It shows a `ContentsPane`, which shares its table with
+  the file browser and the `SelectionPane` interface with all dialogs for selecting items.
 - `LatestQuery` discards outdated results when the user selects something else in the meantime.
 - `Theme`, `StatusBar`, and `ApplicationInfo` define the appearance, the bar at the bottom, and the names that all
   windows show. `EmblemPart` contains the only copy of the emblem.
 - `NewPassphraseController` handles the passphrase for a new container, whether entered or generated.
   `PassphraseClipboard` copies generated ones, and removes them from the system clipboard again.
-- The file browser consists of `FileBrowserPane` for navigation and selection, `FolderTable` for the contents,
+- The file browser consists of `FileBrowserPane` for navigation and selection, `EntryTable` for the contents,
   `LocationList` for the starting points, and `NewFolderForm` for creating folders. It never opens a file.
 - `StartupPane` contains the startup animation. It shares the layout of the login screen, because its last frame has to
   match the first one of that screen. `Soundtrack` keeps its sound in step, even if the audio device starts late.
@@ -73,19 +77,25 @@ Responsibilities within `ui` are divided as follows:
 
 1. `SourceScanner` lists the selected items and creates the manifest. Links are skipped and counted.
 2. `EncryptionService` rejects an output that is also a source, even under another path. It creates a `PendingFile`, and
-   checks the free space. The final size is known exactly in advance.
+   checks the free space and, with `FileSizeLimit`, the largest file that the drive can store. The final size is known
+   exactly in advance.
 3. `ContainerEngine` derives the keys, writes the header, and returns a `ContainerWriter`.
 4. `ContentCopier` streams each file. If a file changed since the scan, the operation fails instead of storing an
    inconsistent copy.
-5. The writer completes the last segment. The file is flushed to the drive and renamed.
+5. The writer completes the last segment, and the file is flushed to the drive.
+6. Unless the user has turned this off, `FileCache` discards the copy in memory, and the file is read back and
+   authenticated completely. Its manifest has to match the original one.
+7. The file is renamed.
 
 ### Decryption
 
 1. `ContainerFile` opens the container once and validates its structure.
 2. The keys are derived and compared with the commitment. A wrong passphrase ends the operation before anything is
    written.
-3. The manifest is authenticated and validated, and the free space is checked.
-4. Files are restored into a `StagingDirectory`.
+3. The manifest is authenticated and validated. `ContentSelection` reduces it to what the user selected, and the free
+   space and the file size limit of the drive are checked.
+4. Files are restored into a `StagingDirectory`. Other contents are read and discarded, because only the complete
+   container can be authenticated.
 5. After the last segment has been authenticated, the directory is renamed to a new folder named after the container.
 
 Verification performs the same reading steps and discards the contents.
@@ -123,8 +133,7 @@ entries, because the manifest is held in memory. An integration test processes a
 settings. The file is read for every attempt, so several running instances share one count.
 
 `SettingsStore` saves `settings.json` on every change by replacing the file. Missing or invalid values fall back to
-their
-defaults individually, so a damaged file never prevents startup. Logs rotate daily and at 1 MB, and are limited to
+their defaults individually, so a damaged file never prevents startup. Logs rotate daily and at 1 MB, and are limited to
 14 days and 10 MB.
 
 ## Input Validation
@@ -138,8 +147,9 @@ the layers below enforce the rules again where a violation could cause harm.
 | New passphrase                | 12 to 1,000 characters, and not predictable                                 | `PassphrasePolicy`, `EncryptionRequest` |
 | Passphrase of a container     | Any text, because the key commitment decides                                | `ContainerEngine`                       |
 | Container and folder names    | Allowed on every system, at most 255 characters                             | `EntryPath`, `ContainerName`            |
-| Destination folder            | Full path of an existing folder, checked again at the start                 | `PathText`, `OperationForm`             |
+| Destination folder            | Full path of an existing folder, checked again at the start                 | `PathText`, `DestinationInput`          |
 | Selected files and folders    | No links, devices, or entire drives                                         | `SourceScanner`, `FileKind`             |
+| Selected contents             | Still part of the container when it is decrypted                            | `ContentSelection`                      |
 | Output of an encryption       | Not one of the selected files, and replaced only after confirmation         | `EncryptionService`, `PendingFile`      |
 | Containers                    | See the [reader requirements](CONTAINER_FORMAT.md#reader-requirements)      | `container`                             |
 | Settings and sign-in attempts | Invalid values fall back to their defaults, and impossible ones are limited | `SettingsStore`, `LoginGuard`           |
@@ -171,6 +181,9 @@ original reason is kept. `OperationRunner` passes it on as a `LeftoverOutput`, a
 | Predictable passphrases are rejected, weak ones only rated  | A pattern protects nothing, but ratings are too inaccurate to overrule the user.        |
 | Generated passphrases are made of words                     | They are easy to write down and type, and their strength is known.                      |
 | Generated passphrases require a confirmation                | Repeating one would only reveal typing errors, not whether the user has saved it.       |
+| New containers are read back by default                     | Users may delete the originals, so damage has to be found immediately.                  |
+| `FileCache` calls Windows directly                          | The option that Java offers leaves files open on Windows, which blocks replacing them.  |
+| The installer does not offer a choice of folder             | Uninstalling deletes the whole folder, which could contain files of the user.           |
 | New folder for every decryption                             | Removes the need to merge with or overwrite existing files.                             |
 | Explicit `ContainerWriter.finish()`                         | Closing a Tink stream completes it, so an aborted container must never be closed.       |
 | No Java module descriptor                                   | Some dependencies are not modules. JavaFX itself is packaged as modules in the runtime. |

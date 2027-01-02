@@ -5,7 +5,6 @@ import com.cipher.container.KeyDerivationAlgorithm;
 import com.cipher.operation.OperationTask;
 import com.cipher.operation.OperationType;
 import com.cipher.service.ContainerName;
-import com.cipher.service.DefaultDestination;
 import com.cipher.service.EncryptionRequest;
 import com.cipher.service.EncryptionResult;
 import com.cipher.service.EncryptionService;
@@ -27,7 +26,7 @@ public final class EncryptController {
     private final InterfaceContext context;
     private final EncryptionService service;
     private SuggestedText suggestedName;
-    private SuggestedText suggestedDirectory;
+    private DestinationInput destination;
     private OperationForm form;
 
     @FXML
@@ -63,14 +62,13 @@ public final class EncryptController {
     @FXML
     private void initialize() {
         suggestedName = new SuggestedText(nameField.textProperty());
-        suggestedDirectory = new SuggestedText(directoryField.textProperty());
+        destination = new DestinationInput(directoryField, () -> form.refresh());
         form = new OperationForm(
                 context.operations(), new OperationForm.View(options, actions, operationPane), this::blocker);
         queueController.setOnChanged(this::followQueue);
         passphraseController.setOnChanged(form::refresh);
         passphraseController.setOnSubmit(actions::start);
         nameField.textProperty().subscribe(() -> form.refresh());
-        directoryField.textProperty().subscribe(() -> form.refresh());
         directoryField.setFolderSelector(context.dialogs()::selectFolder);
         encryption.setValue(EncryptionSuite.AES_256_GCM_HKDF_STREAMING.displayName());
         keyDerivation.setValue(KeyDerivationAlgorithm.PBKDF2_HMAC_SHA256.displayName());
@@ -78,25 +76,26 @@ public final class EncryptController {
 
     @FXML
     private void encrypt() {
-        form.startIfReady(this::startEncryption);
+        destination.recheck(() -> form.startIfReady(this::startEncryption));
     }
 
     @FXML
     private void reset() {
         passphraseController.clear();
         suggestedName.restore();
-        suggestedDirectory.restore();
+        destination.restoreSuggestion();
         suggestOutput(); // The default destination may have changed since the last suggestion.
         operationPane.hide();
         passphraseController.focusInput();
     }
 
     private void startEncryption() {
-        var output = directoryField.directory().orElseThrow().resolve(ContainerName.toFilename(nameField.getText()));
+        var output = destination.folder().resolve(ContainerName.toFilename(nameField.getText()));
         boolean exists = Files.exists(output);
         if (!exists || confirmReplacement(output)) {
+            var options = new EncryptionRequest.Options(exists, context.settings().current().verifyContainers());
             start(new EncryptionRequest(
-                    queueController.paths(), output, passphraseController.copyPassphrase(), exists));
+                    queueController.paths(), output, passphraseController.copyPassphrase(), options));
         }
     }
 
@@ -117,7 +116,7 @@ public final class EncryptController {
                 ? ""
                 : " " + DisplayFormat.count(result.skippedLinks(), "link") + " left out.";
         operationPane.showSuccess(
-                "Container created",
+                result.verified() ? "Container created and verified" : "Container created",
                 DisplayFormat.totals(result) + " secured in " + result.container().getFileName() + "." + skipped
                         + "\nYour original files are unchanged.",
                 new ResultLocation(result.container().getParent(), Optional.of(result.container())));
@@ -129,7 +128,7 @@ public final class EncryptController {
         return queueController.blocker()
                 .or(passphraseController::blocker)
                 .or(this::nameBlocker)
-                .or(directoryField::destinationBlocker);
+                .or(destination::blocker);
     }
 
     private Optional<String> nameBlocker() {
@@ -150,10 +149,6 @@ public final class EncryptController {
     private void suggestOutput() {
         List<Path> paths = queueController.paths();
         suggestedName.suggest(ContainerName.suggestFor(paths));
-        suggestedDirectory.suggest(paths.stream().findFirst().flatMap(this::defaultDestination));
-    }
-
-    private Optional<Path> defaultDestination(Path firstItem) {
-        return DefaultDestination.forSource(context.settings().current().encryptionDirectory(), firstItem);
+        destination.suggestFor(context.settings().current().encryptionDirectory(), paths.stream().findFirst());
     }
 }

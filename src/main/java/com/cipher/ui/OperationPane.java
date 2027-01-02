@@ -2,7 +2,6 @@ package com.cipher.ui;
 
 import com.cipher.operation.FailureDescription;
 import com.cipher.operation.LeftoverOutput;
-import com.cipher.operation.OperationPhase;
 import com.cipher.operation.ProgressSnapshot;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
@@ -95,7 +94,7 @@ public final class OperationPane extends VBox {
         status.show(Tone.ACTIVE, progress.phase().displayName());
         progressBar.setProgress(fraction.orElse(ProgressBar.INDETERMINATE_PROGRESS));
         percentage.setText(fraction.isPresent() ? DisplayFormat.percentage(fraction.getAsDouble()) : "");
-        details.setText(progress.phase() == OperationPhase.PROCESSING ? describe(progress) : "");
+        details.setText(progress.phase().isMeasurable() ? describe(progress) : "");
     }
 
     /**
