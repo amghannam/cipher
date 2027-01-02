@@ -3,16 +3,10 @@ package com.cipher.ui.control;
 import com.cipher.crypto.Passphrase;
 import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
-import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
-import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
 
 /**
  * An input for passphrases with a visibility toggle and a Caps Lock warning.
@@ -20,23 +14,31 @@ import javafx.scene.layout.VBox;
  * <p>JavaFX keeps the text of input controls in memory that an application cannot overwrite. {@link #clear()} releases
  * the text, but the Java runtime decides when it actually disappears.
  */
-public final class PassphraseField extends VBox {
+public final class PassphraseField extends InputField {
 
-    private final MaskedTextField input = new MaskedTextField();
-    private final ToggleButton visibility = new ToggleButton();
+    private final MaskedTextField input;
+    private final ToggleButton visibility;
     private final Label capsLockWarning = new Label("Caps Lock is on");
 
     /**
      * Creates an empty field that masks its text.
      */
     public PassphraseField() {
-        var row = new HBox(input, createVisibilityToggle());
-        row.getStyleClass().add("input-group");
-        HBox.setHgrow(input, Priority.ALWAYS);
+        this(new MaskedTextField(), new ToggleButton());
+    }
+
+    private PassphraseField(MaskedTextField input, ToggleButton visibility) {
+        super(input, visibility);
+        this.input = input;
+        this.visibility = visibility;
+        showIcon(visibility, new Icon("eye"), "Show or hide the passphrase");
+        visibility.setAccessibleText("Show passphrase");
+        visibility.selectedProperty().subscribe(input::setRevealed);
+
         capsLockWarning.getStyleClass().add("warning-text");
-        capsLockWarning.managedProperty().bind(capsLockWarning.visibleProperty());
+        Visibility.collapseWhenHidden(capsLockWarning);
         capsLockWarning.setVisible(false);
-        getChildren().addAll(row, capsLockWarning);
+        getChildren().add(capsLockWarning);
         getStyleClass().add("passphrase-field");
 
         input.addEventHandler(KeyEvent.KEY_PRESSED, _ -> updateCapsLockWarning());
@@ -103,37 +105,6 @@ public final class PassphraseField extends VBox {
      */
     public void setOnSubmit(Runnable action) {
         input.setOnAction(_ -> action.run());
-    }
-
-    /**
-     * Returns the hint shown while the field is empty.
-     *
-     * @return the prompt text
-     */
-    public String getPromptText() {
-        return input.getPromptText();
-    }
-
-    /**
-     * Sets the hint shown while the field is empty, which also serves as the accessible name.
-     *
-     * @param text the prompt text
-     */
-    public void setPromptText(String text) {
-        input.setPromptText(text);
-        input.setAccessibleText(text);
-    }
-
-    private ToggleButton createVisibilityToggle() {
-        var eye = new Region();
-        eye.getStyleClass().addAll("icon", "icon-eye");
-        visibility.setGraphic(eye);
-        visibility.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
-        visibility.getStyleClass().add("icon-button");
-        visibility.setTooltip(new Tooltip("Show or hide the passphrase"));
-        visibility.setAccessibleText("Show passphrase");
-        visibility.selectedProperty().subscribe(input::setRevealed);
-        return visibility;
     }
 
     private void updateCapsLockWarning() {

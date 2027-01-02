@@ -2,7 +2,6 @@ package com.cipher.ui;
 
 import com.cipher.operation.ProgressSnapshot;
 import com.cipher.ui.OperationCenter.ActiveOperation;
-import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
 import java.nio.file.Path;
 import java.util.EnumMap;
@@ -13,7 +12,6 @@ import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
@@ -61,9 +59,7 @@ public final class ShellController {
     @FXML
     private DecryptController decryptViewController;
     @FXML
-    private StatusLabel systemStatus;
-    @FXML
-    private Label version;
+    private StatusBar statusBar;
 
     /**
      * Creates the controller.
@@ -135,9 +131,8 @@ public final class ShellController {
         buttons.putAll(Map.of(Screen.ENCRYPT, encryptButton, Screen.DECRYPT, decryptButton,
                 Screen.INSPECT, inspectButton, Screen.ACTIVITY, activityButton, Screen.SETTINGS, settingsButton));
         buttons.forEach((screen, button) -> button.setOnAction(_ -> show(screen)));
-        version.setText("VERSION " + ApplicationInfo.load().version());
         context.operations().activeProperty().subscribe(this::showStatus);
-        signOutButton.disableProperty().bind(context.operations().activeProperty().isNotNull());
+        signOutButton.disableProperty().bind(context.operations().busyProperty());
         show(Screen.ENCRYPT);
     }
 
@@ -154,15 +149,15 @@ public final class ShellController {
 
     private void showStatus(ActiveOperation active) {
         if (active == null) {
-            systemStatus.show(Tone.SUCCESS, "SYSTEM READY");
+            statusBar.show(Tone.SUCCESS, "SYSTEM READY");
             return;
         }
 
         ProgressSnapshot progress = active.progress();
         String percentage = progress == null || progress.fraction().isEmpty()
                 ? ""
-                : " / " + (int) (progress.fraction().getAsDouble() * 100) + "%";
+                : " / " + DisplayFormat.percentage(progress.fraction().getAsDouble());
         var operation = active.task().type().displayName().toUpperCase(Locale.ROOT);
-        systemStatus.show(Tone.ACTIVE, operation + " IN PROGRESS" + percentage);
+        statusBar.show(Tone.ACTIVE, operation + " IN PROGRESS" + percentage);
     }
 }

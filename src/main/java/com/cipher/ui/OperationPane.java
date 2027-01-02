@@ -5,9 +5,9 @@ import com.cipher.operation.OperationPhase;
 import com.cipher.operation.ProgressSnapshot;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
+import com.cipher.ui.control.Visibility;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.OptionalDouble;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -44,10 +44,8 @@ public final class OperationPane extends VBox {
      */
     public OperationPane() {
         ViewLoader.loadInto(this, "/fxml/operation-pane.fxml");
-        managedProperty().bind(visibleProperty());
+        Visibility.collapseWhenHidden(this, percentage, progressBar, cancelButton, openButton, dismissButton);
         setMinHeight(USE_PREF_SIZE); // Keeps a crowded window from squeezing out the progress bar.
-        List.of(percentage, progressBar, cancelButton, openButton, dismissButton)
-                .forEach(node -> node.managedProperty().bind(node.visibleProperty()));
         openButton.setOnAction(_ -> DesktopFolders.open(resultDirectory, this::showFailure));
         dismissButton.setOnAction(_ -> hide());
         setVisible(false);
@@ -92,7 +90,7 @@ public final class OperationPane extends VBox {
         OptionalDouble fraction = progress.fraction();
         status.show(Tone.ACTIVE, progress.phase().displayName());
         progressBar.setProgress(fraction.orElse(ProgressBar.INDETERMINATE_PROGRESS));
-        percentage.setText(fraction.isPresent() ? (int) (fraction.getAsDouble() * 100) + "%" : "");
+        percentage.setText(fraction.isPresent() ? DisplayFormat.percentage(fraction.getAsDouble()) : "");
         details.setText(progress.phase() == OperationPhase.PROCESSING ? describe(progress) : "");
     }
 
@@ -135,7 +133,6 @@ public final class OperationPane extends VBox {
 
     private void showOutcome(Tone tone, String summary, String explanation) {
         showRunning(false);
-        openButton.setVisible(false);
         status.show(tone, summary);
         details.setText(explanation);
     }

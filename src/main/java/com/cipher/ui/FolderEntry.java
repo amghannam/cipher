@@ -1,13 +1,12 @@
 package com.cipher.ui;
 
 import com.cipher.exception.FileProcessingException;
+import com.cipher.service.DirectoryListing;
 import java.io.IOException;
-import java.nio.file.DirectoryIteratorException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,16 +29,7 @@ record FolderEntry(Path path, boolean folder, boolean hidden, long size, Instant
      * @throws FileProcessingException if the folder cannot be read
      */
     static List<FolderEntry> list(Path folder) {
-        var entries = new ArrayList<FolderEntry>();
-        try (var paths = Files.newDirectoryStream(folder)) {
-            paths.forEach(path -> read(path).ifPresent(entries::add));
-        } catch (DirectoryIteratorException e) {
-            throw new FileProcessingException(e.getCause(), folder);
-        } catch (IOException e) {
-            throw new FileProcessingException(e, folder);
-        }
-
-        return entries;
+        return DirectoryListing.of(folder).stream().map(FolderEntry::read).flatMap(Optional::stream).toList();
     }
 
     /**

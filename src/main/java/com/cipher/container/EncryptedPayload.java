@@ -18,6 +18,16 @@ public record EncryptedPayload(InputStream stream, long length) {
      * @return the payload
      */
     public static EncryptedPayload following(InputStream stream, long containerLength) {
-        return new EncryptedPayload(stream, containerLength - ContainerHeaderCodec.HEADER_LENGTH_BYTES);
+        return new EncryptedPayload(stream, lengthWithin(containerLength));
+    }
+
+    /**
+     * Returns how much of a container is payload.
+     *
+     * @param containerLength the length of the whole container in bytes
+     * @return the number of bytes after the header, which is negative if the header is incomplete
+     */
+    static long lengthWithin(long containerLength) {
+        return containerLength - ContainerHeaderCodec.HEADER_LENGTH_BYTES;
     }
 }

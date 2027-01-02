@@ -38,6 +38,12 @@ Responsibilities within `ui` are divided as follows:
 - Each controller handles the input and output of one view. `MeasuredQueue` measures queued items, `SuggestedText` fills
   inputs without overwriting what the user entered, and `ContainerName` and `DefaultDestination` in
   `service` hold the rules for names and default folders.
+- `OperationForm` contains what the screens for encryption, decryption, and inspection have in common: when an operation
+  can start, and how it starts. `OperationActions` holds their buttons. `ContainerInput` combines the container and the
+  passphrase, which both decryption and inspection need.
+- `LatestQuery` discards outdated results when the user selects something else in the meantime.
+- `Theme`, `StatusBar`, and `ApplicationInfo` define the appearance, the bar at the bottom, and the names that all
+  windows show. `EmblemPart` contains the only copy of the emblem.
 - `NewPassphraseController` handles the passphrase for a new container, whether entered or generated.
   `PassphraseClipboard` copies generated ones, and removes them from the system clipboard again.
 - The file browser consists of `FileBrowserPane` for navigation and selection, `FolderTable` for the contents,

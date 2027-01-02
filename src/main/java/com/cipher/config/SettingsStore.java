@@ -5,13 +5,8 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Loads and saves settings as a JSON file.
@@ -21,11 +16,10 @@ import org.slf4j.LoggerFactory;
  */
 public final class SettingsStore {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(SettingsStore.class);
     private static final String FILENAME = "settings.json";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-    private final Path file;
+    private final JsonFile file;
 
     /**
      * Creates a store.
@@ -33,7 +27,7 @@ public final class SettingsStore {
      * @param configurationDirectory the directory for the settings file, which is created when settings are saved
      */
     public SettingsStore(Path configurationDirectory) {
-        this.file = configurationDirectory.resolve(FILENAME);
+        this.file = new JsonFile(configurationDirectory.resolve(FILENAME), GSON);
     }
 
     /**
@@ -43,17 +37,9 @@ public final class SettingsStore {
      */
     public Settings load() {
         var values = GSON.toJsonTree(Settings.defaults()).getAsJsonObject();
-        try {
-            var saved = GSON.fromJson(Files.readString(file), JsonElement.class);
-            if (saved != null && saved.isJsonObject()) {
-                overlay(values, saved.getAsJsonObject());
-            }
-        } catch (NoSuchFileException _) {
-            LOGGER.debug("No settings file exists yet");
-        } catch (IOException | JsonParseException e) {
-            LOGGER.warn("The settings file could not be read, using defaults ({})", e.getClass().getSimpleName());
-        }
-
+        file.read(JsonElement.class)
+                .filter(JsonElement::isJsonObject)
+                .ifPresent(saved -> overlay(values, saved.getAsJsonObject()));
         return GSON.fromJson(values, Settings.class);
     }
 
@@ -65,9 +51,9 @@ public final class SettingsStore {
      */
     public void save(Settings settings) {
         try {
-            FileReplacement.write(file, GSON.toJson(settings));
+            file.write(settings);
         } catch (IOException e) {
-            throw new FileProcessingException(e, file);
+            throw new FileProcessingException(e, file.path());
         }
     }
 

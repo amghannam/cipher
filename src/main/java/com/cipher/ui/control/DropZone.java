@@ -11,7 +11,6 @@ import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.input.DragEvent;
 import javafx.scene.input.TransferMode;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 /**
@@ -32,8 +31,7 @@ public final class DropZone extends Button {
      * Creates a drop zone.
      */
     public DropZone() {
-        var symbol = new Region();
-        symbol.getStyleClass().addAll("icon", "icon-drop");
+        var symbol = new Icon("drop");
         title.getStyleClass().add("drop-zone-title");
         description.getStyleClass().add("drop-zone-description");
         var content = new VBox(CONTENT_SPACING, symbol, title, description);

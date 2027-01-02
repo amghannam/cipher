@@ -1,5 +1,6 @@
 package com.cipher.ui;
 
+import com.cipher.ui.control.Fact;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
@@ -12,9 +13,9 @@ final class AboutPane extends VBox {
     @FXML
     private Label version;
     @FXML
-    private Label javaRuntime;
+    private Fact javaRuntime;
     @FXML
-    private Label interfaceLibrary;
+    private Fact interfaceLibrary;
 
     /**
      * Creates the pane with the details of this build and runtime.
@@ -22,7 +23,7 @@ final class AboutPane extends VBox {
     AboutPane() {
         ViewLoader.loadInto(this, "/fxml/about.fxml");
         version.setText("Version " + ApplicationInfo.load().version());
-        javaRuntime.setText(System.getProperty("java.version") + " (" + System.getProperty("java.vendor") + ")");
-        interfaceLibrary.setText("JavaFX " + System.getProperty("javafx.version"));
+        javaRuntime.setValue(System.getProperty("java.version") + " (" + System.getProperty("java.vendor") + ")");
+        interfaceLibrary.setValue("JavaFX " + System.getProperty("javafx.version"));
     }
 }

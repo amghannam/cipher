@@ -38,8 +38,7 @@ public record ApplicationDirectories(Path configuration, Path logs) {
         if (name.startsWith("windows")) {
             Path roaming = directory(environment.apply("APPDATA"), home.resolve("AppData/Roaming"));
             Path local = directory(environment.apply("LOCALAPPDATA"), home.resolve("AppData/Local"));
-            return new ApplicationDirectories(
-                    roaming.resolve(WINDOWS_AND_MAC_NAME), local.resolve(WINDOWS_AND_MAC_NAME).resolve("logs"));
+            return inside(roaming, local, WINDOWS_AND_MAC_NAME);
         }
 
         if (name.startsWith("mac")) {
@@ -50,7 +49,11 @@ public record ApplicationDirectories(Path configuration, Path logs) {
 
         Path configuration = directory(environment.apply("XDG_CONFIG_HOME"), home.resolve(".config"));
         Path state = directory(environment.apply("XDG_STATE_HOME"), home.resolve(".local/state"));
-        return new ApplicationDirectories(configuration.resolve(LINUX_NAME), state.resolve(LINUX_NAME).resolve("logs"));
+        return inside(configuration, state, LINUX_NAME);
+    }
+
+    private static ApplicationDirectories inside(Path configurationRoot, Path stateRoot, String name) {
+        return new ApplicationDirectories(configurationRoot.resolve(name), stateRoot.resolve(name).resolve("logs"));
     }
 
     private static Path directory(String configured, Path fallback) {

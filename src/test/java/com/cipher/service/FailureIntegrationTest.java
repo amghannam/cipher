@@ -65,10 +65,7 @@ class FailureIntegrationTest {
         container[container.length - 1] ^= 1;
         Files.write(fixture.container, container);
 
-        assertThrows(ContainerAuthenticationException.class, fixture::decrypt);
-        assertThrows(ContainerAuthenticationException.class, fixture::verify);
-
-        assertOnlyContainerRemains();
+        assertRejectedWithoutOutput(ContainerAuthenticationException.class);
     }
 
     @ParameterizedTest
@@ -77,10 +74,7 @@ class FailureIntegrationTest {
         fixture.encrypt(source);
         truncateContainer(length);
 
-        assertThrows(CipherException.class, fixture::decrypt);
-        assertThrows(CipherException.class, fixture::verify);
-
-        assertOnlyContainerRemains();
+        assertRejectedWithoutOutput(CipherException.class);
     }
 
     @ParameterizedTest
@@ -205,6 +199,12 @@ class FailureIntegrationTest {
 
     private void truncateContainer(long length) {
         truncate(fixture.container, length);
+    }
+
+    private void assertRejectedWithoutOutput(Class<? extends CipherException> reason) throws IOException {
+        assertThrows(reason, fixture::decrypt);
+        assertThrows(reason, fixture::verify);
+        assertOnlyContainerRemains();
     }
 
     private void assertOnlyContainerRemains() throws IOException {

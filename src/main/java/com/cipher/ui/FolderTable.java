@@ -1,5 +1,6 @@
 package com.cipher.ui;
 
+import com.cipher.ui.control.Icon;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -7,17 +8,16 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import javafx.beans.binding.Bindings;
-import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
+import javafx.scene.Node;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.input.MouseButton;
-import javafx.scene.layout.Region;
 
 /**
  * Lists the contents of a folder. Folders always come first, whichever column determines the order.
@@ -115,7 +115,7 @@ public final class FolderTable extends TableView<FolderEntry> {
     private static TableColumn<FolderEntry, FolderEntry> createColumn(
             String title, Function<FolderEntry, String> text, Comparator<FolderEntry> order) {
         var column = new TableColumn<FolderEntry, FolderEntry>(title);
-        column.setCellValueFactory(features -> new SimpleObjectProperty<>(features.getValue()));
+        TableColumns.show(column, Function.identity());
         column.setCellFactory(_ -> new TextCell(text));
         column.setComparator(order);
         column.setPrefWidth(DETAIL_WIDTH);
@@ -136,7 +136,16 @@ public final class FolderTable extends TableView<FolderEntry> {
         @Override
         protected void updateItem(FolderEntry entry, boolean empty) {
             super.updateItem(entry, empty);
-            setText(empty || entry == null ? null : text.apply(entry));
+            boolean present = !empty && entry != null;
+            setText(present ? text.apply(entry) : null);
+            setGraphic(present ? graphicFor(entry) : null);
+        }
+
+        /**
+         * Returns what precedes the text, which is nothing by default.
+         */
+        Node graphicFor(FolderEntry entry) {
+            return null;
         }
     }
 
@@ -145,22 +154,16 @@ public final class FolderTable extends TableView<FolderEntry> {
      */
     private static final class NameCell extends TextCell {
 
-        private final Region symbol = new Region();
+        private final Icon symbol = new Icon("file");
 
         NameCell() {
             super(FolderEntry::name);
         }
 
         @Override
-        protected void updateItem(FolderEntry entry, boolean empty) {
-            super.updateItem(entry, empty);
-            if (empty || entry == null) {
-                setGraphic(null);
-                return;
-            }
-
-            symbol.getStyleClass().setAll("icon", entry.folder() ? "icon-folder" : "icon-file");
-            setGraphic(symbol);
+        Node graphicFor(FolderEntry entry) {
+            symbol.show(entry.folder() ? "folder" : "file");
+            return symbol;
         }
     }
 }

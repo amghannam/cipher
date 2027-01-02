@@ -1,6 +1,8 @@
 package com.cipher.application;
 
 import com.cipher.FxToolkit;
+import com.cipher.FxToolkitExtension;
+import com.cipher.SilentSettings;
 import com.cipher.config.SettingsStore;
 import com.cipher.ui.AudioDevice;
 import com.cipher.ui.ContainerSelectionController;
@@ -8,23 +10,25 @@ import com.cipher.ui.EncryptionQueueController;
 import com.cipher.ui.LoginController;
 import com.cipher.ui.ShellController;
 import com.cipher.ui.control.DirectoryField;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBase;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.input.Clipboard;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -37,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Exercises the real views, controllers, and services together.
  */
+@ExtendWith(FxToolkitExtension.class)
 class UserInterfaceIntegrationTest {
 
     private static final String PASSPHRASE = "copper lantern orbit";
@@ -45,15 +50,10 @@ class UserInterfaceIntegrationTest {
     private Path directory;
     private CompositionRoot components;
 
-    @BeforeAll
-    static void startToolkit() throws InterruptedException {
-        FxToolkit.start();
-    }
-
     @BeforeEach
     void createComponents() throws Exception {
         Files.createDirectories(directory.resolve("config"));
-        Files.writeString(directory.resolve("config/settings.json"), "{\"sounds\": {\"enabled\": false}}");
+        SilentSettings.saveTo(directory.resolve("config"));
         components = FxToolkit.call(() -> new CompositionRoot(
                 new Stage(), directory.resolve("config"), new AudioDevice()));
     }
@@ -84,21 +84,21 @@ class UserInterfaceIntegrationTest {
 
     @Test
     void resettingEncryptionKeepsQueueAndRestoresSuggestions() throws Exception {
-        Path source = Files.writeString(directory.resolve("notes.txt"), "private");
+        Path source = writeNotes();
         FXMLLoader view = load("/fxml/encrypt.fxml");
 
         FxToolkit.run(() -> {
-            var queue = (EncryptionQueueController) view.getNamespace().get("queueController");
+            var queue = queueOf(view);
             var name = (TextField) view.getNamespace().get("nameField");
             var destination = (DirectoryField) view.getNamespace().get("directoryField");
             queue.add(List.of(source));
-            passphraseInputs(view).forEach(input -> input.setText(PASSPHRASE));
+            enterPassphrase(view);
             name.setText("Other");
             destination.textProperty().set("Elsewhere");
 
-            reset(view.getRoot());
+            fire(view, "#resetButton");
 
-            assertTrue(passphraseInputs(view).stream().allMatch(field -> field.getText().isEmpty()));
+            assertPassphraseCleared(view);
             assertEquals("notes", name.getText());
             assertEquals(directory.toString(), destination.textProperty().get());
             assertEquals(List.of(source), queue.paths());
@@ -111,7 +111,7 @@ class UserInterfaceIntegrationTest {
         FxToolkit.run(() -> {
             fire(view, "#generateButton");
             assertEquals("Save the generated passphrase, then confirm that you did.", hint(view));
-            ((CheckBox) view.<Parent>getRoot().lookup("#saved")).fire();
+            fire(view, "#saved");
         });
 
         performOperation(view);
@@ -119,7 +119,7 @@ class UserInterfaceIntegrationTest {
         FxToolkit.run(() -> {
             assertEquals("", generatedPassphrase(view).getText());
             assertFalse(generatedPassphrase(view).getParent().isVisible());
-            assertTrue(passphraseInputs(view).stream().allMatch(field -> field.getText().isEmpty()));
+            assertPassphraseCleared(view);
         });
         assertTrue(Files.isRegularFile(directory.resolve("notes.cph")));
     }
@@ -147,7 +147,7 @@ class UserInterfaceIntegrationTest {
         FxToolkit.run(() -> {
             fire(view, "#generateButton");
             fire(view, "#copyButton");
-            var saved = (CheckBox) view.<Parent>getRoot().lookup("#saved");
+            var saved = (CheckBox) find(view, "#saved");
             saved.fire();
 
             fire(view, "#generateButton");
@@ -163,7 +163,7 @@ class UserInterfaceIntegrationTest {
 
         FxToolkit.run(() -> {
             fire(view, "#generateButton");
-            ((CheckBox) view.<Parent>getRoot().lookup("#saved")).fire();
+            fire(view, "#saved");
 
             passphraseInputs(view).getFirst().appendText("s");
 
@@ -177,19 +177,15 @@ class UserInterfaceIntegrationTest {
     @ParameterizedTest
     @ValueSource(strings = {"/fxml/decrypt.fxml", "/fxml/inspect.fxml"})
     void resettingDeselectsContainer(String resource) throws Exception {
-        var container = directory.resolve("sample.cph");
-        Files.copy(Path.of("src/test/resources/containers/sample-v1.cph"), container);
-        FXMLLoader view = load(resource);
+        FXMLLoader view = loadWithSelectedContainer(resource);
         var selection = (ContainerSelectionController) view.getNamespace().get("selectionController");
-        FxToolkit.run(() -> selection.select(container));
-        FxToolkit.await(() -> selection.inspectionProperty().isNotNull());
 
         FxToolkit.run(() -> {
-            passphraseInputs(view).forEach(input -> input.setText(PASSPHRASE));
-            reset(view.getRoot());
+            enterPassphrase(view);
+            fire(view, "#resetButton");
 
             assertTrue(selection.validContainer().isEmpty());
-            assertTrue(passphraseInputs(view).stream().allMatch(field -> field.getText().isEmpty()));
+            assertPassphraseCleared(view);
             assertEquals("Select a valid container to continue.", hint(view));
             if (view.getNamespace().get("directoryField") instanceof DirectoryField destination) {
                 assertEquals("", destination.textProperty().get());
@@ -198,11 +194,25 @@ class UserInterfaceIntegrationTest {
     }
 
     @Test
+    void wrongPassphraseIsExplainedAndCanBeCorrected() throws Exception {
+        FXMLLoader view = loadWithSelectedContainer("/fxml/inspect.fxml");
+        FxToolkit.run(() -> enterPassphrase(view));
+
+        performOperation(view);
+
+        FxToolkit.run(() -> {
+            assertEquals("Verification failed", ((Label) find(view, "#integrity")).getText());
+            assertFalse(passphraseInputs(view).getFirst().getText().isEmpty());
+            assertFalse(button(view).isDisabled());
+        });
+    }
+
+    @Test
     void turningOffStartupAnimationIsSaved() throws Exception {
         FXMLLoader view = load("/fxml/settings.fxml");
 
         FxToolkit.run(() -> {
-            var startupAnimation = (CheckBox) view.getNamespace().get("startupAnimation");
+            var startupAnimation = (CheckBox) find(view, "#startupAnimation");
             assertTrue(startupAnimation.isSelected());
             startupAnimation.fire();
         });
@@ -216,9 +226,9 @@ class UserInterfaceIntegrationTest {
         var status = (Label) view.getNamespace().get("status");
 
         FxToolkit.run(() -> {
-            ((CheckBox) view.getNamespace().get("startupAnimation")).fire();
+            fire(view, "#startupAnimation");
             assertEquals("Saved: startup animation turned off", status.getText());
-            ((CheckBox) view.getNamespace().get("soundsEnabled")).fire();
+            fire(view, "#soundsEnabled");
             assertEquals("Saved: interface sounds turned on", status.getText());
         });
 
@@ -247,7 +257,7 @@ class UserInterfaceIntegrationTest {
 
         FxToolkit.run(() -> {
             view.<LoginController>getController().setOnExit(() -> exited.set(true));
-            var exit = (Button) view.<Parent>getRoot().lookup(".quiet-button");
+            var exit = (Button) find(view, ".quiet-button");
             assertFalse(exit.isDisabled());
             exit.fire();
         });
@@ -256,30 +266,39 @@ class UserInterfaceIntegrationTest {
     }
 
     private Path encryptThroughInterface() throws Exception {
-        Path source = Files.writeString(directory.resolve("notes.txt"), "private");
         Files.createDirectory(directory.resolve("notes")); // Forces a numbered name for the restored folder.
-        FXMLLoader view = load("/fxml/encrypt.fxml");
-        FxToolkit.run(() -> {
-            var queue = (EncryptionQueueController) view.getNamespace().get("queueController");
-            queue.add(List.of(source));
-            passphraseInputs(view).forEach(input -> input.setText(PASSPHRASE));
-        });
+        FXMLLoader view = loadWithQueuedFile();
+        FxToolkit.run(() -> enterPassphrase(view));
 
         performOperation(view);
 
-        FxToolkit.run(() -> assertTrue(passphraseInputs(view).stream().allMatch(field -> field.getText().isEmpty())));
+        FxToolkit.run(() -> assertPassphraseCleared(view));
         var container = directory.resolve("notes.cph");
         assertTrue(Files.isRegularFile(container));
         return container;
     }
 
+    private Path writeNotes() throws IOException {
+        return Files.writeString(directory.resolve("notes.txt"), "private");
+    }
+
     private FXMLLoader loadWithQueuedFile() throws Exception {
-        Path source = Files.writeString(directory.resolve("notes.txt"), "private");
+        Path source = writeNotes();
         FXMLLoader view = load("/fxml/encrypt.fxml");
-        var queue = (EncryptionQueueController) view.getNamespace().get("queueController");
+        var queue = queueOf(view);
         FxToolkit.run(() -> queue.add(List.of(source)));
         Label hint = FxToolkit.call(() -> hintLabel(view));
         FxToolkit.await(() -> hint.textProperty().map(text -> text.startsWith("Enter a passphrase")));
+        return view;
+    }
+
+    private FXMLLoader loadWithSelectedContainer(String resource) throws Exception {
+        var container = directory.resolve("sample.cph");
+        Files.copy(Path.of("src/test/resources/containers/sample-v1.cph"), container);
+        FXMLLoader view = load(resource);
+        var selection = (ContainerSelectionController) view.getNamespace().get("selectionController");
+        FxToolkit.run(() -> selection.select(container));
+        FxToolkit.await(() -> selection.inspectionProperty().isNotNull());
         return view;
     }
 
@@ -308,28 +327,29 @@ class UserInterfaceIntegrationTest {
     private FXMLLoader load(String resource) throws Exception {
         return FxToolkit.call(() -> {
             FXMLLoader view = components.viewLoader().load(resource);
-            Parent root = view.getRoot();
-            new Scene(root);
-            root.applyCss();
-            root.layout();
+            FxToolkit.layOut(view.<Parent>getRoot());
             return view;
         });
     }
 
     private static Button button(FXMLLoader view) {
-        return (Button) view.<Parent>getRoot().lookup(".primary-button");
-    }
-
-    private static void reset(Parent view) {
-        ((Button) view.lookup("#resetButton")).fire();
+        return (Button) find(view, ".primary-button");
     }
 
     private static void fire(FXMLLoader view, String button) {
-        ((Button) view.<Parent>getRoot().lookup(button)).fire();
+        ((ButtonBase) find(view, button)).fire();
+    }
+
+    private static Node find(FXMLLoader view, String selector) {
+        return view.<Parent>getRoot().lookup(selector);
+    }
+
+    private static EncryptionQueueController queueOf(FXMLLoader view) {
+        return (EncryptionQueueController) view.getNamespace().get("queueController");
     }
 
     private static Label generatedPassphrase(FXMLLoader view) {
-        return (Label) view.<Parent>getRoot().lookup("#generatedPassphrase");
+        return (Label) find(view, "#generatedPassphrase");
     }
 
     private static String hint(FXMLLoader view) {
@@ -337,7 +357,15 @@ class UserInterfaceIntegrationTest {
     }
 
     private static Label hintLabel(FXMLLoader view) {
-        return (Label) view.<Parent>getRoot().lookup(".hint");
+        return (Label) find(view, ".hint");
+    }
+
+    private static void enterPassphrase(FXMLLoader view) {
+        passphraseInputs(view).forEach(input -> input.setText(PASSPHRASE));
+    }
+
+    private static void assertPassphraseCleared(FXMLLoader view) {
+        assertTrue(passphraseInputs(view).stream().allMatch(field -> field.getText().isEmpty()));
     }
 
     private static List<TextField> passphraseInputs(FXMLLoader view) {

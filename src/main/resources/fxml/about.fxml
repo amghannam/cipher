@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.cipher.ui.ApplicationInfo?>
+<?import com.cipher.ui.control.Emblem?>
+<?import com.cipher.ui.control.Fact?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -7,10 +10,18 @@
 <fx:root type="javafx.scene.layout.VBox" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
          styleClass="about">
     <HBox styleClass="about-header">
-        <Region styleClass="brand-mark"/>
+        <Emblem part="ALL" styleClass="brand-mark"/>
         <VBox styleClass="brand">
-            <Label text="C I P H E R" styleClass="wordmark"/>
-            <Label text="Your data. Your control." styleClass="tagline"/>
+            <Label styleClass="wordmark">
+                <text>
+                    <ApplicationInfo fx:constant="WORDMARK"/>
+                </text>
+            </Label>
+            <Label styleClass="tagline">
+                <text>
+                    <ApplicationInfo fx:constant="TAGLINE"/>
+                </text>
+            </Label>
         </VBox>
         <Region HBox.hgrow="ALWAYS"/>
         <Label fx:id="version" styleClass="technical"/>
@@ -21,14 +32,8 @@
     <Label text="Contents and names are protected with AES-256-GCM authenticated encryption. CIPHER never connects to a network, collects no data, and never stores passphrases. A lost passphrase cannot be recovered. CIPHER has not been independently audited."
            styleClass="body-text" wrapText="true" minHeight="-Infinity"/>
     <Label text="RUNTIME" styleClass="section-title"/>
-    <HBox styleClass="fact">
-        <Label text="Java runtime" styleClass="fact-label"/>
-        <Label fx:id="javaRuntime" styleClass="fact-value"/>
-    </HBox>
-    <HBox styleClass="fact">
-        <Label text="Interface library" styleClass="fact-label"/>
-        <Label fx:id="interfaceLibrary" styleClass="fact-value"/>
-    </HBox>
+    <Fact fx:id="javaRuntime" name="Java runtime"/>
+    <Fact fx:id="interfaceLibrary" name="Interface library"/>
     <Label text="ACKNOWLEDGMENTS" styleClass="section-title"/>
     <Label text="OpenJFX, Google Tink, Google Gson, Protocol Buffers, SLF4J, and Logback. Typefaces: IBM Plex and Chakra Petch, licensed under the SIL Open Font License. Passphrase words: Electronic Frontier Foundation, licensed under CC BY 4.0."
            styleClass="body-text" wrapText="true" minHeight="-Infinity"/>

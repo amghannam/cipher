@@ -2,12 +2,12 @@ package com.cipher.application;
 
 import com.cipher.config.ApplicationDirectories;
 import com.cipher.operation.FailureTrace;
+import com.cipher.service.PathText;
+import com.cipher.ui.ApplicationInfo;
 import java.io.IOException;
-import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.image.Image;
@@ -72,7 +72,7 @@ public final class CipherApplication extends Application {
             stage.getIcons().add(new Image("/icons/cipher-" + size + ".png"));
         }
 
-        stage.setTitle("CIPHER");
+        stage.setTitle(ApplicationInfo.NAME);
         stage.setMinWidth(MINIMUM_WIDTH);
         stage.setMinHeight(MINIMUM_HEIGHT);
         stage.setOnCloseRequest(this::confirmClose);
@@ -95,16 +95,19 @@ public final class CipherApplication extends Application {
     }
 
     private Optional<Path> containerArgument() {
-        return getParameters().getUnnamed().stream().flatMap(CipherApplication::parsePath).findFirst();
+        return getParameters().getUnnamed().stream()
+                .map(CipherApplication::parsePath)
+                .flatMap(Optional::stream)
+                .findFirst();
     }
 
-    private static Stream<Path> parsePath(String argument) {
-        try {
-            return Stream.of(Path.of(argument).toAbsolutePath());
-        } catch (InvalidPathException _) {
+    private static Optional<Path> parsePath(String argument) {
+        Optional<Path> path = PathText.parse(argument).map(Path::toAbsolutePath);
+        if (path.isEmpty()) {
             LOGGER.warn("The command line argument is not a valid path");
-            return Stream.empty();
         }
+
+        return path;
     }
 
     private static void loadFont(String filename) {

@@ -26,7 +26,7 @@ final class DiskSpace {
      */
     static void require(Path directory, long requiredBytes) {
         try {
-            if (Files.getFileStore(directory).getUsableSpace() < requiredBytes) {
+            if (hasLessThan(requiredBytes, directory)) {
                 throw new FileProcessingException(FileProblem.INSUFFICIENT_SPACE, directory);
             }
         } catch (IOException e) {
@@ -50,9 +50,13 @@ final class DiskSpace {
 
     private static boolean isExhausted(Path directory) {
         try {
-            return Files.getFileStore(directory).getUsableSpace() < EXHAUSTED_THRESHOLD_BYTES;
+            return hasLessThan(EXHAUSTED_THRESHOLD_BYTES, directory);
         } catch (IOException _) {
             return false; // The original failure is reported unchanged if the free space is unknown.
         }
+    }
+
+    private static boolean hasLessThan(long byteCount, Path directory) throws IOException {
+        return Files.getFileStore(directory).getUsableSpace() < byteCount;
     }
 }

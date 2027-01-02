@@ -4,10 +4,8 @@ import com.cipher.container.ContainerEngine;
 import com.cipher.crypto.Passphrase;
 import com.cipher.exception.CipherException;
 import com.cipher.exception.ContainerFormatException;
-import com.cipher.exception.ContainerProblem;
 import com.cipher.exception.FileProcessingException;
 import com.cipher.operation.OperationMonitor;
-import com.cipher.operation.OperationPhase;
 import com.cipher.service.ContentCopier.Endpoint;
 import java.io.OutputStream;
 import java.nio.file.Path;
@@ -56,16 +54,13 @@ public final class InspectionService {
      */
     public VerificationResult verify(Path path, Passphrase passphrase, OperationMonitor monitor) {
         try (var container = ContainerFile.open(engine, path)) {
-            monitor.enterPhase(OperationPhase.DERIVING_KEY);
-            var reader = container.unlock(passphrase);
+            var reader = container.unlock(passphrase, monitor);
             var manifest = reader.manifest();
 
             monitor.startProcessing(manifest.totalSize());
             var discarded = new Endpoint<OutputStream>(OutputStream.nullOutputStream(), path);
             var copier = new ContentCopier(monitor);
-            if (!copier.copy(new Endpoint<>(reader.contents(), path), discarded, manifest.totalSize())) {
-                throw new ContainerFormatException(ContainerProblem.TRUNCATED);
-            }
+            copier.copyFromContainer(new Endpoint<>(reader.contents(), path), discarded, manifest.totalSize());
 
             container.verifyEnd(reader);
             return new VerificationResult(manifest.entries().size(), manifest.totalSize());

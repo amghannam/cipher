@@ -1,30 +1,25 @@
 package com.cipher.ui.control;
 
 import com.cipher.FxToolkit;
+import com.cipher.FxToolkitExtension;
 import com.cipher.crypto.Passphrase;
-import javafx.scene.Scene;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.text.Text;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@ExtendWith(FxToolkitExtension.class)
 class PassphraseFieldTest {
-
-    @BeforeAll
-    static void startToolkit() throws InterruptedException {
-        FxToolkit.start();
-    }
 
     @Test
     void textIsVisibleOnlyWhileRevealed() throws Exception {
         FxToolkit.run(() -> {
-            var field = showField();
-            input(field).setText("secret");
+            var field = showField("secret");
             assertEquals("\u2022".repeat(6), displayedText(field));
 
             field.lookupAll(".toggle-button").forEach(node -> ((ToggleButton) node).setSelected(true));
@@ -39,8 +34,7 @@ class PassphraseFieldTest {
     @Test
     void copyMatchesEnteredText() throws Exception {
         FxToolkit.run(() -> {
-            var field = showField();
-            input(field).setText("secret");
+            var field = showField("secret");
 
             try (var entered = field.copyPassphrase(); var expected = Passphrase.copyOf("secret")) {
                 assertTrue(entered.matches(expected));
@@ -48,11 +42,9 @@ class PassphraseFieldTest {
         });
     }
 
-    private static PassphraseField showField() {
-        var field = new PassphraseField();
-        new Scene(field);
-        field.applyCss();
-        field.layout();
+    private static PassphraseField showField(String text) {
+        PassphraseField field = FxToolkit.layOut(new PassphraseField());
+        input(field).setText(text);
         return field;
     }
 
@@ -61,9 +53,7 @@ class PassphraseFieldTest {
     }
 
     private static String displayedText(PassphraseField field) {
-        field.applyCss();
-        field.layout();
-        return field.lookupAll(".text").stream()
+        return FxToolkit.layOut(field).lookupAll(".text").stream()
                 .map(Text.class::cast)
                 .map(Text::getText)
                 .filter(text -> !text.isEmpty() && !text.equals("Caps Lock is on"))

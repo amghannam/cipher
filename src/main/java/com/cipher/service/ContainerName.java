@@ -35,8 +35,7 @@ public final class ContainerName {
         }
 
         var filename = first.getFileName().toString();
-        int extensionStart = filename.lastIndexOf('.');
-        return extensionStart > 0 && !Files.isDirectory(first) ? filename.substring(0, extensionStart) : filename;
+        return Files.isDirectory(first) ? filename : FilenameParts.of(filename).stem();
     }
 
     /**

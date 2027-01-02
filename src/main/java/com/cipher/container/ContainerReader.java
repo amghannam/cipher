@@ -17,7 +17,10 @@ import java.io.InputStream;
  */
 public final class ContainerReader {
 
-    private static final int BUFFER_LENGTH_BYTES = 1 << 16;
+    /**
+     * The number of payload bytes that are buffered while reading or writing.
+     */
+    static final int BUFFER_LENGTH_BYTES = 1 << 16;
 
     private final InputStream payload;
     private final Manifest manifest;

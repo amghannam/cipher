@@ -21,9 +21,7 @@ final class NumberedName {
      * @return the preferred name if it is available, or a numbered variation
      */
     static String forFile(String filename, Predicate<String> isTaken) {
-        int extensionStart = filename.lastIndexOf('.');
-        int stemEnd = extensionStart > 0 ? extensionStart : filename.length();
-        return firstAvailable(filename.substring(0, stemEnd), filename.substring(stemEnd), isTaken);
+        return firstAvailable(FilenameParts.of(filename), isTaken);
     }
 
     /**
@@ -34,13 +32,13 @@ final class NumberedName {
      * @return the preferred name if it is available, or a numbered variation
      */
     static String forDirectory(String directoryName, Predicate<String> isTaken) {
-        return firstAvailable(directoryName, "", isTaken);
+        return firstAvailable(new FilenameParts(directoryName, ""), isTaken);
     }
 
-    private static String firstAvailable(String stem, String extension, Predicate<String> isTaken) {
-        String candidate = stem + extension;
+    private static String firstAvailable(FilenameParts preferred, Predicate<String> isTaken) {
+        String candidate = preferred.stem() + preferred.extension();
         for (int suffix = FIRST_SUFFIX; isTaken.test(candidate); suffix++) {
-            candidate = stem + " (" + suffix + ")" + extension;
+            candidate = preferred.stem() + " (" + suffix + ")" + preferred.extension();
         }
 
         return candidate;

@@ -5,7 +5,7 @@ import com.cipher.crypto.PassphraseGenerator;
 import com.cipher.crypto.PassphraseStrengthEstimator;
 import com.cipher.ui.control.PassphraseField;
 import com.cipher.ui.control.StrengthMeter;
-import java.util.List;
+import com.cipher.ui.control.Visibility;
 import java.util.Optional;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -126,8 +126,7 @@ public final class NewPassphraseController {
 
     @FXML
     private void initialize() {
-        List.of(confirmationField, generatedView)
-                .forEach(node -> node.managedProperty().bind(node.visibleProperty()));
+        Visibility.collapseWhenHidden(confirmationField, generatedView);
         showGenerated("");
         passphraseField.addEditListener(_ -> {
             showGenerated("");

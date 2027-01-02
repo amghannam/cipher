@@ -87,7 +87,7 @@ public final class ContainerEngine {
     public ContainerHeader readHeader(InputStream input, long containerLength) throws IOException {
         var header = headerCodec.read(input);
 
-        if (!PayloadCipher.isPossibleCiphertextLength(containerLength - ContainerHeaderCodec.HEADER_LENGTH_BYTES)) {
+        if (!PayloadCipher.isPossibleCiphertextLength(EncryptedPayload.lengthWithin(containerLength))) {
             throw new ContainerFormatException(ContainerProblem.TRUNCATED);
         }
 

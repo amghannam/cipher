@@ -1,5 +1,7 @@
 package com.cipher.ui;
 
+import java.nio.file.Path;
+import java.util.Optional;
 import javafx.beans.property.StringProperty;
 
 /**
@@ -30,6 +32,15 @@ final class SuggestedText {
         }
 
         suggestion = newSuggestion;
+    }
+
+    /**
+     * Replaces the previous suggestion with a path.
+     *
+     * @param path the suggestion, or an empty value if there is none
+     */
+    void suggest(Optional<Path> path) {
+        suggest(path.map(Path::toString).orElse(""));
     }
 
     /**

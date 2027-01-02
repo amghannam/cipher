@@ -87,6 +87,6 @@ final class QueueRow {
     }
 
     String sizeText() {
-        return totals().map(measured -> DisplayFormat.bytes(measured.bytes())).orElse("\u2014");
+        return DisplayFormat.orUnknown(totals(), measured -> DisplayFormat.bytes(measured.bytes()));
     }
 }

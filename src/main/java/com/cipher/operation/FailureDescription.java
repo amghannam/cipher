@@ -18,6 +18,7 @@ import java.util.Optional;
 public record FailureDescription(String summary, String advice, String affectedPath) {
 
     private static final String UNEXPECTED_SUMMARY = "CIPHER encountered an unexpected problem.";
+    private static final String DAMAGE_ADVICE = "Use another copy of the container if you have one.";
     private static final String UNEXPECTED_ADVICE = "Try again. If the problem persists, consult the application log.";
 
     /**
@@ -52,8 +53,7 @@ public record FailureDescription(String summary, String advice, String affectedP
         return switch (failure) {
             case IncorrectPassphraseException _ ->
                     "Check the keyboard layout and Caps Lock, then try again. A lost passphrase cannot be recovered.";
-            case ContainerAuthenticationException _ ->
-                    "No files were restored. Use another copy of the container if you have one.";
+            case ContainerAuthenticationException _ -> "No files were restored. " + DAMAGE_ADVICE;
             case ContainerFormatException e -> adviceFor(e);
             default -> UNEXPECTED_ADVICE;
         };
@@ -65,7 +65,7 @@ public record FailureDescription(String summary, String advice, String affectedP
             case UNSUPPORTED_VERSION, UNSUPPORTED_ALGORITHM ->
                     "The container may have been created with a newer release of CIPHER.";
             case TRUNCATED -> "Copy or download the container again. The transfer may have been interrupted.";
-            case MALFORMED -> "Use another copy of the container if you have one.";
+            case MALFORMED -> DAMAGE_ADVICE;
         };
     }
 

@@ -10,8 +10,6 @@ import com.cipher.exception.FileProcessingException;
 import com.cipher.operation.CancellationToken;
 import com.cipher.service.SourceTree.SourceFile;
 import java.io.IOException;
-import java.nio.file.DirectoryIteratorException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
@@ -108,18 +106,13 @@ public final class SourceScanner {
         }
 
         private void addFile(Path source, EntryPath path, BasicFileAttributes attributes) {
-            long lastModified = attributes.lastModifiedTime().toMillis();
-            var entry = new ManifestEntry(EntryType.FILE, path, attributes.size(), lastModified);
-            entries.add(entry);
-            files.add(new SourceFile(source, entry));
+            files.add(new SourceFile(source, addEntry(EntryType.FILE, path, attributes)));
         }
 
         private void addDirectory(Path source, EntryPath path, BasicFileAttributes attributes) {
-            long lastModified = attributes.lastModifiedTime().toMillis();
-            entries.add(new ManifestEntry(EntryType.DIRECTORY, path, 0, lastModified));
-
+            addEntry(EntryType.DIRECTORY, path, attributes);
             var names = new TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
-            for (Path child : childrenOf(source)) {
+            for (Path child : DirectoryListing.of(source).stream().sorted().toList()) {
                 if (!names.add(child.getFileName().toString())) {
                     throw new FileProcessingException(FileProblem.DUPLICATE_NAME, child);
                 }
@@ -128,26 +121,19 @@ public final class SourceScanner {
             }
         }
 
+        private ManifestEntry addEntry(EntryType type, EntryPath path, BasicFileAttributes attributes) {
+            long size = type == EntryType.FILE ? attributes.size() : 0;
+            var entry = new ManifestEntry(type, path, size, attributes.lastModifiedTime().toMillis());
+            entries.add(entry);
+            return entry;
+        }
+
         private static EntryPath childPath(EntryPath parent, Path child) {
             try {
                 return parent.child(child.getFileName().toString());
             } catch (IllegalArgumentException _) {
                 throw new FileProcessingException(FileProblem.UNSUPPORTED_NAME, child);
             }
-        }
-
-        private static List<Path> childrenOf(Path directory) {
-            var children = new ArrayList<Path>();
-            try (var stream = Files.newDirectoryStream(directory)) {
-                stream.forEach(children::add);
-            } catch (DirectoryIteratorException e) {
-                throw new FileProcessingException(e.getCause(), directory);
-            } catch (IOException e) {
-                throw new FileProcessingException(e, directory);
-            }
-
-            children.sort(null);
-            return children;
         }
 
         private static BasicFileAttributes attributesOf(Path path) {

@@ -14,8 +14,6 @@ import java.io.OutputStream;
  */
 public final class ContainerWriter {
 
-    private static final int BUFFER_LENGTH_BYTES = 1 << 16;
-
     private final OutputStream payload;
 
     /**
@@ -26,7 +24,7 @@ public final class ContainerWriter {
      * @throws IOException if the destination fails
      */
     ContainerWriter(OutputStream encryptingStream, Manifest manifest) throws IOException {
-        this.payload = new BufferedOutputStream(encryptingStream, BUFFER_LENGTH_BYTES);
+        this.payload = new BufferedOutputStream(encryptingStream, ContainerReader.BUFFER_LENGTH_BYTES);
         ManifestCodec.write(manifest, new DataOutputStream(payload));
     }
 

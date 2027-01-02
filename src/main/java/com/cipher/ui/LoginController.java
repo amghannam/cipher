@@ -56,9 +56,7 @@ public final class LoginController {
     @FXML
     private Label hint;
     @FXML
-    private StatusLabel terminalStatus;
-    @FXML
-    private Label version;
+    private StatusBar statusBar;
 
     /**
      * Creates the controller.
@@ -105,7 +103,6 @@ public final class LoginController {
 
     @FXML
     private void initialize() {
-        version.setText("VERSION " + ApplicationInfo.load().version());
         countdown.setCycleCount(Animation.INDEFINITE);
         Motion.breathe(emblem);
         Motion.enter(content);
@@ -142,26 +139,25 @@ public final class LoginController {
 
     @FXML
     private void removeLast() {
-        if (isEditable()) {
-            entry.removeLast();
-            showInstruction();
-            showDigits();
-        }
+        correct(entry::removeLast);
     }
 
     @FXML
     private void clear() {
-        if (isEditable()) {
-            entry.clear();
-            showInstruction();
-            showDigits();
-        }
+        correct(entry::clear);
     }
 
     @FXML
     private void exit() {
         sounds.play(SoundCue.EXIT);
         exitHandler.run();
+    }
+
+    private void correct(Runnable correction) {
+        if (isEditable()) {
+            correction.run();
+            showEntry();
+        }
     }
 
     private boolean isEditable() {
@@ -186,8 +182,7 @@ public final class LoginController {
         }
 
         entry.append(digit);
-        showInstruction();
-        showDigits();
+        showEntry();
         if (!entry.isComplete()) {
             sounds.play(SoundCue.DIGIT_ENTERED);
         } else if (AccessCode.matches(entry.digits())) {
@@ -202,7 +197,7 @@ public final class LoginController {
         keypad.setDisable(true);
         hint.setVisible(false);
         accessStatus.show(Tone.SUCCESS, "ACCESS GRANTED");
-        terminalStatus.show(Tone.SUCCESS, "TERMINAL UNLOCKED");
+        statusBar.show(Tone.SUCCESS, "TERMINAL UNLOCKED");
         sounds.play(SoundCue.DIGIT_ENTERED, SoundCue.ACCESS_GRANTED);
 
         var confirmation = new PauseTransition(CONFIRMATION_TIME);
@@ -214,8 +209,7 @@ public final class LoginController {
         int attemptsLeft = guard.recordFailure();
         sounds.play(SoundCue.DIGIT_ENTERED, SoundCue.FAILURE);
         Motion.shake(display);
-        entry.clear();
-        showDigits();
+        discardDigits();
         if (attemptsLeft == 0) {
             startLockout();
             return;
@@ -227,15 +221,19 @@ public final class LoginController {
         hint.setVisible(true);
     }
 
+    private void discardDigits() {
+        entry.clear();
+        showDigits();
+    }
+
     private boolean isLockedOut() {
         return guard.remainingLockout().isPositive();
     }
 
     private void startLockout() {
-        entry.clear();
-        showDigits();
+        discardDigits();
         keypad.setDisable(true);
-        terminalStatus.show(Tone.ERROR, "LOCKOUT ACTIVE");
+        statusBar.show(Tone.ERROR, "LOCKOUT ACTIVE");
         hint.setText("Too many failed attempts. The countdown continues while CIPHER is closed.");
         hint.setVisible(true);
         updateLockout();
@@ -262,13 +260,13 @@ public final class LoginController {
     private void awaitCode() {
         keypad.setDisable(false);
         hint.setVisible(false);
-        terminalStatus.show(Tone.WARNING, "TERMINAL LOCKED");
-        showInstruction();
-        showDigits();
+        statusBar.show(Tone.WARNING, "TERMINAL LOCKED");
+        showEntry();
     }
 
-    private void showInstruction() {
+    private void showEntry() {
         accessStatus.show(Tone.NEUTRAL, "ENTER ACCESS CODE");
+        showDigits();
     }
 
     private void showDigits() {

@@ -13,8 +13,6 @@ import java.nio.file.Path;
 import java.util.Optional;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 
 /**
  * Controls the Decrypt screen.
@@ -24,6 +22,8 @@ public final class DecryptController {
     private final InterfaceContext context;
     private final DecryptionService service;
     private SuggestedText suggestedDirectory;
+    private ContainerInput input;
+    private OperationForm form;
 
     @FXML
     private ContainerSelectionController selectionController;
@@ -34,9 +34,7 @@ public final class DecryptController {
     @FXML
     private DirectoryField directoryField;
     @FXML
-    private Button decryptButton;
-    @FXML
-    private Label hint;
+    private OperationActions actions;
     @FXML
     private OperationPane operationPane;
 
@@ -64,39 +62,29 @@ public final class DecryptController {
     @FXML
     private void initialize() {
         suggestedDirectory = new SuggestedText(directoryField.textProperty());
+        input = new ContainerInput(selectionController, passphraseField);
+        form = new OperationForm(
+                context.operations(), new OperationForm.View(options, actions, operationPane), this::blocker);
+        input.connect(form, actions);
         selectionController.inspectionProperty().subscribe(inspection -> {
             suggestDirectory(inspection);
-            refresh();
+            form.refresh();
         });
-        passphraseField.addEditListener(_ -> refresh());
-        passphraseField.setOnSubmit(decryptButton::fire);
-        directoryField.textProperty().subscribe(() -> refresh());
+        directoryField.textProperty().subscribe(() -> form.refresh());
         directoryField.setFolderSelector(context.dialogs()::selectFolder);
-        operationPane.setOnCancel(context.operations()::cancel);
-        context.operations().activeProperty().subscribe(active -> {
-            options.setDisable(active != null);
-            refresh();
-        });
     }
 
     @FXML
     private void decrypt() {
-        Path container = selectionController.validContainer().orElseThrow();
         Path destination = directoryField.directory().orElseThrow();
-        var passphrase = passphraseField.copyPassphrase();
-        var request = new DecryptionRequest(container, destination, passphrase);
-        operationPane.begin();
-        context.operations().start(new OperationTask<>(OperationType.DECRYPTION, monitor -> {
-            try (passphrase) {
-                return service.decrypt(request, monitor);
-            }
-        }), new PaneObserver<>(operationPane, this::showResult));
+        var request = new DecryptionRequest(input.container(), destination, input.copyPassphrase());
+        var task = new OperationTask<>(OperationType.DECRYPTION, monitor -> service.decrypt(request, monitor));
+        form.start(task, request.passphrase(), new PaneObserver<>(operationPane, this::showResult));
     }
 
     @FXML
     private void reset() {
-        selectionController.clear();
-        passphraseField.clear();
+        input.clear();
         suggestedDirectory.clear();
         operationPane.hide();
     }
@@ -104,47 +92,23 @@ public final class DecryptController {
     private void showResult(DecryptionResult result) {
         operationPane.showSuccess(
                 "Files restored",
-                DisplayFormat.count(result.itemCount(), "item") + ", " + DisplayFormat.bytes(result.processedBytes())
-                        + " authenticated and restored to the folder " + result.directory().getFileName() + ".",
+                DisplayFormat.totals(result) + " authenticated and restored to the folder "
+                        + result.directory().getFileName() + ".",
                 result.directory());
         passphraseField.clear();
     }
 
-    private void refresh() {
-        Optional<String> blocker = blocker();
-        decryptButton.setDisable(blocker.isPresent());
-        hint.setText(blocker.orElse("Ready. Files appear only after the whole container is authenticated."));
-    }
-
     private Optional<String> blocker() {
-        if (context.operations().isBusy()) {
-            return Optional.of("Another operation is running.");
-        }
-
-        if (selectionController.validContainer().isEmpty()) {
-            return Optional.of("Select a valid container to continue.");
-        }
-
-        if (passphraseField.isEmpty()) {
-            return Optional.of("Enter the passphrase of this container.");
-        }
-
-        return directoryField.directory().isPresent()
-                ? Optional.empty()
-                : Optional.of("Select an existing destination folder.");
+        return input.blocker().or(directoryField::destinationBlocker);
     }
 
     /**
      * Proposes a destination for the selected container, but never replaces text that the user has entered.
      */
     private void suggestDirectory(ContainerInspection inspection) {
-        if (inspection == null) {
-            return;
+        if (inspection != null) {
+            suggestedDirectory.suggest(DefaultDestination.forSource(
+                    context.settings().current().decryptionDirectory(), inspection.file()));
         }
-
-        suggestedDirectory.suggest(DefaultDestination
-                .forSource(context.settings().current().decryptionDirectory(), inspection.file())
-                .map(Path::toString)
-                .orElse(""));
     }
 }

@@ -1,5 +1,7 @@
 package com.cipher.service;
 
+import com.cipher.exception.ContainerFormatException;
+import com.cipher.exception.ContainerProblem;
 import com.cipher.exception.FileProcessingException;
 import com.cipher.operation.OperationMonitor;
 import java.io.IOException;
@@ -58,6 +60,20 @@ final class ContentCopier {
         }
 
         return true;
+    }
+
+    /**
+     * Copies contents out of a container, which holds all bytes that its manifest declares.
+     *
+     * @param source    the contents of the container
+     * @param target    the destination
+     * @param byteCount the number of bytes that the manifest declares
+     * @throws ContainerFormatException if the container ends early
+     */
+    void copyFromContainer(Endpoint<InputStream> source, Endpoint<OutputStream> target, long byteCount) {
+        if (!copy(source, target, byteCount)) {
+            throw new ContainerFormatException(ContainerProblem.TRUNCATED);
+        }
     }
 
     private int read(Endpoint<InputStream> source, int limit) {

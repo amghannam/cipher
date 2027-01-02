@@ -1,7 +1,5 @@
 package com.cipher.service;
 
-import java.nio.file.Files;
-import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.Optional;
 
@@ -22,14 +20,7 @@ public final class DefaultDestination {
      * @return the directory, or an empty result if the source is the root of a drive and has no directory
      */
     public static Optional<Path> forSource(String preferred, Path source) {
-        return existingDirectory(preferred).or(() -> Optional.ofNullable(source.toAbsolutePath().getParent()));
-    }
-
-    private static Optional<Path> existingDirectory(String directory) {
-        try {
-            return Optional.of(directory).filter(text -> !text.isBlank()).map(Path::of).filter(Files::isDirectory);
-        } catch (InvalidPathException _) {
-            return Optional.empty();
-        }
+        return PathText.existingDirectory(preferred)
+                .or(() -> Optional.ofNullable(source.toAbsolutePath().getParent()));
     }
 }

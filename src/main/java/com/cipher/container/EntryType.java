@@ -43,10 +43,7 @@ public enum EntryType {
      * @throws ContainerFormatException if the identifier is unknown
      */
     static EntryType fromIdentifier(int identifier) {
-        return switch (identifier) {
-            case 1 -> FILE;
-            case 2 -> DIRECTORY;
-            default -> throw new ContainerFormatException(ContainerProblem.MALFORMED);
-        };
+        return FormatIdentifiers.find(
+                values(), EntryType::identifier, identifier, ContainerProblem.MALFORMED);
     }
 }

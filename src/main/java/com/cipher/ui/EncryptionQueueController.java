@@ -5,9 +5,8 @@ import com.cipher.service.SourceScanner;
 import com.cipher.ui.control.DropZone;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
-import java.util.function.Function;
-import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -125,15 +124,15 @@ public final class EncryptionQueueController {
 
     @FXML
     private void initialize() {
-        showAs(nameColumn, row -> row.item().name());
-        showAs(contentsColumn, QueueRow::contentsText);
-        showAs(sizeColumn, QueueRow::sizeText);
+        TableColumns.show(nameColumn, row -> row.item().name());
+        TableColumns.show(contentsColumn, QueueRow::contentsText);
+        TableColumns.show(sizeColumn, QueueRow::sizeText);
         table.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         table.setRowFactory(_ -> new QueueTableRow());
         table.getSelectionModel().selectedItemProperty().subscribe(() -> updateActions());
         table.addEventHandler(KeyEvent.KEY_PRESSED, this::handleKey);
         dropZone.setOnPathsDropped(this::add);
-        context.operations().activeProperty().subscribe(active -> root.setDisable(active != null));
+        root.disableProperty().bind(context.operations().busyProperty());
         showRows();
     }
 
@@ -158,9 +157,11 @@ public final class EncryptionQueueController {
 
     @FXML
     private void confirmClear() {
-        boolean mustConfirm = context.settings().current().confirmations().clearQueue();
-        if (!mustConfirm || context.dialogs().confirm(
-                "Clear the encryption queue?", "The files themselves are not affected.", "Clear queue")) {
+        if (context.dialogs().confirmIfEnabled(
+                context.settings().current().confirmations().clearQueue(),
+                "Clear the encryption queue?",
+                "The files themselves are not affected.",
+                "Clear queue")) {
             clear();
         }
     }
@@ -175,7 +176,8 @@ public final class EncryptionQueueController {
         QueueRow.Totals measured = queue.totals();
 
         int count = table.getItems().size();
-        title.setText(String.format("ENCRYPTION QUEUE / %02d %s", count, count == 1 ? "ITEM" : "ITEMS"));
+        title.setText(String.format(
+                "ENCRYPTION QUEUE / %02d %s", count, DisplayFormat.plural(count, "item").toUpperCase(Locale.ROOT)));
         totals.setText("Total input   " + DisplayFormat.bytes(measured.bytes()) + " in "
                 + DisplayFormat.count(measured.files(), "file"));
         if (measured.skippedLinks() > 0) {
@@ -201,10 +203,6 @@ public final class EncryptionQueueController {
             removeSelected();
             event.consume();
         }
-    }
-
-    private static void showAs(TableColumn<QueueRow, String> column, Function<QueueRow, String> value) {
-        column.setCellValueFactory(features -> new ReadOnlyStringWrapper(value.apply(features.getValue())));
     }
 
     /**

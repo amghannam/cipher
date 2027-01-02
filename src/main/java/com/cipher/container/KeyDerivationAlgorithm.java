@@ -2,7 +2,6 @@ package com.cipher.container;
 
 import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.ContainerProblem;
-import java.util.Arrays;
 
 /**
  * The key derivation algorithms that a container can declare.
@@ -50,9 +49,7 @@ public enum KeyDerivationAlgorithm {
      * @throws ContainerFormatException if the identifier is unknown
      */
     static KeyDerivationAlgorithm fromIdentifier(int identifier) {
-        return Arrays.stream(values())
-                .filter(algorithm -> algorithm.identifier == identifier)
-                .findFirst()
-                .orElseThrow(() -> new ContainerFormatException(ContainerProblem.UNSUPPORTED_ALGORITHM));
+        return FormatIdentifiers.find(
+                values(), KeyDerivationAlgorithm::identifier, identifier, ContainerProblem.UNSUPPORTED_ALGORITHM);
     }
 }

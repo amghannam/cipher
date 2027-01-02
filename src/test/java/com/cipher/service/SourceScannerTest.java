@@ -40,10 +40,7 @@ class SourceScannerTest {
     void junctionIsSkippedAndCounted() throws IOException, InterruptedException {
         createJunction(selected.resolve("junction"), outside);
 
-        var tree = scan(selected);
-
-        assertEquals(1, tree.skippedLinks());
-        assertEquals(List.of("selected", "selected/a.txt"), pathsOf(tree));
+        assertOnlyRegularFileIsFound(1);
     }
 
     @Test
@@ -63,15 +60,19 @@ class SourceScannerTest {
         Files.createSymbolicLink(selected.resolve("link"), outside);
         Files.createSymbolicLink(selected.resolve("link.txt"), outside.resolve("secret.txt"));
 
-        var tree = scan(selected);
-
-        assertEquals(2, tree.skippedLinks());
-        assertEquals(List.of("selected", "selected/a.txt"), pathsOf(tree));
+        assertOnlyRegularFileIsFound(2);
     }
 
     @Test
     void driveRootIsRejected() {
         assertThrows(FileProcessingException.class, () -> scan(root.getRoot()));
+    }
+
+    private void assertOnlyRegularFileIsFound(int skippedLinks) {
+        var tree = scan(selected);
+
+        assertEquals(skippedLinks, tree.skippedLinks());
+        assertEquals(List.of("selected", "selected/a.txt"), pathsOf(tree));
     }
 
     private SourceTree scan(Path selection) {

@@ -1,10 +1,11 @@
 package com.cipher.ui;
 
 import com.cipher.operation.FailureDescription;
+import com.cipher.service.PathText;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
+import com.cipher.ui.control.Visibility;
 import java.nio.file.Files;
-import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
@@ -30,9 +31,9 @@ final class FileBrowserPane extends VBox {
 
     private final BrowserMode mode;
     private final ReadOnlyBooleanWrapper ready = new ReadOnlyBooleanWrapper();
+    private final LatestQuery listings = new LatestQuery();
     private Runnable confirmationHandler = () -> {
     };
-    private Path requested;
     private Path folder;
 
     @FXML
@@ -66,8 +67,7 @@ final class FileBrowserPane extends VBox {
     FileBrowserPane(BrowserMode mode) {
         this.mode = mode;
         ViewLoader.loadInto(this, "/fxml/file-browser.fxml");
-        List.of(newFolderButton, showAllTypes)
-                .forEach(node -> node.managedProperty().bind(node.visibleProperty()));
+        Visibility.collapseWhenHidden(newFolderButton, showAllTypes);
         newFolderButton.setVisible(mode == BrowserMode.FOLDER);
         showAllTypes.setVisible(mode == BrowserMode.CONTAINER);
         upButton.setDisable(true);
@@ -149,24 +149,15 @@ final class FileBrowserPane extends VBox {
 
     private void open(Path path, Path highlighted) {
         var target = path.toAbsolutePath().normalize();
-        requested = target;
         ready.set(false);
         status.show(Tone.ACTIVE, "Opening folder");
-        BackgroundTasks.run(
+        listings.run(
                 () -> {
                     Path opened = Files.isRegularFile(target) ? target.getParent() : target;
                     return new Listing(opened, FolderEntry.list(opened));
                 },
-                listing -> {
-                    if (target.equals(requested)) {
-                        show(listing, highlighted);
-                    }
-                },
-                failure -> {
-                    if (target.equals(requested)) {
-                        showFailure(failure);
-                    }
-                });
+                listing -> show(listing, highlighted),
+                this::showFailure);
     }
 
     private void show(Listing listing, Path highlighted) {
@@ -186,12 +177,16 @@ final class FileBrowserPane extends VBox {
     }
 
     private void showFailure(FailureDescription failure) {
-        ready.set(!selection().isEmpty());
+        updateReady();
         status.show(Tone.ERROR, failure.summary());
     }
 
-    private void followSelection() {
+    private void updateReady() {
         ready.set(!selection().isEmpty());
+    }
+
+    private void followSelection() {
+        updateReady();
         describeSelection();
     }
 
@@ -262,17 +257,8 @@ final class FileBrowserPane extends VBox {
     private void openEnteredPath(ActionEvent event) {
         event.consume();
         var text = pathField.getText().strip().replace("\"", ""); // Windows copies paths with quotation marks.
-        try {
-            var path = Path.of(text);
-            if (path.isAbsolute()) {
-                open(path);
-                return;
-            }
-        } catch (InvalidPathException _) {
-            // The message below applies to unusable and relative paths alike.
-        }
-
-        status.show(Tone.WARNING, "Enter the full path of a folder");
+        PathText.parse(text).filter(Path::isAbsolute).ifPresentOrElse(
+                this::open, () -> status.show(Tone.WARNING, "Enter the full path of a folder"));
     }
 
     @FXML

@@ -30,7 +30,7 @@ class ContainerEngineTest {
 
     @Test
     void roundTripRestoresManifestAndContents() throws IOException {
-        byte[] container = ContainerFixtures.containerWithSingleFile("note.txt", CONTENTS);
+        byte[] container = createContainer();
 
         var reader = ContainerFixtures.open(container, ContainerFixtures.PASSPHRASE);
 
@@ -41,7 +41,7 @@ class ContainerEngineTest {
 
     @Test
     void containerRevealsNeitherNamesNorContents() throws IOException {
-        byte[] container = ContainerFixtures.containerWithSingleFile("note.txt", CONTENTS);
+        byte[] container = createContainer();
 
         var visible = new String(container, StandardCharsets.ISO_8859_1);
 
@@ -51,23 +51,23 @@ class ContainerEngineTest {
 
     @Test
     void predictedLengthMatchesActualLength() throws IOException {
-        byte[] container = ContainerFixtures.containerWithSingleFile("note.txt", CONTENTS);
-        var manifest = new Manifest(List.of(ContainerFixtures.file("note.txt", CONTENTS.length)));
+        byte[] container = createContainer();
+        var manifest = createManifest();
 
         assertEquals(container.length, ContainerEngine.containerLength(manifest));
     }
 
     @Test
     void wrongPassphraseIsDistinguishedFromDamage() throws IOException {
-        byte[] container = ContainerFixtures.containerWithSingleFile("note.txt", CONTENTS);
+        byte[] container = createContainer();
 
         assertThrows(IncorrectPassphraseException.class, () -> ContainerFixtures.open(container, "wrong passphrase"));
     }
 
     @Test
     void everyContainerHasItsOwnSalt() throws IOException {
-        byte[] first = ContainerFixtures.containerWithSingleFile("note.txt", CONTENTS);
-        byte[] second = ContainerFixtures.containerWithSingleFile("note.txt", CONTENTS);
+        byte[] first = createContainer();
+        byte[] second = createContainer();
 
         assertFalse(Arrays.equals(first, 20, 52, second, 20, 52));
     }
@@ -77,7 +77,7 @@ class ContainerEngineTest {
      */
     @Test
     void everyForgedHeaderByteIsRejected() throws IOException {
-        byte[] container = ContainerFixtures.containerWithSingleFile("note.txt", CONTENTS);
+        byte[] container = createContainer();
 
         for (int offset = 0; offset < 84; offset++) {
             byte[] forged = container.clone();
@@ -92,7 +92,7 @@ class ContainerEngineTest {
 
     @Test
     void modifiedPayloadIsRejected() throws IOException {
-        byte[] container = ContainerFixtures.containerWithSingleFile("note.txt", CONTENTS);
+        byte[] container = createContainer();
         container[container.length - 20] ^= 1;
 
         assertThrows(ContainerAuthenticationException.class,
@@ -101,7 +101,7 @@ class ContainerEngineTest {
 
     @Test
     void abandonedWriterLeavesRejectedContainer() throws IOException {
-        var manifest = new Manifest(List.of(ContainerFixtures.file("note.txt", CONTENTS.length)));
+        var manifest = createManifest();
         var output = new ByteArrayOutputStream();
         try (var passphrase = Passphrase.copyOf(ContainerFixtures.PASSPHRASE)) {
             var engine = new ContainerEngine(ContainerFixtures.FAST_POLICY);
@@ -161,5 +161,13 @@ class ContainerEngineTest {
         var failure = assertThrows(ContainerFormatException.class,
                 () -> ContainerFixtures.open(container, ContainerFixtures.PASSPHRASE));
         assertEquals(expected, failure.problem());
+    }
+
+    private static byte[] createContainer() throws IOException {
+        return ContainerFixtures.containerWithSingleFile("note.txt", CONTENTS);
+    }
+
+    private static Manifest createManifest() {
+        return new Manifest(List.of(ContainerFixtures.file("note.txt", CONTENTS.length)));
     }
 }

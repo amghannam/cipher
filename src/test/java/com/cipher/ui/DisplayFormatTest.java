@@ -1,6 +1,8 @@
 package com.cipher.ui;
 
 import java.time.Duration;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -20,6 +22,24 @@ class DisplayFormatTest {
     })
     void bytesUseBinaryUnits(long bytes, String expected) {
         assertEquals(expected, DisplayFormat.bytes(bytes));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, 0 files", "1, 1 file", "1024, '1,024 files'"})
+    void countsUseMatchingNoun(long count, String expected) {
+        assertEquals(expected, DisplayFormat.count(count, "file"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, 0%", "0.999, 99%", "1, 100%"})
+    void percentageIsCompleteOnlyAtEnd(double fraction, String expected) {
+        assertEquals(expected, DisplayFormat.percentage(fraction));
+    }
+
+    @Test
+    void missingValueIsMarked() {
+        assertEquals("1 byte", DisplayFormat.orUnknown(Optional.of(1L), DisplayFormat::bytes));
+        assertEquals(DisplayFormat.UNKNOWN, DisplayFormat.orUnknown(Optional.<Long>empty(), DisplayFormat::bytes));
     }
 
     @ParameterizedTest

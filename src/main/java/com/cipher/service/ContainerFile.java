@@ -8,6 +8,8 @@ import com.cipher.crypto.Passphrase;
 import com.cipher.exception.CipherException;
 import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.FileProcessingException;
+import com.cipher.operation.OperationMonitor;
+import com.cipher.operation.OperationPhase;
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -57,11 +59,7 @@ final class ContainerFile implements AutoCloseable {
      * @throws FileProcessingException if the file cannot be opened
      */
     static ContainerFile open(ContainerEngine engine, Path path) {
-        try {
-            return new ContainerFile(engine, path);
-        } catch (IOException e) {
-            throw new FileProcessingException(e, path);
-        }
+        return access(path, () -> new ContainerFile(engine, path));
     }
 
     /**
@@ -81,27 +79,21 @@ final class ContainerFile implements AutoCloseable {
      * @throws FileProcessingException  if the file cannot be read
      */
     ContainerHeader readHeader() {
-        try {
-            return engine.readHeader(input, length);
-        } catch (IOException e) {
-            throw new FileProcessingException(e, path);
-        }
+        return access(path, () -> engine.readHeader(input, length));
     }
 
     /**
      * Validates the structure and opens the encrypted payload.
      *
      * @param passphrase the passphrase
+     * @param monitor    the receiver of progress
      * @return the reader for the manifest and contents
      * @throws CipherException if the passphrase is wrong or the container is invalid
      */
-    ContainerReader unlock(Passphrase passphrase) {
+    ContainerReader unlock(Passphrase passphrase, OperationMonitor monitor) {
+        monitor.enterPhase(OperationPhase.DERIVING_KEY);
         var header = readHeader();
-        try {
-            return engine.open(header, passphrase, EncryptedPayload.following(input, length));
-        } catch (IOException e) {
-            throw new FileProcessingException(e, path);
-        }
+        return access(path, () -> engine.open(header, passphrase, EncryptedPayload.following(input, length)));
     }
 
     /**
@@ -111,10 +103,26 @@ final class ContainerFile implements AutoCloseable {
      * @throws CipherException if the payload was modified or truncated
      */
     void verifyEnd(ContainerReader reader) {
-        try {
+        access(path, () -> {
             reader.verifyEnd();
+            return reader;
+        });
+    }
+
+    private static <T> T access(Path path, FileAccess<T> access) {
+        try {
+            return access.perform();
         } catch (IOException e) {
             throw new FileProcessingException(e, path);
         }
+    }
+
+    /**
+     * An access to the container that the filesystem can interrupt.
+     */
+    @FunctionalInterface
+    private interface FileAccess<T> {
+
+        T perform() throws IOException;
     }
 }

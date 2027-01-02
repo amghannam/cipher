@@ -4,6 +4,7 @@ import com.cipher.container.EntryPath;
 import com.cipher.exception.FileProcessingException;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
+import com.cipher.ui.control.Visibility;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,7 +31,7 @@ public final class NewFolderForm extends HBox {
      */
     public NewFolderForm() {
         ViewLoader.loadInto(this, "/fxml/new-folder-form.fxml");
-        managedProperty().bind(visibleProperty());
+        Visibility.collapseWhenHidden(this);
         setVisible(false);
     }
 

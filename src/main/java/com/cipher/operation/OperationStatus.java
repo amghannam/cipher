@@ -64,7 +64,7 @@ public enum OperationStatus {
         return switch (this) {
             case PENDING -> next == IN_PROGRESS;
             case IN_PROGRESS -> next.isTerminal();
-            case COMPLETED, FAILED, CANCELLED -> false;
+            default -> false;
         };
     }
 }

@@ -66,7 +66,7 @@ public final class ManifestCodec {
     static void write(Manifest manifest, DataOutputStream output) throws IOException {
         output.writeInt(manifest.entries().size());
         for (var entry : manifest.entries()) {
-            byte[] path = entry.path().toString().getBytes(StandardCharsets.UTF_8);
+            byte[] path = entry.path().encoded();
             output.writeByte(entry.type().identifier());
             output.writeLong(entry.lastModifiedMillis());
             output.writeLong(entry.size());
@@ -121,7 +121,7 @@ public final class ManifestCodec {
     }
 
     private static long encodedLength(ManifestEntry entry) {
-        return FIXED_ENTRY_LENGTH_BYTES + entry.path().toString().getBytes(StandardCharsets.UTF_8).length;
+        return FIXED_ENTRY_LENGTH_BYTES + entry.path().encoded().length;
     }
 
     private static void requireWithinLimit(long value, long limit) {

@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.cipher.container.ContainerEngine?>
 <?import com.cipher.ui.control.DirectoryField?>
+<?import com.cipher.ui.control.Fact?>
+<?import com.cipher.ui.OperationActions?>
 <?import com.cipher.ui.OperationPane?>
-<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
@@ -22,39 +23,26 @@
                         <Label text="Name" styleClass="field-label" labelFor="$nameField"/>
                         <HBox styleClass="input-group">
                             <TextField fx:id="nameField" promptText="Container name" HBox.hgrow="ALWAYS"/>
-                            <Label text=".cph" styleClass="input-suffix"/>
+                            <Label styleClass="input-suffix">
+                                <text>
+                                    <ContainerEngine fx:constant="FILE_EXTENSION"/>
+                                </text>
+                            </Label>
                         </HBox>
                         <Label text="Destination folder" styleClass="field-label"/>
                         <DirectoryField fx:id="directoryField" promptText="Folder for the container"/>
                     </VBox>
                     <VBox styleClass="panel, form">
                         <Label text="ENCRYPTION STANDARD" styleClass="section-title"/>
-                        <HBox styleClass="fact">
-                            <Label text="Encryption" styleClass="fact-label"/>
-                            <Label text="AES-256-GCM" styleClass="fact-value"/>
-                        </HBox>
-                        <HBox styleClass="fact">
-                            <Label text="Key derivation" styleClass="fact-label"/>
-                            <Label text="PBKDF2-HMAC-SHA256" styleClass="fact-value"/>
-                        </HBox>
-                        <HBox styleClass="fact">
-                            <Label text="Output format" styleClass="fact-label"/>
-                            <Label text="CIPHER CONTAINER" styleClass="fact-value"/>
-                        </HBox>
+                        <Fact fx:id="encryption" name="Encryption"/>
+                        <Fact fx:id="keyDerivation" name="Key derivation"/>
+                        <Fact name="Output format" value="CIPHER CONTAINER"/>
                     </VBox>
                 </VBox>
             </ScrollPane>
-            <HBox styleClass="actions">
-                <Button fx:id="encryptButton" text="INITIATE ENCRYPTION" onAction="#encrypt" maxWidth="Infinity"
-                        HBox.hgrow="ALWAYS" styleClass="primary-button"/>
-                <Button id="resetButton" text="RESET" onAction="#reset" maxHeight="Infinity"
-                        minWidth="-Infinity" styleClass="secondary-button">
-                    <tooltip>
-                        <Tooltip text="Empty the passphrase fields and suggest the output again. The queue is kept."/>
-                    </tooltip>
-                </Button>
-            </HBox>
-            <Label fx:id="hint" styleClass="hint" wrapText="true" minHeight="-Infinity"/>
+            <OperationActions fx:id="actions" startText="INITIATE ENCRYPTION" onStart="#encrypt" onReset="#reset"
+                              resetHelp="Empty the passphrase fields and suggest the output again. The queue is kept."
+                              readyHint="Ready. There is no way to recover a lost passphrase."/>
         </VBox>
     </HBox>
     <OperationPane fx:id="operationPane"/>

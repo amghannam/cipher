@@ -1,15 +1,23 @@
 package com.cipher.ui;
 
+import com.cipher.operation.OperationOutcome;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.util.Optional;
+import java.util.function.Function;
 
 /**
  * Formats values for display in American English.
  */
 public final class DisplayFormat {
+
+    /**
+     * The text that stands for a value that is not known.
+     */
+    public static final String UNKNOWN = "\u2014";
 
     private static final int BYTES_PER_UNIT = 1024;
     private static final String[] UNITS = {"KB", "MB", "GB", "TB", "PB", "EB"};
@@ -48,7 +56,60 @@ public final class DisplayFormat {
      * @return the formatted count, such as {@code 1,204 items}
      */
     public static String count(long count, String singular) {
-        return String.format(Locale.US, "%,d %s", count, count == 1 ? singular : singular + "s");
+        return number(count) + " " + plural(count, singular);
+    }
+
+    /**
+     * Formats a whole number with separators, such as {@code 1,024}.
+     *
+     * @param number the number
+     * @return the formatted number
+     */
+    public static String number(long number) {
+        return String.format(Locale.US, "%,d", number);
+    }
+
+    /**
+     * Returns the form of a noun that suits a number.
+     *
+     * @param count    the number
+     * @param singular the singular form of a regular English noun
+     * @return the singular or plural form
+     */
+    public static String plural(long count, String singular) {
+        return count == 1 ? singular : singular + "s";
+    }
+
+    /**
+     * Formats what an operation has processed, such as {@code 3 items, 1.5 MB}.
+     *
+     * @param outcome the result of the operation
+     * @return the formatted totals
+     */
+    public static String totals(OperationOutcome outcome) {
+        return count(outcome.itemCount(), "item") + ", " + bytes(outcome.processedBytes());
+    }
+
+    /**
+     * Formats a fraction in whole percent, rounded down so that 100% means completion.
+     *
+     * @param fraction a value from 0 to 1
+     * @return the formatted percentage
+     */
+    public static String percentage(double fraction) {
+        return (int) (fraction * 100) + "%";
+    }
+
+    /**
+     * Formats a value that may not be known.
+     *
+     * @param <T>    the type of the value
+     * @param value  the value
+     * @param format the function that formats it
+     * @return the formatted value, or {@link #UNKNOWN}
+     */
+    public static <T> String orUnknown(Optional<T> value, Function<T, String> format) {
+        return value.map(format).orElse(UNKNOWN);
     }
 
     /**

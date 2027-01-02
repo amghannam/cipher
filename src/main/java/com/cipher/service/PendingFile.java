@@ -60,10 +60,7 @@ final class PendingFile implements AutoCloseable {
      * @throws FileProcessingException if the target exists without approval, or the destination is not writable
      */
     static PendingFile create(Path target, boolean replaceExisting) {
-        if (!Files.isDirectory(target.getParent())) {
-            throw new FileProcessingException(FileProblem.NOT_FOUND, target.getParent());
-        }
-
+        OutputDirectory.requireExisting(target.getParent());
         boolean exists = Files.exists(target, LinkOption.NOFOLLOW_LINKS);
         if (exists && (!replaceExisting || Files.isDirectory(target))) {
             throw new FileProcessingException(FileProblem.ALREADY_EXISTS, target);

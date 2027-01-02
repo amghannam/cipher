@@ -1,11 +1,13 @@
 package com.cipher.ui;
 
+import com.cipher.container.ContainerEngine;
 import com.cipher.container.ContainerHeader;
 import com.cipher.exception.ContainerProblem;
 import com.cipher.operation.FailureDescription;
 import com.cipher.service.ContainerInspection;
 import com.cipher.service.InspectionService;
 import com.cipher.ui.control.DropZone;
+import com.cipher.ui.control.Fact;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
 import java.nio.file.Path;
@@ -21,12 +23,11 @@ import javafx.scene.control.Label;
  */
 public final class ContainerSelectionController {
 
-    private static final String UNKNOWN = "\u2014";
 
     private final InterfaceContext context;
     private final InspectionService service;
     private final ReadOnlyObjectWrapper<ContainerInspection> inspection = new ReadOnlyObjectWrapper<>();
-    private Path selected;
+    private final LatestQuery inspections = new LatestQuery();
 
     @FXML
     private Node root;
@@ -37,17 +38,17 @@ public final class ContainerSelectionController {
     @FXML
     private Label structureExplanation;
     @FXML
-    private Label filename;
+    private Fact filename;
     @FXML
-    private Label size;
+    private Fact size;
     @FXML
-    private Label version;
+    private Fact version;
     @FXML
-    private Label encryption;
+    private Fact encryption;
     @FXML
-    private Label keyDerivation;
+    private Fact keyDerivation;
     @FXML
-    private Label parameters;
+    private Fact parameters;
 
     /**
      * Creates the controller.
@@ -86,8 +87,7 @@ public final class ContainerSelectionController {
      * @param container the file
      */
     public void select(Path container) {
-        selected = container;
-        BackgroundTasks.run(
+        inspections.run(
                 () -> service.inspect(container),
                 result -> show(container, result),
                 failure -> showFailure(container, failure));
@@ -97,12 +97,12 @@ public final class ContainerSelectionController {
      * Returns to the state without a selected container.
      */
     public void clear() {
-        selected = null;
+        inspections.discard();
         inspection.set(null);
         dropZone.setTitle("DROP A CONTAINER HERE");
-        dropZone.setDescription("Select an encrypted .cph file.");
-        filename.setText(UNKNOWN);
-        size.setText(UNKNOWN);
+        dropZone.setDescription("Select an encrypted " + ContainerEngine.FILE_EXTENSION + " file.");
+        filename.setValue(DisplayFormat.UNKNOWN);
+        size.setValue(DisplayFormat.UNKNOWN);
         showHeader(Optional.empty());
         structure.show(Tone.NEUTRAL, "No container selected");
         structureExplanation.setText("File and folder names stay hidden until the passphrase is entered.");
@@ -111,7 +111,7 @@ public final class ContainerSelectionController {
     @FXML
     private void initialize() {
         dropZone.setOnPathsDropped(paths -> select(paths.getFirst()));
-        context.operations().activeProperty().subscribe(active -> root.setDisable(active != null));
+        root.disableProperty().bind(context.operations().busyProperty());
         clear();
     }
 
@@ -121,10 +121,6 @@ public final class ContainerSelectionController {
     }
 
     private void show(Path container, ContainerInspection result) {
-        if (!container.equals(selected)) {
-            return; // A newer selection replaced this one while it was being examined.
-        }
-
         inspection.set(result);
         showFile(container, DisplayFormat.bytes(result.size()));
         showHeader(result.header());
@@ -132,12 +128,8 @@ public final class ContainerSelectionController {
     }
 
     private void showFailure(Path container, FailureDescription failure) {
-        if (!container.equals(selected)) {
-            return;
-        }
-
         inspection.set(null);
-        showFile(container, UNKNOWN);
+        showFile(container, DisplayFormat.UNKNOWN);
         showHeader(Optional.empty());
         structure.show(Tone.ERROR, "File not readable");
         structureExplanation.setText(failure.summary() + " " + failure.advice());
@@ -146,18 +138,17 @@ public final class ContainerSelectionController {
     private void showFile(Path container, String formattedSize) {
         dropZone.setTitle(container.getFileName().toString());
         dropZone.setDescription("Drop another container here, or click to select one.");
-        filename.setText(container.getFileName().toString());
-        size.setText(formattedSize);
+        filename.setValue(container.getFileName().toString());
+        size.setValue(formattedSize);
     }
 
     private void showHeader(Optional<ContainerHeader> header) {
-        version.setText(header.map(value -> "CPH " + value.version()).orElse(UNKNOWN));
-        encryption.setText(header.map(value -> value.encryptionSuite().displayName()).orElse(UNKNOWN));
-        keyDerivation.setText(header.map(value -> value.keyDerivationAlgorithm().displayName()).orElse(UNKNOWN));
-        parameters.setText(header
-                .map(value -> DisplayFormat.count(value.iterations(), "iteration") + ", "
-                        + value.salt().length * Byte.SIZE + "-bit salt")
-                .orElse(UNKNOWN));
+        version.setValue(DisplayFormat.orUnknown(header, value -> "CPH " + value.version()));
+        encryption.setValue(DisplayFormat.orUnknown(header, value -> value.encryptionSuite().displayName()));
+        keyDerivation.setValue(DisplayFormat.orUnknown(header, value -> value.keyDerivationAlgorithm().displayName()));
+        parameters.setValue(DisplayFormat.orUnknown(header, value ->
+                DisplayFormat.count(value.iterations(), "iteration") + ", "
+                        + value.salt().length * Byte.SIZE + "-bit salt"));
     }
 
     private void showValidStructure() {

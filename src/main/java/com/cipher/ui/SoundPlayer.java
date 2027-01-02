@@ -68,7 +68,7 @@ public final class SoundPlayer {
      */
     public void play(SoundCue... cues) {
         prepareDevice(); // The user may have turned sounds on since the start of the session.
-        List<SoundCue> enabled = Stream.of(cues).filter(cue -> cue.isEnabled(settings.current().sounds())).toList();
+        List<SoundCue> enabled = Stream.of(cues).filter(this::isEnabled).toList();
         if (!enabled.isEmpty()) {
             output.accept(enabled);
         }
@@ -82,8 +82,8 @@ public final class SoundPlayer {
      */
     Soundtrack prepare(SoundCue cue) {
         var soundtrack = new Soundtrack(System::nanoTime);
-        if (cue.isEnabled(settings.current().sounds())) {
-            Thread.ofVirtual().name("cipher-soundtrack").start(() -> playNow(cue, soundtrack));
+        if (isEnabled(cue)) {
+            Thread.ofVirtual().name("cipher-soundtrack").start(() -> attempt(() -> playNow(cue, soundtrack)));
         }
 
         return soundtrack;
@@ -100,7 +100,7 @@ public final class SoundPlayer {
     static AudioInputStream join(List<SoundCue> cues) throws IOException, UnsupportedAudioFileException {
         var samples = new ByteArrayOutputStream();
         for (SoundCue cue : cues) {
-            try (var audio = AudioSystem.getAudioInputStream(SoundPlayer.class.getResource(cue.resource()));
+            try (var audio = open(cue);
                  var converted = AudioSystem.getAudioInputStream(AudioDevice.FORMAT, audio)) {
                 converted.transferTo(samples);
             }
@@ -110,8 +110,12 @@ public final class SoundPlayer {
                 samples.size() / AudioDevice.FORMAT.getFrameSize());
     }
 
+    private boolean isEnabled(SoundCue cue) {
+        return cue.isEnabled(settings.current().sounds());
+    }
+
     private static void start(List<SoundCue> cues) {
-        Thread sound = Thread.ofVirtual().name("cipher-sound").start(() -> playNow(cues));
+        Thread sound = Thread.ofVirtual().name("cipher-sound").start(() -> attempt(() -> playNow(cues)));
         if (cues.contains(SoundCue.EXIT)) {
             // The process ends without waiting for virtual threads, but not before this one.
             Thread.ofPlatform().name("cipher-exit-sound").daemon(false).start(() -> awaitEnd(sound));
@@ -126,19 +130,19 @@ public final class SoundPlayer {
         }
     }
 
-    private static void playNow(SoundCue cue, Soundtrack soundtrack) {
-        try (var audio = AudioSystem.getAudioInputStream(SoundPlayer.class.getResource(cue.resource()));
+    private static void playNow(SoundCue cue, Soundtrack soundtrack)
+            throws IOException, LineUnavailableException, UnsupportedAudioFileException {
+        try (var audio = open(cue);
              var line = AudioSystem.getSourceDataLine(audio.getFormat())) {
             line.open(audio.getFormat(), Soundtrack.bufferSize(audio.getFormat()));
             line.start();
             soundtrack.play(audio, line);
             line.drain();
-        } catch (IOException | LineUnavailableException | UnsupportedAudioFileException | IllegalArgumentException e) {
-            logFailure(e);
         }
     }
 
-    private static void playNow(List<SoundCue> cues) {
+    private static void playNow(List<SoundCue> cues)
+            throws IOException, LineUnavailableException, UnsupportedAudioFileException, InterruptedException {
         var ended = new CountDownLatch(1);
         try (var audio = join(cues); var clip = AudioSystem.getClip()) {
             clip.addLineListener(event -> {
@@ -149,14 +153,29 @@ public final class SoundPlayer {
             clip.open(audio);
             clip.start();
             ended.await();
-        } catch (InterruptedException _) {
-            Thread.currentThread().interrupt();
-        } catch (IOException | LineUnavailableException | UnsupportedAudioFileException | IllegalArgumentException e) {
-            logFailure(e);
         }
     }
 
-    private static void logFailure(Exception failure) {
-        LOGGER.debug("A sound could not be played ({})", failure.getClass().getSimpleName());
+    private static AudioInputStream open(SoundCue cue) throws IOException, UnsupportedAudioFileException {
+        return AudioSystem.getAudioInputStream(SoundPlayer.class.getResource(cue.resource()));
+    }
+
+    private static void attempt(Playback playback) {
+        try {
+            playback.run();
+        } catch (InterruptedException _) {
+            Thread.currentThread().interrupt();
+        } catch (IOException | LineUnavailableException | UnsupportedAudioFileException | IllegalArgumentException e) {
+            LOGGER.debug("A sound could not be played ({})", e.getClass().getSimpleName());
+        }
+    }
+
+    /**
+     * A sound that is played until its end.
+     */
+    @FunctionalInterface
+    private interface Playback {
+
+        void run() throws IOException, LineUnavailableException, UnsupportedAudioFileException, InterruptedException;
     }
 }

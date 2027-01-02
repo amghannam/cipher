@@ -3,7 +3,6 @@ package com.cipher.ui;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.lang.reflect.Proxy;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.ShortBuffer;
@@ -86,14 +85,12 @@ class SoundtrackTest {
      * Imitates a device that needs a while to start. Once its buffer is full, it only accepts as much as it has played.
      */
     private SourceDataLine slowLine() {
-        return (SourceDataLine) Proxy.newProxyInstance(
-                SoundtrackTest.class.getClassLoader(), new Class<?>[]{SourceDataLine.class},
-                (_, method, arguments) -> switch (method.getName()) {
-                    case "getFormat" -> FORMAT;
-                    case "write" -> write((byte[]) arguments[0], (int) arguments[2]);
-                    case "getLongFramePosition" -> Math.max(0, clockMillis() - STARTUP_DELAY_MILLIS);
-                    default -> throw new UnsupportedOperationException(method.getName());
-                });
+        return FakeLine.handledBy((_, method, arguments) -> switch (method.getName()) {
+            case "getFormat" -> FORMAT;
+            case "write" -> write((byte[]) arguments[0], (int) arguments[2]);
+            case "getLongFramePosition" -> Math.max(0, clockMillis() - STARTUP_DELAY_MILLIS);
+            default -> throw new UnsupportedOperationException(method.getName());
+        });
     }
 
     private int write(byte[] block, int length) {

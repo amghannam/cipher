@@ -1,6 +1,8 @@
 package com.cipher.application;
 
 import com.cipher.FxToolkit;
+import com.cipher.FxToolkitExtension;
+import com.cipher.SilentSettings;
 import com.cipher.config.LoginAttemptStore;
 import com.cipher.config.LoginAttempts;
 import com.cipher.operation.FailureDescription;
@@ -9,6 +11,7 @@ import com.cipher.operation.OperationOutcome;
 import com.cipher.operation.OperationTask;
 import com.cipher.operation.OperationType;
 import com.cipher.operation.ProgressSnapshot;
+import com.cipher.ui.control.Fact;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -30,9 +33,9 @@ import javafx.scene.input.MouseButton;
 import javafx.scene.robot.Robot;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 
@@ -44,6 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Exercises signing in and out with the real views.
  */
+@ExtendWith(FxToolkitExtension.class)
 class SessionNavigatorTest {
 
     private static final PseudoClass CURSOR = PseudoClass.getPseudoClass("cursor");
@@ -54,14 +58,9 @@ class SessionNavigatorTest {
     private Stage stage;
     private SessionNavigator navigator;
 
-    @BeforeAll
-    static void startToolkit() throws InterruptedException {
-        FxToolkit.start();
-    }
-
     @BeforeEach
     void startApplication() throws Exception {
-        Files.writeString(directory.resolve("settings.json"), "{\"sounds\": {\"enabled\": false}}");
+        SilentSettings.saveTo(directory);
         showLogin();
     }
 
@@ -89,7 +88,7 @@ class SessionNavigatorTest {
         restartWithAnimation();
         assertFalse(navigator.context().operations().isBusy()); // Closing the window depends on this state.
 
-        FxToolkit.await(() -> stage.getScene().rootProperty().map(root -> root.getStyleClass().contains("login")));
+        awaitScreen("login");
 
         signIn();
     }
@@ -97,8 +96,7 @@ class SessionNavigatorTest {
     @Test
     void startupAnimationCanBeTurnedOff() throws Exception {
         closeWindow();
-        Files.writeString(
-                directory.resolve("settings.json"), "{\"startupAnimation\": false, \"sounds\": {\"enabled\": false}}");
+        SilentSettings.saveTo(directory, false);
 
         show(SessionNavigator::showStartup);
 
@@ -166,12 +164,12 @@ class SessionNavigatorTest {
             type(KeyCode.DIGIT1, KeyCode.DIGIT1, KeyCode.DIGIT1, KeyCode.DIGIT1);
         }
 
-        assertTrue(accessStatus().startsWith("LOCKED OUT / "), accessStatus());
+        assertLockedOut();
         closeWindow();
         showLogin();
         type(KeyCode.DIGIT0, KeyCode.DIGIT4, KeyCode.DIGIT5, KeyCode.DIGIT1, KeyCode.ESCAPE, KeyCode.BACK_SPACE);
 
-        assertTrue(accessStatus().startsWith("LOCKED OUT / "), accessStatus());
+        assertLockedOut();
         assertTrue(find(".keypad").isDisabled());
         assertEquals(List.of(), awaitingSlots());
     }
@@ -201,7 +199,7 @@ class SessionNavigatorTest {
 
         long remaining = store.load().lockedUntilMillis() - System.currentTimeMillis();
         assertTrue(remaining > 0 && remaining <= Duration.ofMinutes(30).toMillis(), remaining + " ms");
-        assertTrue(accessStatus().startsWith("LOCKED OUT / "), accessStatus());
+        assertLockedOut();
     }
 
     @Test
@@ -216,37 +214,38 @@ class SessionNavigatorTest {
 
         signIn();
 
-        var filename = (Label) find("#filename");
-        FxToolkit.await(() -> filename.textProperty().map("sample-v1.cph"::equals));
+        var filename = (Fact) find("#filename");
+        FxToolkit.await(() -> filename.valueProperty().map("sample-v1.cph"::equals));
         assertTrue(FxToolkit.call(() -> stage.getScene().getFocusOwner().getStyleClass().contains("password-field")));
     }
 
     @Test
     void signingOutDiscardsSession() throws Exception {
         signIn();
-        FxToolkit.run(() -> ((TextField) stage.getScene().lookup(".password-field")).setText("secret"));
+        TextField passphrase = passphraseField();
+        FxToolkit.run(() -> passphrase.setText("secret"));
 
         FxToolkit.run(() -> signOutButton().fire());
-        FxToolkit.await(() -> stage.getScene().rootProperty().map(root -> root.getStyleClass().contains("login")));
+        awaitScreen("login");
         assertEquals("SESSION CLOSED", accessStatus());
         assertTrue(FxToolkit.call(() -> stage.getScene().getAccelerators().isEmpty()));
 
         signIn();
-        assertEquals("", FxToolkit.call(() -> ((TextField) stage.getScene().lookup(".password-field")).getText()));
+        assertEquals("", FxToolkit.call(passphraseField()::getText));
     }
 
     @Test
     void signingOutClearsCopiedPassphrase() throws Exception {
         signIn();
         FxToolkit.run(() -> {
-            ((Button) stage.getScene().lookup("#generateButton")).fire();
-            ((Button) stage.getScene().lookup("#copyButton")).fire();
+            button("#generateButton").fire();
+            button("#copyButton").fire();
             assertTrue(Clipboard.getSystemClipboard().hasString());
 
             signOutButton().fire();
         });
 
-        FxToolkit.await(() -> stage.getScene().rootProperty().map(root -> root.getStyleClass().contains("login")));
+        awaitScreen("login");
 
         assertFalse(FxToolkit.call(() -> Clipboard.getSystemClipboard().hasString()));
     }
@@ -254,8 +253,8 @@ class SessionNavigatorTest {
     @Test
     void applicationIgnoresInputWhileItFadesAway() throws Exception {
         signIn();
-        FxToolkit.run(() -> stage.getScene().lookup(".password-field").requestFocus());
-        var passphrase = (TextField) find(".password-field");
+        TextField passphrase = passphraseField();
+        FxToolkit.run(passphrase::requestFocus);
 
         FxToolkit.run(() -> {
             signOutButton().fire();
@@ -285,6 +284,14 @@ class SessionNavigatorTest {
         assertTrue(isShowing("startup"));
     }
 
+    private void assertLockedOut() throws Exception {
+        assertTrue(accessStatus().startsWith("LOCKED OUT / "), accessStatus());
+    }
+
+    private void awaitScreen(String screen) throws Exception {
+        FxToolkit.await(() -> stage.getScene().rootProperty().map(root -> root.getStyleClass().contains(screen)));
+    }
+
     private boolean isShowing(String screen) throws Exception {
         return FxToolkit.call(() -> stage.getScene().getRoot().getStyleClass().contains(screen));
     }
@@ -292,7 +299,7 @@ class SessionNavigatorTest {
     private void signIn() throws Exception {
         type(KeyCode.DIGIT0, KeyCode.DIGIT4, KeyCode.DIGIT5, KeyCode.DIGIT1);
         assertEquals("ACCESS GRANTED", accessStatus());
-        FxToolkit.await(() -> stage.getScene().rootProperty().map(root -> root.getStyleClass().contains("shell")));
+        awaitScreen("shell");
     }
 
     private static void type(KeyCode... keys) throws Exception {
@@ -317,8 +324,16 @@ class SessionNavigatorTest {
         return FxToolkit.call(() -> stage.getScene().lookup(selector));
     }
 
+    private TextField passphraseField() throws Exception {
+        return (TextField) find(".password-field");
+    }
+
     private Button signOutButton() {
-        return (Button) stage.getScene().lookup("#signOutButton");
+        return button("#signOutButton");
+    }
+
+    private Button button(String selector) {
+        return (Button) stage.getScene().lookup(selector);
     }
 
     private static OperationTask<Nothing> blockingTask(CountDownLatch release) {

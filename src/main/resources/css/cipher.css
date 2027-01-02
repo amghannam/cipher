@@ -22,6 +22,9 @@
     -cipher-success: #92a78a;
     -cipher-warning: #d19a4e;
     -cipher-error: #d0705f;
+    -cipher-on-amber: #14170f;
+    -cipher-track: #33352b;
+    -cipher-selection: #2c2b20;
 
     -fx-base: -cipher-surface-raised;
     -fx-background: -cipher-background;
@@ -37,7 +40,7 @@
 
 /* ---- Typography ---------------------------------------------------------------------------------------------- */
 
-.label {
+.label, .check-box {
     -fx-text-fill: -cipher-text;
 }
 
@@ -53,7 +56,7 @@
     -fx-padding: 4 0 -4 0;
 }
 
-.help-text, .placeholder-text, .hint {
+.help-text, .placeholder-text, .hint, .operation-details {
     -fx-text-fill: -cipher-text-muted;
     -fx-font-size: 12px;
 }
@@ -73,7 +76,7 @@
     -fx-font-size: 12px;
 }
 
-.technical {
+.technical, .fact-value, .strength-rating, .table-cell.numeric {
     -fx-font-family: "IBM Plex Mono";
     -fx-font-size: 12px;
 }
@@ -99,7 +102,6 @@
 }
 
 .brand-mark {
-    -fx-shape: "M50,6 L88.1,28 L88.1,39 L76,39 L76,35 L50,20 L24,35 L24,65 L50,80 L76,65 L76,61 L88.1,61 L88.1,72 L50,94 L11.9,72 L11.9,28 Z M50,35 L61.5,46.5 L88.1,46.5 L88.1,53.5 L61.5,53.5 L50,65 L35,50 Z";
     -fx-background-color: -cipher-amber;
     -fx-min-width: 34px;
     -fx-max-width: 34px;
@@ -130,15 +132,11 @@
 }
 
 .nav-button {
-    -fx-font-family: "Chakra Petch SemiBold";
-    -fx-font-size: 13px;
     -fx-text-fill: -cipher-text-muted;
     -fx-background-color: transparent, transparent;
-    -fx-background-radius: 0;
     -fx-background-insets: 54 36 0 36, 0 0 3 0;
     -fx-padding: 0 16 0 16;
     -fx-pref-height: 57px;
-    -fx-cursor: hand;
 }
 
 .nav-button:hover {
@@ -171,7 +169,7 @@
     -fx-font-size: 11px;
 }
 
-.status-item, .tagline {
+.status-item, .tagline, .drop-zone-description {
     -fx-text-fill: -cipher-text-muted;
 }
 
@@ -180,17 +178,16 @@
     -fx-padding: 16 20 16 20;
 }
 
-.columns {
-    -fx-spacing: 14px;
-}
-
-.column {
+.columns, .column {
     -fx-spacing: 14px;
 }
 
 .sidebar {
     -fx-min-width: 360px;
     -fx-max-width: 360px;
+}
+
+.sidebar, .operation-actions {
     -fx-spacing: 10px;
 }
 
@@ -244,7 +241,6 @@
 }
 
 .login-emblem {
-    -fx-shape: "M50,6 L88.1,28 L88.1,39 L76,39 L76,35 L50,20 L24,35 L24,65 L50,80 L76,65 L76,61 L88.1,61 L88.1,72 L50,94 L11.9,72 L11.9,28 Z";
     -fx-background-color: #20261f;
     -fx-max-width: 640px;
     -fx-max-height: 740px;
@@ -272,8 +268,6 @@
 }
 
 .code-slot {
-    -fx-background-color: -cipher-border, -cipher-input;
-    -fx-background-insets: 0, 1;
     -fx-min-height: 46px;
     -fx-pref-width: 46px;
 }
@@ -314,29 +308,11 @@
 .key {
     -fx-font-family: "IBM Plex Mono Medium";
     -fx-font-size: 18px;
-    -fx-text-fill: -cipher-amber-bright;
-    -fx-background-color: -cipher-border, -cipher-surface-raised;
-    -fx-background-insets: 0, 1;
-    -fx-background-radius: 0;
     -fx-min-width: 81px;
     -fx-min-height: 52px;
-    -fx-cursor: hand;
 }
 
-.key:hover {
-    -fx-background-color: -cipher-amber-dim, -cipher-surface-hover;
-}
-
-.key:armed {
-    -fx-background-color: -cipher-amber, -cipher-input;
-}
-
-.key:focus-visible {
-    -fx-background-color: -cipher-amber, -cipher-surface-raised;
-    -fx-background-insets: 0, 1.5;
-}
-
-.key-command {
+.key.key-command {
     -fx-font-size: 13px;
     -fx-text-fill: -cipher-text-muted;
 }
@@ -385,11 +361,6 @@
     -fx-min-width: 110px;
 }
 
-.fact-value {
-    -fx-font-family: "IBM Plex Mono";
-    -fx-font-size: 12px;
-}
-
 .status-block {
     -fx-spacing: 6px;
     -fx-padding: 12 0 0 0;
@@ -406,9 +377,12 @@
 
 /* ---- Buttons ------------------------------------------------------------------------------------------------- */
 
-.primary-button, .secondary-button, .quiet-button {
+.nav-button, .primary-button, .secondary-button, .quiet-button {
     -fx-font-family: "Chakra Petch SemiBold";
     -fx-font-size: 13px;
+}
+
+.nav-button, .primary-button, .secondary-button, .quiet-button, .icon-button, .key, .dialog-pane .button-bar .button {
     -fx-background-radius: 0;
     -fx-cursor: hand;
 }
@@ -417,7 +391,7 @@
 .primary-button {
     -cipher-fill: -cipher-amber;
     -fx-font-size: 15px;
-    -fx-text-fill: #14170f;
+    -fx-text-fill: -cipher-on-amber;
     -fx-background-color: linear-gradient(from 0px 0px to 14px 14px, transparent 50%, -cipher-fill 50%);
     -fx-background-insets: 0;
     -fx-min-height: 46px;
@@ -432,7 +406,7 @@
 }
 
 .primary-button:focus-visible {
-    -fx-border-color: #14170f;
+    -fx-border-color: -cipher-on-amber;
     -fx-border-insets: 4;
     -fx-border-width: 1.5px;
 }
@@ -443,18 +417,21 @@
     -fx-opacity: 1;
 }
 
-.secondary-button {
+.secondary-button, .key, .dialog-pane .button-bar .button {
     -fx-text-fill: -cipher-amber-bright;
     -fx-background-color: -cipher-border, -cipher-surface-raised;
     -fx-background-insets: 0, 1;
+}
+
+.secondary-button, .dialog-pane .button-bar .button {
     -fx-padding: 8 16 8 16;
 }
 
-.secondary-button:hover {
+.secondary-button:hover, .key:hover, .dialog-pane .button-bar .button:hover {
     -fx-background-color: -cipher-amber-dim, -cipher-surface-hover;
 }
 
-.secondary-button:armed {
+.secondary-button:armed, .key:armed {
     -fx-background-color: -cipher-amber, -cipher-input;
 }
 
@@ -465,12 +442,21 @@
     -fx-padding: 8 12 8 12;
 }
 
+.icon-button {
+    -fx-background-color: transparent;
+    -fx-padding: 8 10 8 10;
+}
+
 .quiet-button:hover {
     -fx-text-fill: -cipher-text;
+}
+
+.quiet-button:hover, .icon-button:hover {
     -fx-background-color: -cipher-surface-hover;
 }
 
-.secondary-button:focus-visible, .quiet-button:focus-visible, .icon-button:focus-visible {
+.secondary-button:focus-visible, .quiet-button:focus-visible, .icon-button:focus-visible, .key:focus-visible,
+.dialog-pane .button-bar .button:focused {
     -fx-background-color: -cipher-amber, -cipher-surface-raised;
     -fx-background-insets: 0, 1.5;
 }
@@ -478,17 +464,6 @@
 .compact {
     -fx-font-size: 12px;
     -fx-padding: 5 10 5 10;
-}
-
-.icon-button {
-    -fx-background-color: transparent;
-    -fx-background-radius: 0;
-    -fx-padding: 8 10 8 10;
-    -fx-cursor: hand;
-}
-
-.icon-button:hover {
-    -fx-background-color: -cipher-surface-hover;
 }
 
 .icon-button:hover .icon, .icon-button:selected .icon {
@@ -591,21 +566,16 @@
     -fx-text-fill: -cipher-amber-bright;
 }
 
-.drop-zone-description {
-    -fx-text-fill: -cipher-text-muted;
-}
-
 /* ---- Inputs -------------------------------------------------------------------------------------------------- */
+
+.code-slot, .input-group, .check-box .box, .combo-box {
+    -fx-background-color: -cipher-border, -cipher-input;
+    -fx-background-insets: 0, 1;
+}
 
 .input-group {
     -fx-alignment: center-left;
-    -fx-background-color: -cipher-border, -cipher-input;
-    -fx-background-insets: 0, 1;
     -fx-padding: 1;
-}
-
-.input-group:focus-within {
-    -fx-background-color: -cipher-amber, -cipher-input;
 }
 
 .text-input {
@@ -614,7 +584,7 @@
     -fx-text-fill: -cipher-text;
     -fx-prompt-text-fill: #8f8467;
     -fx-highlight-fill: -cipher-amber;
-    -fx-highlight-text-fill: #14170f;
+    -fx-highlight-text-fill: -cipher-on-amber;
     -fx-padding: 8 10 8 10;
 }
 
@@ -651,65 +621,31 @@
 }
 
 .strength-segment {
-    -fx-background-color: #33352b;
+    -fx-background-color: -cipher-track;
     -fx-min-height: 4px;
     -fx-max-height: 4px;
 }
 
+.strength-segment:filled {
+    -fx-background-color: -cipher-tone;
+}
+
 .strength-rating {
-    -fx-font-family: "IBM Plex Mono";
-    -fx-font-size: 12px;
-    -fx-text-fill: -cipher-text-muted;
+    -fx-text-fill: -cipher-tone;
     -fx-min-width: 74px;
     -fx-alignment: center-right;
 }
 
-.strength-meter:success .strength-segment:filled {
-    -fx-background-color: -cipher-success;
-}
-
-.strength-meter:warning .strength-segment:filled {
-    -fx-background-color: -cipher-warning;
-}
-
-.strength-meter:error .strength-segment:filled {
-    -fx-background-color: -cipher-error;
-}
-
-.strength-meter:success .strength-rating {
-    -fx-text-fill: -cipher-success;
-}
-
-.strength-meter:warning .strength-rating {
-    -fx-text-fill: -cipher-warning;
-}
-
-.strength-meter:error .strength-rating {
-    -fx-text-fill: -cipher-error;
-}
-
 .check-box .box {
-    -fx-background-color: -cipher-border, -cipher-input;
-    -fx-background-insets: 0, 1;
     -fx-background-radius: 0;
     -fx-padding: 4;
-}
-
-.check-box:hover .box, .check-box:focus-visible .box {
-    -fx-background-color: -cipher-amber, -cipher-input;
 }
 
 .check-box:selected .mark {
     -fx-background-color: -cipher-amber-bright;
 }
 
-.check-box {
-    -fx-text-fill: -cipher-text;
-}
-
 .combo-box {
-    -fx-background-color: -cipher-border, -cipher-input;
-    -fx-background-insets: 0, 1;
     -fx-background-radius: 0;
     -fx-pref-width: 160px;
 }
@@ -718,7 +654,7 @@
     -fx-background-color: -cipher-amber-dim, -cipher-input;
 }
 
-.combo-box:focus-visible {
+.input-group:focus-within, .check-box:hover .box, .check-box:focus-visible .box, .combo-box:focus-visible {
     -fx-background-color: -cipher-amber, -cipher-input;
 }
 
@@ -732,10 +668,13 @@
     -fx-padding: 5 10 5 10;
 }
 
-.combo-box-popup > .list-view {
+.combo-box-popup > .list-view, .tooltip {
     -fx-background-color: -cipher-border, -cipher-surface-raised;
     -fx-background-insets: 0, 1;
     -fx-background-radius: 0;
+}
+
+.combo-box-popup > .list-view {
     -fx-padding: 1;
 }
 
@@ -752,8 +691,11 @@
 
 /* ---- Status and progress ------------------------------------------------------------------------------------- */
 
-.status-label {
+.status-label, .strength-meter {
     -cipher-tone: -cipher-text-muted;
+}
+
+.status-label {
     -fx-font-family: "IBM Plex Sans SmBld";
     -fx-text-fill: -cipher-tone;
     -fx-graphic-text-gap: 8px;
@@ -763,15 +705,15 @@
     -cipher-tone: -cipher-amber-bright;
 }
 
-.status-label:success {
+.status-label:success, .strength-meter:success {
     -cipher-tone: -cipher-success;
 }
 
-.status-label:warning {
+.status-label:warning, .strength-meter:warning {
     -cipher-tone: -cipher-warning;
 }
 
-.status-label:error {
+.status-label:error, .strength-meter:error {
     -cipher-tone: -cipher-error;
 }
 
@@ -804,7 +746,7 @@
     -fx-padding: 14 16 14 16;
 }
 
-.operation-row {
+.operation-row, .browser-bar {
     -fx-alignment: center-left;
     -fx-spacing: 10px;
 }
@@ -818,11 +760,6 @@
     -fx-alignment: center-left;
 }
 
-.operation-details {
-    -fx-font-size: 12px;
-    -fx-text-fill: -cipher-text-muted;
-}
-
 .percentage {
     -fx-font-family: "IBM Plex Mono Medium";
     -fx-font-size: 14px;
@@ -830,7 +767,7 @@
 }
 
 .progress-bar > .track {
-    -fx-background-color: #33352b;
+    -fx-background-color: -cipher-track;
     -fx-background-insets: 0;
     -fx-background-radius: 0;
 }
@@ -884,8 +821,8 @@
     -fx-background-color: -cipher-surface-hover;
 }
 
-.table-row-cell:filled:selected {
-    -fx-background-color: -cipher-amber, #2c2b20;
+.table-row-cell:filled:selected, .location:current {
+    -fx-background-color: -cipher-amber, -cipher-selection;
     -fx-background-insets: 0, 0 0 0 3;
 }
 
@@ -901,8 +838,6 @@
 
 .table-cell.numeric {
     -fx-alignment: center-right;
-    -fx-font-family: "IBM Plex Mono";
-    -fx-font-size: 12px;
     -fx-padding: 0 16 0 8;
 }
 
@@ -918,7 +853,7 @@
     -fx-padding: 0;
 }
 
-.scroll-bar {
+.scroll-bar, .corner {
     -fx-background-color: transparent;
 }
 
@@ -941,16 +876,9 @@
     -fx-shape: null;
 }
 
-.corner {
-    -fx-background-color: transparent;
-}
-
 .tooltip {
     -fx-font-size: 12px;
     -fx-text-fill: -cipher-text;
-    -fx-background-color: -cipher-border, -cipher-surface-raised;
-    -fx-background-insets: 0, 1;
-    -fx-background-radius: 0;
     -fx-padding: 7 10 7 10;
     -fx-effect: null;
 }
@@ -980,21 +908,6 @@
 
 .dialog-pane .button-bar .button {
     -fx-font-family: "IBM Plex Sans SmBld";
-    -fx-text-fill: -cipher-amber-bright;
-    -fx-background-color: -cipher-border, -cipher-surface-raised;
-    -fx-background-insets: 0, 1;
-    -fx-background-radius: 0;
-    -fx-padding: 8 16 8 16;
-    -fx-cursor: hand;
-}
-
-.dialog-pane .button-bar .button:hover {
-    -fx-background-color: -cipher-amber-dim, -cipher-surface-hover;
-}
-
-.dialog-pane .button-bar .button:focused {
-    -fx-background-color: -cipher-amber, -cipher-surface-raised;
-    -fx-background-insets: 0, 1.5;
 }
 
 .about {
@@ -1023,11 +936,6 @@
     -fx-spacing: 12px;
     -fx-pref-width: 860px;
     -fx-pref-height: 480px;
-}
-
-.browser-bar {
-    -fx-alignment: center-left;
-    -fx-spacing: 10px;
 }
 
 .browser-filter {
@@ -1062,8 +970,6 @@
 
 .location:current {
     -fx-text-fill: -cipher-amber-bright;
-    -fx-background-color: -cipher-amber, #2c2b20;
-    -fx-background-insets: 0, 0 0 0 3;
 }
 
 .file-browser .table-cell {

@@ -4,7 +4,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
-import javafx.application.ColorScheme;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
@@ -17,11 +16,6 @@ import javafx.stage.Stage;
  * Shows modal dialogs in the style of the application.
  */
 public final class Dialogs {
-
-    /**
-     * The style sheet shared by all windows.
-     */
-    public static final String STYLE_SHEET = "/css/cipher.css";
 
     private final Stage owner;
     private Path lastFolder = BrowserLocation.home();
@@ -58,6 +52,19 @@ public final class Dialogs {
 
         Optional<ButtonType> choice = alert.showAndWait();
         return choice.filter(confirmation::equals).isPresent();
+    }
+
+    /**
+     * Asks the user to confirm an action unless the settings say otherwise.
+     *
+     * @param enabled     whether the user wants to be asked
+     * @param question    the question in a few words
+     * @param consequence what will happen if the user confirms
+     * @param action      the label of the confirming button
+     * @return {@code true} if the user confirmed or does not want to be asked
+     */
+    public boolean confirmIfEnabled(boolean enabled, String question, String consequence, String action) {
+        return !enabled || confirm(question, consequence, action);
     }
 
     /**
@@ -132,9 +139,8 @@ public final class Dialogs {
 
     private void prepare(Dialog<?> dialog) {
         var pane = dialog.getDialogPane();
-        pane.getStylesheets().add(Dialogs.class.getResource(STYLE_SHEET).toExternalForm());
-        pane.getScene().getPreferences().setColorScheme(ColorScheme.DARK);
-        dialog.setTitle("CIPHER");
+        Theme.apply(pane.getScene(), pane.getStylesheets());
+        dialog.setTitle(ApplicationInfo.NAME);
         dialog.initOwner(owner);
     }
 }

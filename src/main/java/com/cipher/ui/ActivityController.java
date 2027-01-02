@@ -9,7 +9,6 @@ import com.cipher.ui.control.Tone;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
-import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -26,7 +25,6 @@ import javafx.util.StringConverter;
  */
 public final class ActivityController {
 
-    private static final String UNKNOWN = "\u2014";
 
     private final InterfaceContext context;
     private final ActivityHistory history;
@@ -67,15 +65,15 @@ public final class ActivityController {
 
     @FXML
     private void initialize() {
-        showAs(timestampColumn, entry -> DisplayFormat.timestamp(entry.startedAt()));
-        showAs(operationColumn, entry -> entry.type().displayName());
-        showAs(itemsColumn, entry -> entry.completedTotals()
-                .map(totals -> String.format("%,d", totals.itemCount())).orElse(UNKNOWN));
-        showAs(sizeColumn, entry -> entry.completedTotals()
-                .map(totals -> DisplayFormat.bytes(totals.processedBytes())).orElse(UNKNOWN));
-        showAs(durationColumn, entry -> entry.status().isTerminal()
-                ? DisplayFormat.duration(entry.duration()) : UNKNOWN);
-        showAs(statusColumn, ActivityRecord::status);
+        TableColumns.show(timestampColumn, entry -> DisplayFormat.timestamp(entry.startedAt()));
+        TableColumns.show(operationColumn, entry -> entry.type().displayName());
+        TableColumns.show(itemsColumn, entry -> DisplayFormat.orUnknown(
+                entry.completedTotals(), totals -> DisplayFormat.number(totals.itemCount())));
+        TableColumns.show(sizeColumn, entry -> DisplayFormat.orUnknown(
+                entry.completedTotals(), totals -> DisplayFormat.bytes(totals.processedBytes())));
+        TableColumns.show(durationColumn, entry -> entry.status().isTerminal()
+                ? DisplayFormat.duration(entry.duration()) : DisplayFormat.UNKNOWN);
+        TableColumns.show(statusColumn, ActivityRecord::status);
         statusColumn.setCellFactory(_ -> new StatusCell());
 
         prepareFilter(typeFilter, OperationType.values(), "All operations", OperationType::displayName);
@@ -87,8 +85,8 @@ public final class ActivityController {
 
     @FXML
     private void clearHistory() {
-        boolean mustConfirm = context.settings().current().confirmations().clearActivity();
-        if (!mustConfirm || context.dialogs().confirm(
+        if (context.dialogs().confirmIfEnabled(
+                context.settings().current().confirmations().clearActivity(),
                 "Clear the activity history?",
                 "All finished operations are removed from this list.",
                 "Clear history")) {
@@ -147,10 +145,6 @@ public final class ActivityController {
         filter.setButtonCell(new FilterCell<>(filter));
         filter.setCellFactory(_ -> new FilterCell<>(filter));
         filter.valueProperty().subscribe(() -> refresh());
-    }
-
-    private static <T> void showAs(TableColumn<ActivityRecord, T> column, Function<ActivityRecord, T> value) {
-        column.setCellValueFactory(features -> new ReadOnlyObjectWrapper<>(value.apply(features.getValue())));
     }
 
     /**

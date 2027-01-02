@@ -2,6 +2,7 @@ package com.cipher.crypto;
 
 import java.nio.charset.StandardCharsets;
 import java.util.HexFormat;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -17,6 +18,12 @@ class KeyDeriverTest {
     private static final byte[] SALT = "0123456789abcdef0123456789abcdef".getBytes(StandardCharsets.US_ASCII);
 
     private final KeyDeriver deriver = new KeyDeriver();
+    private final Passphrase passphrase = Passphrase.copyOf("correct horse battery");
+
+    @AfterEach
+    void closePassphrase() {
+        passphrase.close();
+    }
 
     /**
      * The expected values are the first 32 bytes of the PBKDF2-HMAC-SHA-256 vectors in RFC 7914, section 11.
@@ -27,8 +34,8 @@ class KeyDeriverTest {
             "Password, NaCl, 80000, 4ddcd8f60b98be21830cee5ef22701f9641a4418d04c0414aeff08876b34ab56"
     })
     void stretchMatchesPublishedVectors(String password, String salt, int iterations, String expected) {
-        try (var passphrase = Passphrase.copyOf(password)) {
-            byte[] key = deriver.stretch(passphrase, salt.getBytes(StandardCharsets.US_ASCII), iterations);
+        try (var published = Passphrase.copyOf(password)) {
+            byte[] key = deriver.stretch(published, salt.getBytes(StandardCharsets.US_ASCII), iterations);
 
             assertArrayEquals(HexFormat.of().parseHex(expected), key);
         }
@@ -36,9 +43,8 @@ class KeyDeriverTest {
 
     @Test
     void equalInputsProduceEqualKeys() {
-        try (var passphrase = Passphrase.copyOf("correct horse battery");
-             var first = deriver.derive(passphrase, SALT, FEW_ITERATIONS);
-             var second = deriver.derive(passphrase, SALT, FEW_ITERATIONS)) {
+        try (var first = derive(SALT);
+             var second = derive(SALT)) {
 
             assertArrayEquals(first.payloadKey(), second.payloadKey());
             assertTrue(first.matchesCommitment(second.commitment()));
@@ -50,9 +56,8 @@ class KeyDeriverTest {
         byte[] otherSalt = SALT.clone();
         otherSalt[0]++;
 
-        try (var passphrase = Passphrase.copyOf("correct horse battery");
-             var first = deriver.derive(passphrase, SALT, FEW_ITERATIONS);
-             var second = deriver.derive(passphrase, otherSalt, FEW_ITERATIONS)) {
+        try (var first = derive(SALT);
+             var second = derive(otherSalt)) {
 
             assertFalse(first.matchesCommitment(second.commitment()));
         }
@@ -60,8 +65,7 @@ class KeyDeriverTest {
 
     @Test
     void commitmentDoesNotRevealPayloadKey() {
-        try (var passphrase = Passphrase.copyOf("correct horse battery");
-             var keys = deriver.derive(passphrase, SALT, FEW_ITERATIONS)) {
+        try (var keys = derive(SALT)) {
 
             assertFalse(keys.matchesCommitment(keys.payloadKey()));
         }
@@ -69,12 +73,14 @@ class KeyDeriverTest {
 
     @Test
     void closingKeysOverwritesPayloadKey() {
-        try (var passphrase = Passphrase.copyOf("correct horse battery")) {
-            var keys = deriver.derive(passphrase, SALT, FEW_ITERATIONS);
+        var keys = derive(SALT);
 
-            keys.close();
+        keys.close();
 
-            assertArrayEquals(new byte[KeyDeriver.KEY_LENGTH_BYTES], keys.payloadKey());
-        }
+        assertArrayEquals(new byte[KeyDeriver.KEY_LENGTH_BYTES], keys.payloadKey());
+    }
+
+    private ContainerKeys derive(byte[] salt) {
+        return deriver.derive(passphrase, salt, FEW_ITERATIONS);
     }
 }

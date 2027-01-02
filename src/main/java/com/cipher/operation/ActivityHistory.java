@@ -39,7 +39,7 @@ public final class ActivityHistory {
      */
     public void clearFinished() {
         records.removeIf(entry -> entry.status().isTerminal());
-        listeners.forEach(Runnable::run);
+        notifyListeners();
     }
 
     /**
@@ -61,6 +61,10 @@ public final class ActivityHistory {
             records.removeLast();
         }
 
+        notifyListeners();
+    }
+
+    private void notifyListeners() {
         listeners.forEach(Runnable::run);
     }
 }

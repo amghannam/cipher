@@ -26,7 +26,7 @@ class DefaultDestinationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "  ", "\0"})
+    @ValueSource(strings = {"", "  ", "\0", "src"})
     void unusablePreferenceFallsBackToSourceDirectory(String preferred) {
         var destination = DefaultDestination.forSource(preferred, directory.resolve("source.txt"));
 

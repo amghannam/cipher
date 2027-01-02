@@ -1,14 +1,13 @@
 package com.cipher.application;
 
 import com.cipher.ui.AudioDevice;
-import com.cipher.ui.Dialogs;
 import com.cipher.ui.InterfaceContext;
 import com.cipher.ui.LoginController;
 import com.cipher.ui.Motion;
 import com.cipher.ui.ShellController;
 import com.cipher.ui.StartupPane;
+import com.cipher.ui.Theme;
 import java.nio.file.Path;
-import javafx.application.ColorScheme;
 import javafx.application.Platform;
 import javafx.event.Event;
 import javafx.fxml.FXMLLoader;
@@ -52,8 +51,7 @@ final class SessionNavigator {
     SessionNavigator(Stage stage, Path configurationDirectory) {
         this.stage = stage;
         this.configurationDirectory = configurationDirectory;
-        scene.getStylesheets().add(SessionNavigator.class.getResource(Dialogs.STYLE_SHEET).toExternalForm());
-        scene.getPreferences().setColorScheme(ColorScheme.DARK);
+        Theme.apply(scene, scene.getStylesheets());
         stage.setScene(scene);
     }
 

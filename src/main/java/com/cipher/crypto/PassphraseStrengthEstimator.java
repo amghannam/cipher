@@ -2,6 +2,8 @@ package com.cipher.crypto;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntPredicate;
+import java.util.stream.IntStream;
 
 /**
  * Estimates passphrase strength from the structure of the text.
@@ -107,17 +109,7 @@ public final class PassphraseStrengthEstimator {
         }
 
         private boolean hasSameText(Run other) {
-            if (length() != other.length()) {
-                return false;
-            }
-
-            for (int i = 0; i < length(); i++) {
-                if (text[start + i] != text[other.start + i]) {
-                    return false;
-                }
-            }
-
-            return true;
+            return length() == other.length() && allMatch(i -> text[start + i] == text[other.start + i]);
         }
 
         /**
@@ -148,17 +140,12 @@ public final class PassphraseStrengthEstimator {
         }
 
         private boolean equalsIgnoringCase(String word) {
-            if (word.length() != length()) {
-                return false;
-            }
+            return length() == word.length()
+                    && allMatch(i -> Character.toLowerCase(text[start + i]) == word.charAt(i));
+        }
 
-            for (int i = 0; i < length(); i++) {
-                if (Character.toLowerCase(text[start + i]) != word.charAt(i)) {
-                    return false;
-                }
-            }
-
-            return true;
+        private boolean allMatch(IntPredicate condition) {
+            return IntStream.range(0, length()).allMatch(condition);
         }
 
         private boolean hasIrregularCase() {

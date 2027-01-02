@@ -1,6 +1,8 @@
 package com.cipher.ui;
 
 import com.cipher.FxToolkit;
+import com.cipher.FxToolkitExtension;
+import com.cipher.SilentSettings;
 import com.cipher.access.LoginGuard;
 import com.cipher.config.LoginAttemptStore;
 import com.cipher.config.LoginAttempts;
@@ -15,13 +17,14 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.input.KeyEvent;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@ExtendWith(FxToolkitExtension.class)
 class LoginControllerTest {
 
     private static final List<SoundCue> DIGIT = List.of(SoundCue.DIGIT_ENTERED);
@@ -30,11 +33,6 @@ class LoginControllerTest {
 
     @TempDir
     private Path directory;
-
-    @BeforeAll
-    static void startToolkit() throws InterruptedException {
-        FxToolkit.start();
-    }
 
     @Test
     void everyDigitSoundsTheSame() throws Exception {
@@ -85,7 +83,7 @@ class LoginControllerTest {
 
     @Test
     void digitsAreSilentWhenSoundsAreTurnedOff() throws Exception {
-        Files.writeString(directory.resolve("settings.json"), "{\"sounds\": {\"enabled\": false}}");
+        SilentSettings.saveTo(directory);
 
         type("1");
 

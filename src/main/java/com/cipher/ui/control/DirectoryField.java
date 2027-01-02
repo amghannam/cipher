@@ -1,43 +1,37 @@
 package com.cipher.ui.control;
 
-import java.nio.file.Files;
-import java.nio.file.InvalidPathException;
+import com.cipher.service.PathText;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.function.Function;
 import javafx.beans.property.StringProperty;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
-import javafx.scene.control.Tooltip;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 
 /**
  * An input for an existing directory that can be typed or selected in a dialog.
  */
-public final class DirectoryField extends HBox {
+public final class DirectoryField extends InputField {
 
-    private final TextField input = new TextField();
+    private static final String SELECTION = "Select a folder";
+
+    private final TextField input;
     private Function<Optional<Path>, Optional<Path>> folderSelector = _ -> Optional.empty();
 
     /**
      * Creates an empty field.
      */
     public DirectoryField() {
-        var folder = new Region();
-        folder.getStyleClass().addAll("icon", "icon-folder");
-        var browse = new Button();
-        browse.setGraphic(folder);
-        browse.getStyleClass().add("icon-button");
-        browse.setTooltip(new Tooltip("Select a folder"));
-        browse.setAccessibleText("Select a folder");
-        browse.setOnAction(_ -> selectDirectory());
+        this(new TextField(), new Button());
+    }
 
+    private DirectoryField(TextField input, Button browse) {
+        super(input, browse);
+        this.input = input;
         input.getStyleClass().add("technical");
-        HBox.setHgrow(input, Priority.ALWAYS);
-        getChildren().addAll(input, browse);
-        getStyleClass().add("input-group");
+        showIcon(browse, new Icon("folder"), SELECTION);
+        browse.setAccessibleText(SELECTION);
+        browse.setOnAction(_ -> selectDirectory());
     }
 
     /**
@@ -55,13 +49,18 @@ public final class DirectoryField extends HBox {
      * @return the directory, or an empty result unless the text is the absolute path of an existing directory
      */
     public Optional<Path> directory() {
-        try {
-            return Optional.of(Path.of(input.getText().strip()))
-                    .filter(Path::isAbsolute)
-                    .filter(Files::isDirectory);
-        } catch (InvalidPathException _) {
-            return Optional.empty();
-        }
+        return PathText.existingDirectory(input.getText());
+    }
+
+    /**
+     * Explains why the field does not contain a destination yet.
+     *
+     * @return the reason, or an empty result if the directory can be used
+     */
+    public Optional<String> destinationBlocker() {
+        return directory().isPresent()
+                ? Optional.empty()
+                : Optional.of("Select an existing destination folder.");
     }
 
     /**
@@ -71,25 +70,6 @@ public final class DirectoryField extends HBox {
      */
     public StringProperty textProperty() {
         return input.textProperty();
-    }
-
-    /**
-     * Returns the hint shown while the field is empty.
-     *
-     * @return the prompt text
-     */
-    public String getPromptText() {
-        return input.getPromptText();
-    }
-
-    /**
-     * Sets the hint shown while the field is empty, which also serves as the accessible name.
-     *
-     * @param text the prompt text
-     */
-    public void setPromptText(String text) {
-        input.setPromptText(text);
-        input.setAccessibleText(text);
     }
 
     private void selectDirectory() {

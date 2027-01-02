@@ -50,14 +50,13 @@ public final class DecryptionService {
      */
     public DecryptionResult decrypt(DecryptionRequest request, OperationMonitor monitor) {
         try (var container = ContainerFile.open(engine, request.container())) {
-            monitor.enterPhase(OperationPhase.DERIVING_KEY);
             return restore(container, request, monitor);
         }
     }
 
     private static DecryptionResult restore(
             ContainerFile container, DecryptionRequest request, OperationMonitor monitor) {
-        var reader = container.unlock(request.passphrase());
+        var reader = container.unlock(request.passphrase(), monitor);
         var manifest = reader.manifest();
         try (var staging = StagingDirectory.create(request.destination())) {
             DiskSpace.require(request.destination(), manifest.totalSize());
@@ -93,11 +92,13 @@ public final class DecryptionService {
             ManifestEntry entry, Path output, Endpoint<InputStream> contents, ContentCopier copier)
             throws IOException {
         try (var stream = Files.newOutputStream(output, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
-            if (!copier.copy(contents, new Endpoint<>(stream, output), entry.size())) {
-                throw new ContainerFormatException(ContainerProblem.TRUNCATED);
-            }
+            copier.copyFromContainer(contents, new Endpoint<>(stream, output), entry.size());
         }
 
+        restoreTime(entry, output);
+    }
+
+    private static void restoreTime(ManifestEntry entry, Path output) throws IOException {
         Files.setLastModifiedTime(output, FileTime.fromMillis(entry.lastModifiedMillis()));
     }
 
@@ -107,7 +108,7 @@ public final class DecryptionService {
             if (!entry.isFile()) {
                 Path directory = resolve(entry, root);
                 try {
-                    Files.setLastModifiedTime(directory, FileTime.fromMillis(entry.lastModifiedMillis()));
+                    restoreTime(entry, directory);
                 } catch (IOException e) {
                     throw DiskSpace.explainWriteFailure(e, directory);
                 }
@@ -124,9 +125,7 @@ public final class DecryptionService {
     }
 
     private static String directoryNameFor(Path container) {
-        var filename = container.getFileName().toString();
-        int extensionStart = filename.lastIndexOf('.');
-        var name = extensionStart > 0 ? filename.substring(0, extensionStart) : filename;
+        var name = FilenameParts.of(container.getFileName().toString()).stem();
         return EntryPath.isSafeName(name) ? name : FALLBACK_DIRECTORY_NAME;
     }
 

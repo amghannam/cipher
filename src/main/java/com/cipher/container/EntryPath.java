@@ -42,7 +42,7 @@ public record EntryPath(List<String> names) {
             throw new IllegalArgumentException("The path contains an unsafe name");
         }
 
-        if (encodedLength(names) > MAXIMUM_LENGTH_BYTES) {
+        if (encode(names).length > MAXIMUM_LENGTH_BYTES) {
             throw new IllegalArgumentException("The path is too long");
         }
     }
@@ -122,7 +122,16 @@ public record EntryPath(List<String> names) {
      */
     @Override
     public String toString() {
-        return String.join(String.valueOf(SEPARATOR), names);
+        return join(names);
+    }
+
+    /**
+     * Returns this path as stored in a manifest.
+     *
+     * @return the encoded names and separators
+     */
+    byte[] encoded() {
+        return encode(names);
     }
 
     /**
@@ -139,8 +148,12 @@ public record EntryPath(List<String> names) {
                 .toString();
     }
 
-    private static int encodedLength(List<String> names) {
-        return String.join(String.valueOf(SEPARATOR), names).getBytes(StandardCharsets.UTF_8).length;
+    private static byte[] encode(List<String> names) {
+        return join(names).getBytes(StandardCharsets.UTF_8);
+    }
+
+    private static String join(List<String> names) {
+        return String.join(String.valueOf(SEPARATOR), names);
     }
 
     private static boolean isEncodable(String name) {

@@ -1,6 +1,5 @@
 package com.cipher.service;
 
-import com.cipher.exception.FileProblem;
 import com.cipher.exception.FileProcessingException;
 import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
@@ -57,10 +56,7 @@ final class StagingDirectory implements AutoCloseable {
      * @throws FileProcessingException if the destination does not exist or is not writable
      */
     static StagingDirectory create(Path destination) {
-        if (!Files.isDirectory(destination)) {
-            throw new FileProcessingException(FileProblem.NOT_FOUND, destination);
-        }
-
+        OutputDirectory.requireExisting(destination);
         try {
             return new StagingDirectory(destination);
         } catch (IOException e) {

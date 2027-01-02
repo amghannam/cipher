@@ -1,6 +1,7 @@
 package com.cipher.ui;
 
 import com.cipher.FxToolkit;
+import com.cipher.FxToolkitExtension;
 import java.lang.ref.WeakReference;
 import java.util.function.Consumer;
 import javafx.scene.Node;
@@ -9,24 +10,20 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+@ExtendWith(FxToolkitExtension.class)
 class MotionTest {
 
     private static final int COLLECTION_ATTEMPTS = 50;
 
     private Stage stage;
-
-    @BeforeAll
-    static void startToolkit() throws InterruptedException {
-        FxToolkit.start();
-    }
 
     @BeforeEach
     void showWindow() throws Exception {

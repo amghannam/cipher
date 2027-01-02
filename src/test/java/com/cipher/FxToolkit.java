@@ -9,6 +9,8 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
 import javafx.application.Platform;
 import javafx.beans.value.ObservableValue;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 
 /**
  * Runs user interface tests on JavaFX's headless platform, which the build selects, so they need no display.
@@ -56,6 +58,19 @@ public final class FxToolkit {
             action.run();
             return null;
         });
+    }
+
+    /**
+     * Applies the styles and layout of a view as if a window showed it. Must run on the JavaFX thread.
+     */
+    public static <T extends Parent> T layOut(T view) {
+        if (view.getScene() == null) {
+            new Scene(view);
+        }
+
+        view.applyCss();
+        view.layout();
+        return view;
     }
 
     /**

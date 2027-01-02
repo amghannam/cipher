@@ -1,5 +1,7 @@
 package com.cipher.ui;
 
+import com.cipher.container.EncryptionSuite;
+import com.cipher.container.KeyDerivationAlgorithm;
 import com.cipher.operation.OperationTask;
 import com.cipher.operation.OperationType;
 import com.cipher.service.ContainerName;
@@ -8,14 +10,13 @@ import com.cipher.service.EncryptionRequest;
 import com.cipher.service.EncryptionResult;
 import com.cipher.service.EncryptionService;
 import com.cipher.ui.control.DirectoryField;
+import com.cipher.ui.control.Fact;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 
 /**
@@ -27,6 +28,7 @@ public final class EncryptController {
     private final EncryptionService service;
     private SuggestedText suggestedName;
     private SuggestedText suggestedDirectory;
+    private OperationForm form;
 
     @FXML
     private EncryptionQueueController queueController;
@@ -39,9 +41,11 @@ public final class EncryptController {
     @FXML
     private DirectoryField directoryField;
     @FXML
-    private Button encryptButton;
+    private Fact encryption;
     @FXML
-    private Label hint;
+    private Fact keyDerivation;
+    @FXML
+    private OperationActions actions;
     @FXML
     private OperationPane operationPane;
 
@@ -60,17 +64,16 @@ public final class EncryptController {
     private void initialize() {
         suggestedName = new SuggestedText(nameField.textProperty());
         suggestedDirectory = new SuggestedText(directoryField.textProperty());
+        form = new OperationForm(
+                context.operations(), new OperationForm.View(options, actions, operationPane), this::blocker);
         queueController.setOnChanged(this::followQueue);
-        passphraseController.setOnChanged(this::refresh);
-        passphraseController.setOnSubmit(encryptButton::fire);
-        nameField.textProperty().subscribe(() -> refresh());
-        directoryField.textProperty().subscribe(() -> refresh());
+        passphraseController.setOnChanged(form::refresh);
+        passphraseController.setOnSubmit(actions::start);
+        nameField.textProperty().subscribe(() -> form.refresh());
+        directoryField.textProperty().subscribe(() -> form.refresh());
         directoryField.setFolderSelector(context.dialogs()::selectFolder);
-        operationPane.setOnCancel(context.operations()::cancel);
-        context.operations().activeProperty().subscribe(active -> {
-            options.setDisable(active != null);
-            refresh();
-        });
+        encryption.setValue(EncryptionSuite.AES_256_GCM_HKDF_STREAMING.displayName());
+        keyDerivation.setValue(KeyDerivationAlgorithm.PBKDF2_HMAC_SHA256.displayName());
     }
 
     @FXML
@@ -101,12 +104,8 @@ public final class EncryptController {
     }
 
     private void start(EncryptionRequest request) {
-        operationPane.begin();
-        context.operations().start(new OperationTask<>(OperationType.ENCRYPTION, monitor -> {
-            try (var _ = request.passphrase()) {
-                return service.encrypt(request, monitor);
-            }
-        }), new PaneObserver<>(operationPane, this::showResult));
+        var task = new OperationTask<>(OperationType.ENCRYPTION, monitor -> service.encrypt(request, monitor));
+        form.start(task, request.passphrase(), new PaneObserver<>(operationPane, this::showResult));
     }
 
     private void showResult(EncryptionResult result) {
@@ -115,52 +114,38 @@ public final class EncryptController {
                 : " " + DisplayFormat.count(result.skippedLinks(), "link") + " left out.";
         operationPane.showSuccess(
                 "Container created",
-                DisplayFormat.count(result.itemCount(), "item") + ", " + DisplayFormat.bytes(result.processedBytes())
-                        + " secured in " + result.container().getFileName() + "." + skipped
+                DisplayFormat.totals(result) + " secured in " + result.container().getFileName() + "." + skipped
                         + "\nYour original files are unchanged.",
                 result.container().getParent());
         passphraseController.clear();
         queueController.clear();
     }
 
-    private void refresh() {
-        Optional<String> blocker = blocker();
-        encryptButton.setDisable(blocker.isPresent());
-        hint.setText(blocker.orElse("Ready. There is no way to recover a lost passphrase."));
-    }
-
     private Optional<String> blocker() {
-        if (context.operations().isBusy()) {
-            return Optional.of("Another operation is running.");
-        }
-
-        return queueController.blocker().or(passphraseController::blocker).or(this::outputBlocker);
+        return queueController.blocker()
+                .or(passphraseController::blocker)
+                .or(this::nameBlocker)
+                .or(directoryField::destinationBlocker);
     }
 
-    private Optional<String> outputBlocker() {
-        if (!ContainerName.isValid(nameField.getText())) {
-            return Optional.of("Enter a valid container name.");
-        }
-
-        return directoryField.directory().isPresent()
+    private Optional<String> nameBlocker() {
+        return ContainerName.isValid(nameField.getText())
                 ? Optional.empty()
-                : Optional.of("Select an existing destination folder.");
+                : Optional.of("Enter a valid container name.");
     }
 
     private void followQueue() {
         suggestOutput();
-        refresh();
+        form.refresh();
     }
 
     private void suggestOutput() {
         List<Path> paths = queueController.paths();
         suggestedName.suggest(ContainerName.suggestFor(paths));
-        suggestedDirectory.suggest(paths.isEmpty() ? "" : suggestDirectory(paths.getFirst()));
+        suggestedDirectory.suggest(paths.stream().findFirst().flatMap(this::defaultDestination));
     }
 
-    private String suggestDirectory(Path firstItem) {
-        return DefaultDestination.forSource(context.settings().current().encryptionDirectory(), firstItem)
-                .map(Path::toString)
-                .orElse("");
+    private Optional<Path> defaultDestination(Path firstItem) {
+        return DefaultDestination.forSource(context.settings().current().encryptionDirectory(), firstItem);
     }
 }

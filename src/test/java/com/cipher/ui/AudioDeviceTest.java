@@ -1,6 +1,5 @@
 package com.cipher.ui;
 
-import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 import javax.sound.sampled.LineUnavailableException;
@@ -38,11 +37,9 @@ class AudioDeviceTest {
     }
 
     private SourceDataLine recordingLine() {
-        return (SourceDataLine) Proxy.newProxyInstance(
-                AudioDeviceTest.class.getClassLoader(), new Class<?>[]{SourceDataLine.class},
-                (_, method, arguments) -> {
-                    calls.add(method.getName());
-                    return method.getName().equals("write") ? arguments[2] : null;
-                });
+        return FakeLine.handledBy((_, method, arguments) -> {
+            calls.add(method.getName());
+            return method.getName().equals("write") ? arguments[2] : null;
+        });
     }
 }

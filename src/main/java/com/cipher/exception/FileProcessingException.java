@@ -22,9 +22,7 @@ public final class FileProcessingException extends CipherException {
      * @param path    the affected file or folder
      */
     public FileProcessingException(FileProblem problem, Path path) {
-        super(Objects.requireNonNull(problem).description());
-        this.problem = problem;
-        this.path = Objects.requireNonNull(path);
+        this(problem, path, null);
     }
 
     /**
@@ -42,7 +40,7 @@ public final class FileProcessingException extends CipherException {
      *
      * @param problem the filesystem problem
      * @param path    the affected file or folder
-     * @param failure the failure reported by the filesystem
+     * @param failure the failure reported by the filesystem, or {@code null} if there is none
      */
     public FileProcessingException(FileProblem problem, Path path, IOException failure) {
         super(Objects.requireNonNull(problem).description(), failure);

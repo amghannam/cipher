@@ -1,5 +1,6 @@
 package com.cipher.ui;
 
+import com.cipher.ui.control.EmblemPart;
 import java.util.List;
 import java.util.function.Function;
 import java.util.stream.IntStream;
@@ -66,7 +67,7 @@ public final class StartupPane extends BorderPane {
     @FXML
     private SVGPath outline;
     @FXML
-    private Node key;
+    private SVGPath key;
     @FXML
     private Node title;
     @FXML
@@ -85,6 +86,9 @@ public final class StartupPane extends BorderPane {
     public StartupPane(SoundPlayer sounds) {
         soundtrack = sounds.prepare(SoundCue.STARTUP);
         ViewLoader.loadInto(this, "/fxml/startup.fxml");
+        ApplicationInfo.NAME.chars().mapToObj(Character::toString).forEach(this::addLetter);
+        ring.setContent(EmblemPart.RING.outline());
+        key.setContent(EmblemPart.KEY.outline());
         outline.getStrokeDashArray().setAll(OUTLINE_LENGTH);
         outline.setStrokeDashOffset(OUTLINE_LENGTH);
         mark.setScaleX(MARK_SCALE);
@@ -176,6 +180,13 @@ public final class StartupPane extends BorderPane {
     /**
      * Cycles through symbols until the letter is revealed. Each letter takes a little longer than the previous one.
      */
+    private void addLetter(String text) {
+        var letter = new Label(text);
+        letter.getStyleClass().add("wordmark");
+        letter.setOpacity(0);
+        wordmark.getChildren().add(letter);
+    }
+
     private static Stream<KeyFrame> decode(Label letter, int index) {
         double revealed = FIRST_LETTER_MILLIS + index * LETTER_INTERVAL_MILLIS;
         int symbolCount = (int) ((revealed - DECODING_START_MILLIS) / SYMBOL_MILLIS);

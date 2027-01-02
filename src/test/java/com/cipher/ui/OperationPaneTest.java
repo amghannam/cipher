@@ -1,28 +1,25 @@
 package com.cipher.ui;
 
 import com.cipher.FxToolkit;
+import com.cipher.FxToolkitExtension;
 import java.nio.file.Path;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@ExtendWith(FxToolkitExtension.class)
 class OperationPaneTest {
 
     @TempDir
     private Path directory;
-
-    @BeforeAll
-    static void startToolkit() throws InterruptedException {
-        FxToolkit.start();
-    }
 
     @Test
     void openingDeletedFolderExplainsWhatHappened() throws Exception {

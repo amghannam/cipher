@@ -10,6 +10,7 @@ import com.cipher.operation.ProgressSnapshot;
 import java.util.function.Consumer;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.beans.value.ObservableValue;
 
 /**
  * Makes the state of the active operation observable for the whole interface.
@@ -47,6 +48,15 @@ public final class OperationCenter {
      */
     public ReadOnlyObjectProperty<ActiveOperation> activeProperty() {
         return active.getReadOnlyProperty();
+    }
+
+    /**
+     * Returns the property that tells whether an operation is running.
+     *
+     * @return the property, for input that must not change in the meantime
+     */
+    public ObservableValue<Boolean> busyProperty() {
+        return active.isNotNull();
     }
 
     /**

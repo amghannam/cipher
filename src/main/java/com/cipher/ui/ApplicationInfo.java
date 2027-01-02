@@ -11,6 +11,26 @@ import java.util.Properties;
  */
 public record ApplicationInfo(String version) {
 
+    /**
+     * The name of the application.
+     */
+    public static final String NAME = "CIPHER";
+
+    /**
+     * The name as the logo shows it.
+     */
+    public static final String WORDMARK = String.join(" ", NAME.split(""));
+
+    /**
+     * What the application is, as shown below the logo.
+     */
+    public static final String PURPOSE = "PERSONAL DATA PROTECTION SYSTEM";
+
+    /**
+     * What the application promises.
+     */
+    public static final String TAGLINE = "Your data. Your control.";
+
     private static final String RESOURCE = "/application.properties";
 
     /**

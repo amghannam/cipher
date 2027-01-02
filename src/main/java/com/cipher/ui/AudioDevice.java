@@ -60,11 +60,12 @@ public final class AudioDevice {
     }
 
     private void open() {
+        var silence = new byte[SILENT_FRAMES * FORMAT.getFrameSize()];
         try {
             line = source.get();
             line.open(FORMAT);
             line.start(); // The output only becomes ready when something is played.
-            line.write(new byte[SILENT_FRAMES * FORMAT.getFrameSize()], 0, SILENT_FRAMES * FORMAT.getFrameSize());
+            line.write(silence, 0, silence.length);
             line.drain();
             line.stop();
         } catch (LineUnavailableException | IllegalArgumentException e) {

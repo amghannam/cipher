@@ -2,7 +2,6 @@ package com.cipher.container;
 
 import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.ContainerProblem;
-import java.util.Arrays;
 
 /**
  * The payload encryption constructions that a container can declare.
@@ -50,9 +49,7 @@ public enum EncryptionSuite {
      * @throws ContainerFormatException if the identifier is unknown
      */
     static EncryptionSuite fromIdentifier(int identifier) {
-        return Arrays.stream(values())
-                .filter(suite -> suite.identifier == identifier)
-                .findFirst()
-                .orElseThrow(() -> new ContainerFormatException(ContainerProblem.UNSUPPORTED_ALGORITHM));
+        return FormatIdentifiers.find(
+                values(), EncryptionSuite::identifier, identifier, ContainerProblem.UNSUPPORTED_ALGORITHM);
     }
 }
