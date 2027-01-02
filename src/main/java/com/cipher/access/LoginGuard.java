@@ -1,4 +1,4 @@
-package com.cipher.ui;
+package com.cipher.access;
 
 import com.cipher.config.LoginAttemptStore;
 import com.cipher.config.LoginAttempts;
@@ -36,7 +36,7 @@ public final class LoginGuard {
      *
      * @return the remaining time, or zero if signing in is possible
      */
-    Duration remainingLockout() {
+    public Duration remainingLockout() {
         Duration remaining = recordedLockout();
         if (remaining.compareTo(LOCKOUT) > 0) {
             return LOCKOUT;
@@ -49,7 +49,7 @@ public final class LoginGuard {
      * Shortens a lockout that became longer than its full length because the system clock was set back. Without this
      * correction, the remaining time would not decrease until the clock has caught up.
      */
-    void limitLockout() {
+    public void limitLockout() {
         if (recordedLockout().compareTo(LOCKOUT) > 0) {
             lock();
         }
@@ -60,7 +60,7 @@ public final class LoginGuard {
      *
      * @return the number of attempts left, which is 0 if a lockout started
      */
-    int recordFailure() {
+    public int recordFailure() {
         int failures = Math.max(0, store.load().failures()) + 1;
         if (failures >= MAXIMUM_FAILURES) {
             lock();
@@ -75,7 +75,7 @@ public final class LoginGuard {
     /**
      * Forgets earlier failures after the correct access code was entered.
      */
-    void recordSuccess() {
+    public void recordSuccess() {
         if (!store.load().equals(LoginAttempts.NONE)) {
             store.save(LoginAttempts.NONE);
         }

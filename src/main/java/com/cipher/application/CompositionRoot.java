@@ -1,5 +1,6 @@
 package com.cipher.application;
 
+import com.cipher.access.LoginGuard;
 import com.cipher.config.LoginAttemptStore;
 import com.cipher.config.SettingsStore;
 import com.cipher.container.ContainerEngine;
@@ -21,7 +22,6 @@ import com.cipher.ui.EncryptionQueueController;
 import com.cipher.ui.InspectController;
 import com.cipher.ui.InterfaceContext;
 import com.cipher.ui.LoginController;
-import com.cipher.ui.LoginGuard;
 import com.cipher.ui.NewPassphraseController;
 import com.cipher.ui.OperationCenter;
 import com.cipher.ui.PassphraseClipboard;

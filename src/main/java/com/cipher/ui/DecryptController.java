@@ -6,6 +6,7 @@ import com.cipher.service.ContainerInspection;
 import com.cipher.service.DecryptionRequest;
 import com.cipher.service.DecryptionResult;
 import com.cipher.service.DecryptionService;
+import com.cipher.service.DefaultDestination;
 import com.cipher.ui.control.DirectoryField;
 import com.cipher.ui.control.PassphraseField;
 import java.nio.file.Path;
@@ -141,10 +142,9 @@ public final class DecryptController {
             return;
         }
 
-        String directory = SettingsModel.existingDirectory(context.settings().current().decryptionDirectory())
-                .or(() -> Optional.ofNullable(inspection.file().toAbsolutePath().getParent()))
+        suggestedDirectory.suggest(DefaultDestination
+                .forSource(context.settings().current().decryptionDirectory(), inspection.file())
                 .map(Path::toString)
-                .orElse("");
-        suggestedDirectory.suggest(directory);
+                .orElse(""));
     }
 }

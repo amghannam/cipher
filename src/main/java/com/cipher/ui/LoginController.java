@@ -1,5 +1,7 @@
 package com.cipher.ui;
 
+import com.cipher.access.AccessCode;
+import com.cipher.access.LoginGuard;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
 import javafx.animation.Animation;
@@ -163,11 +165,18 @@ public final class LoginController {
     }
 
     private boolean isEditable() {
-        return !entry.isAccepted() && !isLockedOut();
+        return !isSignedIn() && !isLockedOut();
+    }
+
+    /**
+     * Returns whether the access code was entered. Only the correct one stays complete, because others are cleared.
+     */
+    private boolean isSignedIn() {
+        return entry.isComplete();
     }
 
     private void enter(int digit) {
-        if (entry.isAccepted()) {
+        if (isSignedIn()) {
             return;
         }
 
@@ -179,12 +188,12 @@ public final class LoginController {
         entry.append(digit);
         showInstruction();
         showDigits();
-        if (entry.isAccepted()) {
-            grantAccess();
-        } else if (entry.isComplete()) {
-            denyAccess();
-        } else {
+        if (!entry.isComplete()) {
             sounds.play(SoundCue.DIGIT_ENTERED);
+        } else if (AccessCode.matches(entry.digits())) {
+            grantAccess();
+        } else {
+            denyAccess();
         }
     }
 

@@ -1,6 +1,7 @@
 package com.cipher.ui;
 
 import com.cipher.FxToolkit;
+import com.cipher.access.LoginGuard;
 import com.cipher.config.LoginAttemptStore;
 import com.cipher.config.LoginAttempts;
 import com.cipher.config.SettingsStore;

@@ -8,8 +8,10 @@ through constructors in one place. There is no dependency injection framework.
 ```mermaid
 flowchart TD
     application --> ui
+    ui --> access
     ui --> service
     ui --> config
+    access --> config
     service --> operation
     service --> container
     container --> crypto
@@ -23,6 +25,7 @@ The diagram shows the main direction of dependencies. No package depends on one 
 | `application` | Startup, shutdown, sessions, and construction of all components in `CompositionRoot`      |
 | `ui`          | Views, controllers, presentation state, animations, and sounds                            |
 | `ui.control`  | Reusable controls, such as the passphrase field and drop zone                             |
+| `access`      | The access code and the lockout after repeated failures                                   |
 | `service`     | Use cases: encrypt, decrypt, inspect, and verify, including access to file contents       |
 | `operation`   | Background execution, progress, cancellation, and activity history, independent of JavaFX |
 | `container`   | The `.cph` format on top of streams, without access to the filesystem                     |
@@ -33,7 +36,8 @@ The diagram shows the main direction of dependencies. No package depends on one 
 Responsibilities within `ui` are divided as follows:
 
 - Each controller handles the input and output of one view. `MeasuredQueue` measures queued items, `SuggestedText` fills
-  inputs without overwriting what the user entered, and `ContainerName` in `service` holds the naming rules.
+  inputs without overwriting what the user entered, and `ContainerName` and `DefaultDestination` in
+  `service` hold the rules for names and default folders.
 - `NewPassphraseController` handles the passphrase for a new container, whether entered or generated.
   `PassphraseClipboard` copies generated ones, and removes them from the system clipboard again.
 - The file browser consists of `FileBrowserPane` for navigation and selection, `FolderTable` for the contents,
@@ -52,9 +56,9 @@ Responsibilities within `ui` are divided as follows:
 
 1. `SessionNavigator` creates a new `CompositionRoot` and shows the login screen. When the application starts,
    `StartupPane` plays first, unless the user has turned it off or the system asks for reduced motion.
-2. `LoginController` checks the access code. `LoginGuard` counts failures and locks the keypad for 30 minutes after the
-   third one. Shortcuts of the main window are not registered before access is granted, and a container passed on the
-   command line waits until then.
+2. `LoginController` collects the digits, and `AccessCode` checks them. `LoginGuard` counts failures and locks
+   the keypad for 30 minutes after the third one. Shortcuts of the main window are not registered before access is
+   granted, and a container passed on the command line waits until then.
 3. Signing out removes a copied passphrase from the clipboard, closes the components, and starts again at step 1. It
    is disabled while an operation is running.
 

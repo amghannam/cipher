@@ -9,45 +9,43 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AccessCodeEntryTest {
 
-    private static final int COMBINATIONS = 10_000;
-
     private final AccessCodeEntry entry = new AccessCodeEntry();
 
     @Test
-    void onlyOneCombinationIsAccepted() {
-        for (int combination = 0; combination < COMBINATIONS; combination++) {
-            var digits = String.format("%04d", combination);
+    void fourDigitsCompleteEntry() {
+        enter("123");
+        assertFalse(entry.isComplete());
 
-            entry.clear();
-            enter(digits);
+        enter("4");
 
-            assertEquals(digits.equals("0451"), entry.isAccepted(), digits);
-        }
+        assertTrue(entry.isComplete());
+        assertEquals("1234", entry.digits());
     }
 
     @Test
-    void incompleteEntryIsNotAccepted() {
-        enter("045");
+    void clearedEntryIsEmpty() {
+        enter("12");
 
-        assertFalse(entry.isComplete());
-        assertFalse(entry.isAccepted());
+        entry.clear();
+
+        assertEquals(0, entry.length());
     }
 
     @Test
     void digitsBeyondCompleteEntryAreIgnored() {
-        enter("04519");
+        enter("12345");
 
-        assertTrue(entry.isAccepted());
+        assertEquals("1234", entry.digits());
     }
 
     @Test
     void lastDigitCanBeCorrected() {
         entry.removeLast();
-        enter("0452");
+        enter("1235");
         entry.removeLast();
-        enter("1");
+        enter("4");
 
-        assertTrue(entry.isAccepted());
+        assertEquals("1234", entry.digits());
     }
 
     private void enter(String digits) {

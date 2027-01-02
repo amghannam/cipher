@@ -1,4 +1,4 @@
-package com.cipher.ui;
+package com.cipher.access;
 
 import com.cipher.config.LoginAttemptStore;
 import java.nio.file.Files;

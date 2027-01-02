@@ -3,6 +3,7 @@ package com.cipher.ui;
 import com.cipher.operation.OperationTask;
 import com.cipher.operation.OperationType;
 import com.cipher.service.ContainerName;
+import com.cipher.service.DefaultDestination;
 import com.cipher.service.EncryptionRequest;
 import com.cipher.service.EncryptionResult;
 import com.cipher.service.EncryptionService;
@@ -158,8 +159,7 @@ public final class EncryptController {
     }
 
     private String suggestDirectory(Path firstItem) {
-        return SettingsModel.existingDirectory(context.settings().current().encryptionDirectory())
-                .or(() -> Optional.ofNullable(firstItem.getParent()))
+        return DefaultDestination.forSource(context.settings().current().encryptionDirectory(), firstItem)
                 .map(Path::toString)
                 .orElse("");
     }

@@ -1,14 +1,11 @@
 package com.cipher.ui;
 
+import com.cipher.access.AccessCode;
+
 /**
- * The digits entered on the login keypad.
- *
- * <p>The access code is fixed and part of the application, so it only keeps the interface closed. Containers are
- * protected by their passphrases alone.
+ * The digits entered on the login keypad, which has room for as many as the access code contains.
  */
 final class AccessCodeEntry {
-
-    private static final String ACCESS_CODE = "0451";
 
     private final StringBuilder digits = new StringBuilder();
 
@@ -52,15 +49,15 @@ final class AccessCodeEntry {
      * @return {@code true} if the entry is as long as the access code
      */
     boolean isComplete() {
-        return digits.length() == ACCESS_CODE.length();
+        return digits.length() == AccessCode.LENGTH;
     }
 
     /**
-     * Returns whether the entry is the access code.
+     * Returns the entered digits.
      *
-     * @return {@code true} if access is granted
+     * @return the digits in the order in which they were entered
      */
-    boolean isAccepted() {
-        return ACCESS_CODE.contentEquals(digits);
+    String digits() {
+        return digits.toString();
     }
 }
