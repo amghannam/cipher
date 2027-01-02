@@ -94,7 +94,7 @@ public final class DecryptController {
                 "Files restored",
                 DisplayFormat.totals(result) + " authenticated and restored to the folder "
                         + result.directory().getFileName() + ".",
-                result.directory());
+                new ResultLocation(result.directory(), result.onlyItem()));
         passphraseField.clear();
     }
 

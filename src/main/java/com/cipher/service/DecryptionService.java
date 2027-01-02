@@ -18,6 +18,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.FileTime;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Restores the contents of containers.
@@ -68,7 +69,8 @@ public final class DecryptionService {
             monitor.enterPhase(OperationPhase.FINALIZING);
             restoreDirectoryTimes(manifest, staging.location());
             Path directory = staging.commit(directoryNameFor(request.container()));
-            return new DecryptionResult(directory, manifest.entries().size(), manifest.totalSize());
+            return new DecryptionResult(
+                    directory, onlyItem(manifest, directory), manifest.entries().size(), manifest.totalSize());
         }
     }
 
@@ -114,6 +116,12 @@ public final class DecryptionService {
                 }
             }
         }
+    }
+
+    private static Optional<Path> onlyItem(Manifest manifest, Path root) {
+        List<ManifestEntry> topLevel =
+                manifest.entries().stream().filter(entry -> entry.path().parent().isEmpty()).toList();
+        return topLevel.size() == 1 ? Optional.of(resolve(topLevel.getFirst(), root)) : Optional.empty();
     }
 
     private static Path resolve(ManifestEntry entry, Path root) {

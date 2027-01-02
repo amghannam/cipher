@@ -116,7 +116,7 @@ public final class EncryptController {
                 "Container created",
                 DisplayFormat.totals(result) + " secured in " + result.container().getFileName() + "." + skipped
                         + "\nYour original files are unchanged.",
-                result.container().getParent());
+                new ResultLocation(result.container().getParent(), Optional.of(result.container())));
         passphraseController.clear();
         queueController.clear();
     }

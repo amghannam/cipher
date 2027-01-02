@@ -6,7 +6,6 @@ import com.cipher.operation.ProgressSnapshot;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
 import com.cipher.ui.control.Visibility;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.OptionalDouble;
 import javafx.fxml.FXML;
@@ -37,7 +36,7 @@ public final class OperationPane extends VBox {
     private Button openButton;
     @FXML
     private Button dismissButton;
-    private Path resultDirectory;
+    private ResultLocation result;
 
     /**
      * Creates a hidden pane.
@@ -46,7 +45,7 @@ public final class OperationPane extends VBox {
         ViewLoader.loadInto(this, "/fxml/operation-pane.fxml");
         Visibility.collapseWhenHidden(this, percentage, progressBar, cancelButton, openButton, dismissButton);
         setMinHeight(USE_PREF_SIZE); // Keeps a crowded window from squeezing out the progress bar.
-        openButton.setOnAction(_ -> DesktopFolders.open(resultDirectory, this::showFailure));
+        openButton.setOnAction(_ -> DesktopFolders.open(result, this::showFailure));
         dismissButton.setOnAction(_ -> hide());
         setVisible(false);
     }
@@ -99,11 +98,11 @@ public final class OperationPane extends VBox {
      *
      * @param summary     what was achieved
      * @param explanation further details
-     * @param directory   the directory to offer for opening
+     * @param location    the result to offer for opening
      */
-    public void showSuccess(String summary, String explanation, Path directory) {
+    public void showSuccess(String summary, String explanation, ResultLocation location) {
         showOutcome(Tone.SUCCESS, summary, explanation);
-        resultDirectory = directory;
+        result = location;
         openButton.setVisible(true);
     }
 

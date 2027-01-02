@@ -59,6 +59,7 @@ while an operation is running.
 2. Enter a passphrase of at least 12 characters twice. Several unrelated words work well. Alternatively, select
    **Generate** to get six random words, save them, and confirm that you did.
 3. Check the container name and destination, then select **Initiate Encryption**.
+4. Select **Open Folder** to see the new container highlighted in the file manager.
 
 CIPHER stops displaying a generated passphrase when the container has been created, and when you edit it, reset the
 screen, or sign out. It cannot be displayed again. Use **Copy** to paste it into a password manager. The clipboard is
@@ -73,8 +74,9 @@ own **Clear** button.
 1. Drop a `.cph` file onto the **Decrypt** screen.
 2. Enter its passphrase, check the destination, then select **Initiate Decryption**.
 
-The files appear in a new folder named after the container once all of them have been authenticated. **Reset** empties
-all fields and deselects the container, here and on the **Inspect** screen.
+The files appear in a new folder named after the container once all of them have been authenticated. **Open Folder**
+shows them in the file manager, and highlights the item if there is only one. **Reset** empties all fields and deselects
+the container, here and on the **Inspect** screen.
 
 ### Inspect
 

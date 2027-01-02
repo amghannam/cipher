@@ -74,6 +74,20 @@ class RoundTripIntegrationTest {
     }
 
     @Test
+    void onlyItemIsNamedUnlessThereAreSeveral() throws IOException {
+        Path file = fixture.writeSource("docs/a.txt", "a");
+        Path other = fixture.writeSource("b.txt", "b");
+
+        fixture.encrypt(file.getParent());
+        var single = fixture.decrypt();
+        fixture.encrypt(true, ServiceFixture.monitor(), file, other);
+        var several = fixture.decrypt();
+
+        assertEquals(Optional.of(single.directory().resolve("docs")), single.onlyItem());
+        assertEquals(Optional.empty(), several.onlyItem());
+    }
+
+    @Test
     void modificationTimesAreRestored() throws IOException {
         var time = FileTime.fromMillis(1_500_000_000_000L);
         Path file = fixture.writeSource("docs/a.txt", "a");

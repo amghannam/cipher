@@ -3,6 +3,7 @@ package com.cipher.ui;
 import com.cipher.FxToolkit;
 import com.cipher.FxToolkitExtension;
 import java.nio.file.Path;
+import java.util.Optional;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -27,7 +28,7 @@ class OperationPaneTest {
         var pane = FxToolkit.call(OperationPane::new);
         FxToolkit.run(() -> {
             new Scene(pane);
-            pane.showSuccess("Files restored", "1 item", deleted);
+            pane.showSuccess("Files restored", "1 item", new ResultLocation(deleted, Optional.empty()));
             ((Button) pane.lookup("#openButton")).fire();
         });
 
