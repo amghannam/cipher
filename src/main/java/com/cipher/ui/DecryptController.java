@@ -67,7 +67,7 @@ public final class DecryptController {
         form = new OperationForm(
                 context.operations(), new OperationForm.View(options, actions, operationPane), this::blocker);
         input.connect(form, actions);
-        contentsController.connect(input, form::refresh, operationPane::showFailure);
+        contentsController.connect(input, form::refresh, operationPane);
         selectionController.inspectionProperty().subscribe(inspection -> {
             suggestDirectory(inspection);
             form.refresh();

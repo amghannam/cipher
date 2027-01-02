@@ -14,7 +14,6 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
 import javafx.scene.Node;
-import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
@@ -129,38 +128,9 @@ public final class EntryTable<E extends TableEntry> extends TableView<E> {
     private TableColumn<E, E> createColumn(
             String title, Function<E, String> text, Comparator<? super E> order) {
         var column = new TableColumn<E, E>(title);
-        TableColumns.show(column, Function.identity());
-        column.setCellFactory(_ -> new TextCell<>(text));
-        column.setComparator(order::compare);
+        TableColumns.show(column, text, order);
         column.setPrefWidth(DETAIL_WIDTH);
         return column;
-    }
-
-    /**
-     * Shows one detail of an entry.
-     */
-    private static class TextCell<E extends TableEntry> extends TableCell<E, E> {
-
-        private final Function<E, String> text;
-
-        TextCell(Function<E, String> text) {
-            this.text = text;
-        }
-
-        @Override
-        protected void updateItem(E entry, boolean empty) {
-            super.updateItem(entry, empty);
-            boolean present = !empty && entry != null;
-            setText(present ? text.apply(entry) : null);
-            setGraphic(present ? graphicFor(entry) : null);
-        }
-
-        /**
-         * Returns what precedes the text, which is nothing by default.
-         */
-        Node graphicFor(E entry) {
-            return null;
-        }
     }
 
     /**

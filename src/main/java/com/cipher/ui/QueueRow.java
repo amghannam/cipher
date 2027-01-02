@@ -4,12 +4,20 @@ import com.cipher.operation.CancellationToken;
 import com.cipher.operation.FailureDescription;
 import com.cipher.service.QueueItem;
 import com.cipher.service.SourceTree;
+import java.util.Comparator;
 import java.util.Optional;
 
 /**
  * A queued item together with the result of measuring it in the background.
  */
 final class QueueRow {
+
+    static final Comparator<QueueRow> BY_NAME =
+            Comparator.comparing(row -> row.item().name(), String.CASE_INSENSITIVE_ORDER);
+    static final Comparator<QueueRow> BY_FILES =
+            Comparator.comparing(row -> row.totals().map(Totals::files).orElse(-1));
+    static final Comparator<QueueRow> BY_SIZE =
+            Comparator.comparing(row -> row.totals().map(Totals::bytes).orElse(-1L));
 
     private final QueueItem item;
     private final CancellationToken measurement = new CancellationToken();

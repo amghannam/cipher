@@ -4,6 +4,13 @@ import com.cipher.FxToolkit;
 import com.cipher.FxToolkitExtension;
 import com.cipher.SilentSettings;
 import com.cipher.config.SettingsStore;
+import com.cipher.container.EntryPath;
+import com.cipher.container.EntryType;
+import com.cipher.container.Manifest;
+import com.cipher.container.ManifestEntry;
+import com.cipher.operation.OperationTask;
+import com.cipher.operation.OperationType;
+import com.cipher.service.VerificationResult;
 import com.cipher.ui.AudioDevice;
 import com.cipher.ui.ContainerSelectionController;
 import com.cipher.ui.EncryptionQueueController;
@@ -11,8 +18,10 @@ import com.cipher.ui.LoginController;
 import com.cipher.ui.ShellController;
 import com.cipher.ui.control.DirectoryField;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javafx.beans.binding.Bindings;
@@ -26,6 +35,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.input.Clipboard;
@@ -50,6 +61,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(FxToolkitExtension.class)
 class UserInterfaceIntegrationTest {
 
+    private static final double TABLE_HEIGHT = 600;
     private static final String PASSPHRASE = "copper lantern orbit";
     private static final String SAMPLE_PASSPHRASE = "compatibility sample";
 
@@ -249,6 +261,87 @@ class UserInterfaceIntegrationTest {
     }
 
     @Test
+    void queueKeepsOrderBySize() throws Exception {
+        FXMLLoader view = load("/fxml/encrypt.fxml");
+        var queue = queueOf(view);
+        TableView<?> table = FxToolkit.call(() -> (TableView<?>) find(view, ".table-view"));
+        FxToolkit.run(() -> {
+            sortByColumn(table, 2);
+            queue.add(List.of(writeSized("large", 10_000_000), writeSized("medium", 2_000), writeSized("small", 300)));
+        });
+        awaitHint(view, "Enter a passphrase");
+        assertEquals(List.of("300 bytes", "2.0 KB", "9.5 MB"), FxToolkit.call(() -> texts(table, 2)));
+
+        FxToolkit.run(() -> queue.add(List.of(writeSized("other", 1_000_000))));
+        awaitHint(view, "Enter a passphrase");
+
+        assertEquals(List.of("300 bytes", "2.0 KB", "976.6 KB", "9.5 MB"), FxToolkit.call(() -> texts(table, 2)));
+    }
+
+    @Test
+    void activityIsSortedByAmountOfData() throws Exception {
+        FXMLLoader view = load("/fxml/activity.fxml");
+        TableView<?> table = FxToolkit.call(() -> (TableView<?>) find(view, ".table-view"));
+        FxToolkit.run(() -> sortByColumn(table, 3));
+
+        for (int bytes : List.of(10_000_000, 300, 2_000)) {
+            runOperation(bytes);
+        }
+
+        assertEquals(List.of("300 bytes", "2.0 KB", "9.5 MB"), FxToolkit.call(() -> texts(table, 3)));
+    }
+
+    @Test
+    void removingRequiresSelection() throws Exception {
+        FXMLLoader view = loadWithQueuedFile();
+
+        FxToolkit.run(() -> {
+            var selection = ((TableView<?>) find(view, ".table-view")).getSelectionModel();
+            selection.select(0);
+            assertFalse(find(view, "#removeButton").isDisabled());
+
+            selection.clearSelection();
+            assertTrue(find(view, "#removeButton").isDisabled());
+        });
+    }
+
+    @Test
+    void focusStaysOnStartButtonWhileFolderIsChecked() throws Exception {
+        FXMLLoader view = loadWithSelectedContainer("/fxml/decrypt.fxml");
+        FxToolkit.run(() -> enterPassphrase(view));
+        Button start = FxToolkit.call(() -> button(view));
+        FxToolkit.await(() -> start.disabledProperty().map(disabled -> !disabled));
+
+        FxToolkit.run(() -> {
+            start.requestFocus();
+            var destination = (DirectoryField) view.getNamespace().get("directoryField");
+            destination.textProperty().set(directory.resolve(".").toString());
+            assertTrue(start.isDisabled());
+        });
+        assertFalse(FxToolkit.call(() -> find(view, "#resetButton").equals(start.getScene().getFocusOwner())));
+
+        FxToolkit.await(() -> start.disabledProperty().map(disabled -> !disabled));
+        assertEquals(start, FxToolkit.call(() -> start.getScene().getFocusOwner()));
+    }
+
+    @Test
+    void earlierFailureDisappearsWhenContentsAreReadAgain() throws Exception {
+        FXMLLoader view = loadWithSelectedContainer("/fxml/decrypt.fxml");
+        Node pane = FxToolkit.call(() -> find(view, ".operation-pane"));
+        FxToolkit.run(() -> {
+            enterPassphrase(view);
+            fire(view, "#selectButton");
+        });
+        FxToolkit.await(pane::visibleProperty);
+
+        FxToolkit.run(() -> {
+            fire(view, "#selectButton");
+
+            assertFalse(pane.isVisible());
+        });
+    }
+
+    @Test
     void onlySelectedItemsAreRestored() throws Exception {
         FXMLLoader view = loadWithSelectedContainer("/fxml/decrypt.fxml");
         FxToolkit.run(() -> {
@@ -426,6 +519,32 @@ class UserInterfaceIntegrationTest {
         return container;
     }
 
+    private static <R> void sortByColumn(TableView<R> table, int index) {
+        table.getSortOrder().setAll(List.of(table.getColumns().get(index)));
+    }
+
+    /**
+     * Returns the texts that the visible cells of a column show.
+     */
+    private static List<String> texts(TableView<?> table, int column) {
+        table.setMinHeight(TABLE_HEIGHT);
+        FxToolkit.layOut(table.getScene().getRoot());
+        return table.lookupAll(".table-row-cell").stream()
+                .<TableRow<?>>map(row -> (TableRow<?>) row)
+                .filter(row -> !row.isEmpty())
+                .sorted(Comparator.comparingInt(row -> row.getIndex()))
+                .map(row -> ((TableCell<?, ?>) row.getChildrenUnmodifiable().get(column)).getText())
+                .toList();
+    }
+
+    private Path writeSized(String name, int size) {
+        try {
+            return Files.write(directory.resolve(name), new byte[size]);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     private Path writeNotes() throws IOException {
         return Files.writeString(directory.resolve("notes.txt"), "private");
     }
@@ -435,9 +554,13 @@ class UserInterfaceIntegrationTest {
         FXMLLoader view = load("/fxml/encrypt.fxml");
         var queue = queueOf(view);
         FxToolkit.run(() -> queue.add(List.of(source)));
-        Label hint = FxToolkit.call(() -> hintLabel(view));
-        FxToolkit.await(() -> hint.textProperty().map(text -> text.startsWith("Enter a passphrase")));
+        awaitHint(view, "Enter a passphrase");
         return view;
+    }
+
+    private static void awaitHint(FXMLLoader view, String beginning) throws Exception {
+        Label hint = FxToolkit.call(() -> hintLabel(view));
+        FxToolkit.await(() -> hint.textProperty().map(text -> text.startsWith(beginning)));
     }
 
     private FXMLLoader loadWithSelectedContainer(String resource) throws Exception {
@@ -465,13 +588,24 @@ class UserInterfaceIntegrationTest {
         performOperation(FxToolkit.call(() -> button(view)));
     }
 
+    private void runOperation(int processedBytes) throws Exception {
+        var outcome = new VerificationResult(
+                new Manifest(List.of(new ManifestEntry(EntryType.FILE, EntryPath.parse("file"), processedBytes, 0))));
+        var task = new OperationTask<>(OperationType.VERIFICATION, _ -> outcome);
+        awaitOperation(() -> components.context().operations().start(task, new SilentObserver<>()));
+    }
+
     private void performOperation(Button button) throws Exception {
         FxToolkit.await(() -> button.disabledProperty().map(disabled -> !disabled));
+        awaitOperation(button::fire);
+    }
+
+    private void awaitOperation(Runnable start) throws Exception {
         var ended = new SimpleBooleanProperty();
         FxToolkit.run(() -> {
             components.context().operations().activeProperty()
                     .subscribe((previous, current) -> ended.set(previous != null && current == null));
-            button.fire();
+            start.run();
         });
         FxToolkit.await(() -> ended);
         assertFalse(FxToolkit.call(() -> components.context().operations().isBusy()));

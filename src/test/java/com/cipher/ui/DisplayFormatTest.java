@@ -16,6 +16,7 @@ class DisplayFormatTest {
             "0, 0 bytes",
             "1, 1 byte",
             "1023, '1,023 bytes'",
+            "1048575, 1.0 MB",
             "1024, 1.0 KB",
             "26004685, 24.8 MB",
             "9223372036854775807, 8.0 EB"
@@ -43,7 +44,13 @@ class DisplayFormatTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"PT0.84S, 0.8 s", "PT59.94S, 59.9 s", "PT1M5S, 1 min 05 s", "PT2H3M4S, 2 h 03 min"})
+    @CsvSource({
+            "PT0.84S, 0.8 s",
+            "PT59.94S, 59.9 s",
+            "PT59.97S, 1 min 00 s",
+            "PT1M5S, 1 min 05 s",
+            "PT2H3M4S, 2 h 03 min"
+    })
     void durationsUseFittingPrecision(Duration duration, String expected) {
         assertEquals(expected, DisplayFormat.duration(duration));
     }

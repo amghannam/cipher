@@ -66,12 +66,14 @@ Responsibilities within `ui` are divided as follows:
 ### Session
 
 1. `SessionNavigator` creates a new `CompositionRoot` and shows the login screen. When the application starts,
-   `StartupPane` plays first, unless the user has turned it off or the system asks for reduced motion.
+   `StartupPane` plays first, unless the user has turned it off or the system asks for reduced motion. `WindowSize`
+   limits the window to the size of the screen.
 2. `LoginController` collects the digits, and `AccessCode` checks them. `LoginGuard` counts failures and locks
    the keypad for 30 minutes after the third one. Shortcuts of the main window are not registered before access is
    granted, and a container passed on the command line waits until then.
-3. Signing out removes a copied passphrase from the clipboard, closes the components, and starts again at step 1. It
-   is disabled while an operation is running.
+3. Signing out removes a copied passphrase from the clipboard, closes the components, and starts again at step 1.
+   Results that arrive after that, such as a list of contents, are not shown. Signing out is disabled while an
+   operation is running.
 
 ### Encryption
 

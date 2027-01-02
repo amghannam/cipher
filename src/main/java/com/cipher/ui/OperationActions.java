@@ -130,12 +130,21 @@ public final class OperationActions extends VBox {
     }
 
     /**
-     * Enables or disables the start of the operation.
+     * Enables or disables the start of the operation. The focus waits here while the button is disabled. It would
+     * otherwise move on to the button for resetting, which the next press of Enter would trigger.
      *
      * @param blocker the reason why it cannot start yet, or an empty value if it can
      */
     void showBlocker(Optional<String> blocker) {
+        if (startButton.isFocused()) {
+            requestFocus();
+        }
+
         startButton.setDisable(blocker.isPresent());
+        if (isFocused() && blocker.isEmpty()) {
+            startButton.requestFocus();
+        }
+
         hint.setText(blocker.orElse(readyHint));
     }
 }

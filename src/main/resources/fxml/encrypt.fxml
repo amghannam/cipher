@@ -20,9 +20,10 @@
                     <fx:include fx:id="passphrase" source="new-passphrase.fxml"/>
                     <VBox styleClass="panel, form">
                         <Label text="OUTPUT CONTAINER" styleClass="section-title"/>
-                        <Label text="Name" styleClass="field-label" labelFor="$nameField"/>
+                        <Label text="Name" styleClass="field-label"/>
                         <HBox styleClass="input-group">
-                            <TextField fx:id="nameField" promptText="Container name" HBox.hgrow="ALWAYS"/>
+                            <TextField fx:id="nameField" promptText="Container name" accessibleText="Container name"
+                                       HBox.hgrow="ALWAYS"/>
                             <Label styleClass="input-suffix">
                                 <text>
                                     <ContainerEngine fx:constant="FILE_EXTENSION"/>

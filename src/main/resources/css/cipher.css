@@ -90,6 +90,11 @@
     -fx-opacity: 1;
 }
 
+/* After signing out, the whole window fades as one. */
+.shell:disabled *:disabled {
+    -fx-opacity: 1;
+}
+
 /* ---- Window structure ---------------------------------------------------------------------------------------- */
 
 .header {
@@ -546,6 +551,7 @@
     -fx-min-height: 92px;
     -fx-pref-height: 128px;
     -fx-max-height: 128px;
+    -fx-padding: 0 16 0 16;
     -fx-cursor: hand;
 }
 

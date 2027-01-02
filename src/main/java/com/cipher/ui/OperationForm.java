@@ -54,12 +54,12 @@ final class OperationForm {
     /**
      * Checks the input once more and then starts. A folder, for example, can disappear after the user selected it.
      *
-     * @param start the action, which runs only if nothing blocks the operation
+     * @param start the action, which runs only if nothing blocks the operation and the user has not signed out
      */
     void startIfReady(Runnable start) {
         Optional<String> reason = currentBlocker();
         view.actions().showBlocker(reason);
-        if (reason.isEmpty()) {
+        if (reason.isEmpty() && !view.input().isDisabled()) {
             start.run();
         }
     }

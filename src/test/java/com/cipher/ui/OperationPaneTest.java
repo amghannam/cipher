@@ -16,6 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(FxToolkitExtension.class)
@@ -69,6 +70,18 @@ class OperationPaneTest {
 
         assertFalse(find(pane, "#leftoverWarning").isVisible());
         assertFalse(find(pane, "#openButton").isVisible());
+    }
+
+    @Test
+    void cancelButtonIsNotFocusedAtStart() throws Exception {
+        FxToolkit.run(() -> {
+            var pane = new OperationPane();
+            var scene = new Scene(pane);
+
+            pane.begin();
+
+            assertSame(pane, scene.getFocusOwner());
+        });
     }
 
     private static Node find(OperationPane pane, String selector) throws Exception {

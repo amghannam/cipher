@@ -11,6 +11,7 @@ import java.util.Optional;
 import javafx.application.Application;
 import javafx.scene.image.Image;
 import javafx.scene.text.Font;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,8 +22,6 @@ import org.slf4j.LoggerFactory;
 public final class CipherApplication extends Application {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CipherApplication.class);
-    private static final double MINIMUM_WIDTH = 1040;
-    private static final double MINIMUM_HEIGHT = 700;
     private static final List<String> FONTS = List.of(
             "ChakraPetch-SemiBold.ttf", "IBMPlexSans-Regular.ttf", "IBMPlexSans-SemiBold.ttf",
             "IBMPlexMono-Regular.ttf", "IBMPlexMono-Medium.ttf");
@@ -71,8 +70,7 @@ public final class CipherApplication extends Application {
         }
 
         stage.setTitle(ApplicationInfo.NAME);
-        stage.setMinWidth(MINIMUM_WIDTH);
-        stage.setMinHeight(MINIMUM_HEIGHT);
+        WindowSize.limit(stage, Screen.getPrimary().getVisualBounds());
         stage.setOnCloseRequest(new ExitRequest(navigator::context)::handle);
         stage.show();
     }

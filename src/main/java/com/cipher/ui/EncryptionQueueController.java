@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -38,11 +39,11 @@ public final class EncryptionQueueController {
     @FXML
     private TableView<QueueRow> table;
     @FXML
-    private TableColumn<QueueRow, String> nameColumn;
+    private TableColumn<QueueRow, QueueRow> nameColumn;
     @FXML
-    private TableColumn<QueueRow, String> contentsColumn;
+    private TableColumn<QueueRow, QueueRow> contentsColumn;
     @FXML
-    private TableColumn<QueueRow, String> sizeColumn;
+    private TableColumn<QueueRow, QueueRow> sizeColumn;
     @FXML
     private Button removeButton;
     @FXML
@@ -124,12 +125,12 @@ public final class EncryptionQueueController {
 
     @FXML
     private void initialize() {
-        TableColumns.show(nameColumn, row -> row.item().name());
-        TableColumns.show(contentsColumn, QueueRow::contentsText);
-        TableColumns.show(sizeColumn, QueueRow::sizeText);
+        TableColumns.show(nameColumn, row -> row.item().name(), QueueRow.BY_NAME);
+        TableColumns.show(contentsColumn, QueueRow::contentsText, QueueRow.BY_FILES);
+        TableColumns.show(sizeColumn, QueueRow::sizeText, QueueRow.BY_SIZE);
         table.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         table.setRowFactory(_ -> new QueueTableRow());
-        table.getSelectionModel().selectedItemProperty().subscribe(() -> updateActions());
+        removeButton.disableProperty().bind(Bindings.isEmpty(table.getSelectionModel().getSelectedItems()));
         table.addEventHandler(KeyEvent.KEY_PRESSED, this::handleKey);
         dropZone.setOnPathsDropped(this::add);
         root.disableProperty().bind(context.operations().busyProperty());
@@ -187,14 +188,10 @@ public final class EncryptionQueueController {
             showNotice(DisplayFormat.count(containers, "container") + " will be encrypted again");
         }
 
+        table.sort(); // Keeps the order that the user selected, now that sizes may have changed.
         table.refresh();
-        updateActions();
-        changeListener.run();
-    }
-
-    private void updateActions() {
-        removeButton.setDisable(table.getSelectionModel().isEmpty());
         clearButton.setDisable(table.getItems().isEmpty());
+        changeListener.run();
     }
 
     private void showNotice(String text) {

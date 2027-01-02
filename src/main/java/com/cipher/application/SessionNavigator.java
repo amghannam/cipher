@@ -9,11 +9,9 @@ import com.cipher.ui.StartupPane;
 import com.cipher.ui.Theme;
 import java.nio.file.Path;
 import javafx.application.Platform;
-import javafx.event.Event;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.input.InputEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
@@ -164,7 +162,7 @@ final class SessionNavigator {
      */
     private void signOut() {
         Parent application = scene.getRoot();
-        application.addEventFilter(InputEvent.ANY, Event::consume);
+        application.setDisable(true);
         scene.getAccelerators().clear();
         Motion.fadeOut(application, () -> {
             showLogin().announceSignOut();

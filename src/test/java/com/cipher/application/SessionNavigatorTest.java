@@ -5,19 +5,14 @@ import com.cipher.FxToolkitExtension;
 import com.cipher.SilentSettings;
 import com.cipher.config.LoginAttemptStore;
 import com.cipher.config.LoginAttempts;
-import com.cipher.operation.FailureDescription;
-import com.cipher.operation.LeftoverOutput;
-import com.cipher.operation.OperationObserver;
 import com.cipher.operation.OperationOutcome;
 import com.cipher.operation.OperationTask;
 import com.cipher.operation.OperationType;
-import com.cipher.operation.ProgressSnapshot;
 import com.cipher.ui.control.Fact;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
@@ -34,6 +29,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
 import javafx.scene.robot.Robot;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -53,6 +49,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SessionNavigatorTest {
 
     private static final PseudoClass CURSOR = PseudoClass.getPseudoClass("cursor");
+    private static final String SAMPLE_PASSPHRASE = "compatibility sample";
     private static final String SAMPLE = "src/test/resources/containers/sample-v1.cph";
 
     @TempDir
@@ -162,11 +159,13 @@ class SessionNavigatorTest {
 
     @Test
     void lockoutRefusesCorrectCodeEvenAfterRestart() throws Exception {
+        FxToolkit.run(button(".key")::requestFocus);
         for (int attempt = 0; attempt < 3; attempt++) {
             type(KeyCode.DIGIT1, KeyCode.DIGIT1, KeyCode.DIGIT1, KeyCode.DIGIT1);
         }
 
         assertLockedOut();
+        assertEquals(stage.getScene().getRoot(), FxToolkit.call(() -> stage.getScene().getFocusOwner()));
         closeWindow();
         showLogin();
         type(KeyCode.DIGIT0, KeyCode.DIGIT4, KeyCode.DIGIT5, KeyCode.DIGIT1, KeyCode.ESCAPE, KeyCode.BACK_SPACE);
@@ -268,11 +267,29 @@ class SessionNavigatorTest {
     }
 
     @Test
+    void contentsAreNotListedAfterSigningOut() throws Exception {
+        FxToolkit.run(() -> navigator.openAfterLogin(Path.of(SAMPLE).toAbsolutePath()));
+        signIn();
+        var selectButton = (Button) find("#selectButton");
+        FxToolkit.run(() -> ((TextField) stage.getScene().getFocusOwner()).setText(SAMPLE_PASSPHRASE));
+        FxToolkit.await(() -> selectButton.disabledProperty().map(disabled -> !disabled));
+
+        FxToolkit.run(() -> {
+            selectButton.fire();
+            signOutButton().fire();
+        });
+        awaitScreen("login");
+
+        // A dialog would keep the application from fading away, and appear as a second window.
+        assertEquals(List.of(stage), FxToolkit.call(() -> List.copyOf(Window.getWindows())));
+    }
+
+    @Test
     void signingOutIsUnavailableWhileOperationRuns() throws Exception {
         signIn();
         var release = new CountDownLatch(1);
 
-        FxToolkit.run(() -> navigator.context().operations().start(blockingTask(release), new SilentObserver()));
+        FxToolkit.run(() -> navigator.context().operations().start(blockingTask(release), new SilentObserver<>()));
         assertTrue(FxToolkit.call(() -> signOutButton().isDisabled()));
 
         release.countDown();
@@ -351,28 +368,5 @@ class SessionNavigatorTest {
     }
 
     private record Nothing(int itemCount, long processedBytes) implements OperationOutcome {
-    }
-
-    private static final class SilentObserver implements OperationObserver<Nothing> {
-
-        @Override
-        public void onProgress(ProgressSnapshot progress) {
-            // The test observes the interface instead.
-        }
-
-        @Override
-        public void onSuccess(Nothing result) {
-            // The test observes the interface instead.
-        }
-
-        @Override
-        public void onFailure(FailureDescription failure, Optional<LeftoverOutput> leftover) {
-            // The test observes the interface instead.
-        }
-
-        @Override
-        public void onCancelled(Optional<LeftoverOutput> leftover) {
-            // The test observes the interface instead.
-        }
     }
 }

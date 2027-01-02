@@ -20,6 +20,8 @@ public final class DisplayFormat {
     public static final String UNKNOWN = "\u2014";
 
     private static final int BYTES_PER_UNIT = 1024;
+    private static final double LARGEST_VALUE = 1023.95; // From here on, a unit would be rounded to 1024.0.
+    private static final double TENTH_MILLIS = 100;
     private static final String[] UNITS = {"KB", "MB", "GB", "TB", "PB", "EB"};
     private static final DateTimeFormatter TIMESTAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.US);
 
@@ -40,7 +42,7 @@ public final class DisplayFormat {
 
         double value = bytes;
         int unit = -1;
-        while (value >= BYTES_PER_UNIT && unit < UNITS.length - 1) {
+        while (value >= LARGEST_VALUE && unit < UNITS.length - 1) {
             value /= BYTES_PER_UNIT;
             unit++;
         }
@@ -119,15 +121,17 @@ public final class DisplayFormat {
      * @return tenths of a second below one minute, and otherwise hours, minutes, and seconds
      */
     public static String duration(Duration duration) {
-        if (duration.toMinutes() == 0) {
-            return String.format(Locale.US, "%.1f s", duration.toMillis() / (double) Duration.ofSeconds(1).toMillis());
+        long tenths = Math.round(duration.toMillis() / TENTH_MILLIS);
+        var rounded = Duration.ofMillis(Math.round(tenths * TENTH_MILLIS));
+        if (rounded.toMinutes() == 0) {
+            return String.format(Locale.US, "%d.%d s", tenths / 10, tenths % 10);
         }
 
-        if (duration.toHours() == 0) {
-            return String.format(Locale.US, "%d min %02d s", duration.toMinutes(), duration.toSecondsPart());
+        if (rounded.toHours() == 0) {
+            return String.format(Locale.US, "%d min %02d s", rounded.toMinutes(), rounded.toSecondsPart());
         }
 
-        return String.format(Locale.US, "%d h %02d min", duration.toHours(), duration.toMinutesPart());
+        return String.format(Locale.US, "%d h %02d min", rounded.toHours(), rounded.toMinutesPart());
     }
 
     /**

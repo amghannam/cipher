@@ -194,7 +194,7 @@ public final class LoginController {
 
     private void grantAccess() {
         guard.recordSuccess();
-        keypad.setDisable(true);
+        disableKeypad();
         hint.setVisible(false);
         accessStatus.show(Tone.SUCCESS, "ACCESS GRANTED");
         statusBar.show(Tone.SUCCESS, "TERMINAL UNLOCKED");
@@ -232,7 +232,7 @@ public final class LoginController {
 
     private void startLockout() {
         discardDigits();
-        keypad.setDisable(true);
+        disableKeypad();
         statusBar.show(Tone.ERROR, "LOCKOUT ACTIVE");
         hint.setText("Too many failed attempts. The countdown continues while CIPHER is closed.");
         hint.setVisible(true);
@@ -243,6 +243,11 @@ public final class LoginController {
     /**
      * Advances the countdown, and ends the lockout once its time is over.
      */
+    private void disableKeypad() {
+        focusKeypad(); // The focus would otherwise move from a key to the Exit button.
+        keypad.setDisable(true);
+    }
+
     private void updateLockout() {
         guard.limitLockout();
         if (isLockedOut()) {

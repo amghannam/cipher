@@ -77,7 +77,7 @@ public final class OperationPane extends VBox {
         progressBar.setProgress(ProgressBar.INDETERMINATE_PROGRESS);
         status.show(Tone.ACTIVE, "Starting");
         details.setText("");
-        cancelButton.requestFocus();
+        requestFocus(); // Pressing Enter twice must not start an operation and cancel it at once.
     }
 
     /**

@@ -2,13 +2,11 @@ package com.cipher.ui;
 
 import com.cipher.container.EntryPath;
 import com.cipher.container.Manifest;
-import com.cipher.operation.FailureDescription;
 import com.cipher.service.ContentSelection;
 import com.cipher.service.InspectionService;
 import com.cipher.ui.control.Visibility;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Consumer;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -25,8 +23,7 @@ public final class ContentChoiceController {
     private ContainerInput input;
     private Runnable changeListener = () -> {
     };
-    private Consumer<FailureDescription> failureHandler = _ -> {
-    };
+    private OperationPane pane;
     private boolean reading;
 
     @FXML
@@ -57,12 +54,12 @@ public final class ContentChoiceController {
      *
      * @param source    the container and its passphrase
      * @param onChanged the callback for changes that can affect whether the operation can start
-     * @param onFailure the receiver of failures to read the contents
+     * @param results   the pane that shows failures to read the contents
      */
-    void connect(ContainerInput source, Runnable onChanged, Consumer<FailureDescription> onFailure) {
+    void connect(ContainerInput source, Runnable onChanged, OperationPane results) {
         input = source;
         changeListener = onChanged;
-        failureHandler = onFailure;
+        pane = results;
         source.passphrase().addEditListener(_ -> updateButton());
         source.selection().inspectionProperty().subscribe(_ -> selectEverything());
     }
@@ -96,6 +93,7 @@ public final class ContentChoiceController {
 
     @FXML
     private void selectItems() {
+        pane.hide(); // An earlier failure may no longer apply.
         reading = true;
         updateButton();
         changeListener.run();
@@ -107,20 +105,24 @@ public final class ContentChoiceController {
             }
         }, this::offer, failure -> {
             finishReading();
-            failureHandler.accept(failure);
+            pane.showFailure(failure);
         });
     }
 
     private void offer(Manifest contents) {
         finishReading();
-        if (summary.getScene() == null) {
-            return; // The user signed out in the meantime, so no name may be shown.
+        if (isSignedOut()) {
+            return; // No name may be shown anymore.
         }
 
         List<EntryPath> selected = context.dialogs().selectContents(contents);
         if (!selected.isEmpty()) {
             choose(ContentSelection.of(selected), DisplayFormat.count(selected.size(), "selected item"));
         }
+    }
+
+    private boolean isSignedOut() {
+        return summary.getScene() == null || summary.getScene().getRoot().isDisabled();
     }
 
     private void choose(ContentSelection newSelection, String description) {

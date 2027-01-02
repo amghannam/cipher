@@ -2,10 +2,12 @@ package com.cipher.ui;
 
 import com.cipher.operation.ActivityHistory;
 import com.cipher.operation.ActivityRecord;
+import com.cipher.operation.ActivityRecord.Totals;
 import com.cipher.operation.OperationStatus;
 import com.cipher.operation.OperationType;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
@@ -25,7 +27,6 @@ import javafx.util.StringConverter;
  */
 public final class ActivityController {
 
-
     private final InterfaceContext context;
     private final ActivityHistory history;
 
@@ -38,15 +39,15 @@ public final class ActivityController {
     @FXML
     private TableView<ActivityRecord> table;
     @FXML
-    private TableColumn<ActivityRecord, String> timestampColumn;
+    private TableColumn<ActivityRecord, ActivityRecord> timestampColumn;
     @FXML
     private TableColumn<ActivityRecord, String> operationColumn;
     @FXML
-    private TableColumn<ActivityRecord, String> itemsColumn;
+    private TableColumn<ActivityRecord, ActivityRecord> itemsColumn;
     @FXML
-    private TableColumn<ActivityRecord, String> sizeColumn;
+    private TableColumn<ActivityRecord, ActivityRecord> sizeColumn;
     @FXML
-    private TableColumn<ActivityRecord, String> durationColumn;
+    private TableColumn<ActivityRecord, ActivityRecord> durationColumn;
     @FXML
     private TableColumn<ActivityRecord, OperationStatus> statusColumn;
     @FXML
@@ -65,16 +66,7 @@ public final class ActivityController {
 
     @FXML
     private void initialize() {
-        TableColumns.show(timestampColumn, entry -> DisplayFormat.timestamp(entry.startedAt()));
-        TableColumns.show(operationColumn, entry -> entry.type().displayName());
-        TableColumns.show(itemsColumn, entry -> DisplayFormat.orUnknown(
-                entry.completedTotals(), totals -> DisplayFormat.number(totals.itemCount())));
-        TableColumns.show(sizeColumn, entry -> DisplayFormat.orUnknown(
-                entry.completedTotals(), totals -> DisplayFormat.bytes(totals.processedBytes())));
-        TableColumns.show(durationColumn, entry -> entry.status().isTerminal()
-                ? DisplayFormat.duration(entry.duration()) : DisplayFormat.UNKNOWN);
-        TableColumns.show(statusColumn, ActivityRecord::status);
-        statusColumn.setCellFactory(_ -> new StatusCell());
+        prepareColumns();
 
         prepareFilter(typeFilter, OperationType.values(), "All operations", OperationType::displayName);
         prepareFilter(statusFilter, OperationStatus.values(), "All statuses", OperationStatus::displayName);
@@ -94,11 +86,29 @@ public final class ActivityController {
         }
     }
 
+    private void prepareColumns() {
+        TableColumns.show(timestampColumn, entry -> DisplayFormat.timestamp(entry.startedAt()),
+                Comparator.comparing(ActivityRecord::startedAt));
+        TableColumns.show(operationColumn, entry -> entry.type().displayName());
+        TableColumns.show(itemsColumn, entry -> DisplayFormat.orUnknown(
+                        entry.completedTotals(), totals -> DisplayFormat.number(totals.itemCount())),
+                Comparator.comparing(entry -> entry.completedTotals().map(Totals::itemCount).orElse(-1)));
+        TableColumns.show(sizeColumn, entry -> DisplayFormat.orUnknown(
+                        entry.completedTotals(), totals -> DisplayFormat.bytes(totals.processedBytes())),
+                Comparator.comparing(entry -> entry.completedTotals().map(Totals::processedBytes).orElse(-1L)));
+        TableColumns.show(durationColumn, entry -> entry.status().isTerminal()
+                        ? DisplayFormat.duration(entry.duration()) : DisplayFormat.UNKNOWN,
+                Comparator.comparing(ActivityRecord::duration));
+        TableColumns.show(statusColumn, ActivityRecord::status);
+        statusColumn.setCellFactory(_ -> new StatusCell());
+    }
+
     private void refresh() {
         Optional<Long> selectedId =
                 Optional.ofNullable(table.getSelectionModel().getSelectedItem()).map(ActivityRecord::id);
         List<ActivityRecord> visible = history.records().stream().filter(this::matchesFilters).toList();
         table.getItems().setAll(visible);
+        table.sort(); // Keeps the order that the user selected.
         visible.stream()
                 .filter(entry -> selectedId.filter(id -> id == entry.id()).isPresent())
                 .findFirst()
