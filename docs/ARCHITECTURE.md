@@ -26,7 +26,7 @@ The diagram shows the main direction of dependencies. No package depends on one 
 | `service`     | Use cases: encrypt, decrypt, inspect, and verify, including access to file contents       |
 | `operation`   | Background execution, progress, cancellation, and activity history, independent of JavaFX |
 | `container`   | The `.cph` format on top of streams, without access to the filesystem                     |
-| `crypto`      | Passphrases, key derivation, and authenticated encryption                                 |
+| `crypto`      | Passphrases and their generation, key derivation, and authenticated encryption            |
 | `config`      | Settings and the locations of application files                                           |
 | `exception`   | The failures that CIPHER can explain to the user                                          |
 
@@ -34,6 +34,8 @@ Responsibilities within `ui` are divided as follows:
 
 - Each controller handles the input and output of one view. `MeasuredQueue` measures queued items, `SuggestedText` fills
   inputs without overwriting what the user entered, and `ContainerName` in `service` holds the naming rules.
+- `NewPassphraseController` handles the passphrase for a new container, whether entered or generated.
+  `PassphraseClipboard` copies generated ones, and removes them from the system clipboard again.
 - The file browser consists of `FileBrowserPane` for navigation and selection, `FolderTable` for the contents,
   `LocationList` for the starting points, and `NewFolderForm` for creating folders. It never opens a file.
 - `StartupPane` contains the startup animation. It shares the layout of the login screen, because its last frame has to
@@ -51,7 +53,8 @@ Responsibilities within `ui` are divided as follows:
 2. `LoginController` checks the access code. `LoginGuard` counts failures and locks the keypad for 30 minutes after the
    third one. Shortcuts of the main window are not registered before access is granted, and a container passed on the
    command line waits until then.
-3. Signing out closes the components and starts again at step 1. It is disabled while an operation is running.
+3. Signing out removes a copied passphrase from the clipboard, closes the components, and starts again at step 1. It
+   is disabled while an operation is running.
 
 ### Encryption
 
@@ -123,6 +126,8 @@ types and code locations, because exception messages often include paths.
 | Manifest before contents                                    | Validates all names and sizes before the first file is written.                         |
 | Key commitment                                              | Distinguishes a wrong passphrase from damage, and ties a container to one key.          |
 | PBKDF2 from the JDK                                         | Avoids another cryptographic library. See [SECURITY.md](../SECURITY.md).                |
+| Generated passphrases are made of words                     | They are easy to write down and type, and their strength is known.                      |
+| Generated passphrases require a confirmation                | Repeating one would only reveal typing errors, not whether the user has saved it.       |
 | New folder for every decryption                             | Removes the need to merge with or overwrite existing files.                             |
 | Explicit `ContainerWriter.finish()`                         | Closing a Tink stream completes it, so an aborted container must never be closed.       |
 | No Java module descriptor                                   | Some dependencies are not modules. JavaFX itself is packaged as modules in the runtime. |

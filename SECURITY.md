@@ -39,12 +39,15 @@ example on a lost drive, in cloud storage, or in transit:
 |:------------------------------|:------------------------------------------------------------|
 | Encryption and authentication | AES-256-GCM-HKDF streaming from Google Tink, 1 MiB segments |
 | Passphrase stretching         | PBKDF2-HMAC-SHA256 with 1,000,000 iterations                |
+| Generated passphrases         | Six words, chosen with `SecureRandom` from a list of 7,776  |
 | Key separation                | HKDF-SHA256 with distinct labels                            |
 | Salt                          | 256 random bits from `SecureRandom` for each container      |
 | Wrong passphrase detection    | Key commitment, compared in constant time                   |
 
 - Every container has its own salt, and every encrypted stream its own derived key and nonce prefix. Encrypting the same
   files twice produces unrelated containers.
+- A generated passphrase has about 77 bits of entropy, because its words are chosen independently and uniformly. The
+  word list is public, and the strength does not depend on keeping it secret.
 - The whole header is authenticated with every segment, so its parameters cannot be weakened unnoticed.
 - The commitment binds a container to one key. It reveals whether a guessed passphrase is correct, which the encrypted
   contents would reveal at the same cost.
@@ -58,13 +61,18 @@ example on a lost drive, in cloud storage, or in transit:
 ## Assumptions
 
 - The operating system, the Java runtime, and Google Tink work correctly, and `SecureRandom` is unpredictable.
-- The user chooses a strong passphrase and shares it through a separate channel.
+- The user chooses or generates a strong passphrase and shares it through a separate channel.
 - The installed copy of CIPHER is genuine. The distribution is currently not digitally signed.
 
 ## Sensitive Data
 
-- **Passphrases** are never stored, logged, or passed to other programs. Input fields are cleared when an operation
-  succeeds and discarded when the user signs out. Copying from them is disabled.
+- **Passphrases** are never stored or logged. Input fields are cleared when an operation succeeds and discarded when the
+  user signs out. Copying from them is disabled.
+- **Generated passphrases** are displayed until the container has been created. Only they can be copied, and only with
+  the **Copy** button. While a passphrase is on the clipboard, every program of the user can read it. CIPHER removes it
+  after 60 seconds, on sign-out, and on exit, unless other content has replaced it. It also asks Windows to keep the
+  passphrase out of the clipboard history and off other devices. Other clipboard managers may ignore this request, and
+  after a crash the passphrase may stay on the clipboard.
 - **Keys** and the working copies of passphrases are overwritten after use where CIPHER controls the memory. JavaFX text
   fields, the JDK, and Tink keep internal copies that Java does not allow CIPHER to erase, so they may remain in memory,
   the page file, or a crash dump until they are overwritten.

@@ -54,6 +54,15 @@ public final class PassphraseField extends VBox {
     }
 
     /**
+     * Replaces the text. The masking stays as it is.
+     *
+     * @param text the new text
+     */
+    public void setText(String text) {
+        input.setText(text);
+    }
+
+    /**
      * Returns whether no text is entered.
      *
      * @return {@code true} if the field is empty

@@ -16,6 +16,7 @@ It works entirely offline, without accounts, servers, or telemetry.
 ## Features
 
 - Encrypt any combination of files and folders into a single container. Original files are never changed.
+- Use your own passphrase, or generate a strong one from random words.
 - Restore everything into a new folder. Existing files are never overwritten.
 - Inspect a container without its passphrase, or verify its integrity without extracting it.
 - Detect wrong passphrases, modifications, and incomplete transfers.
@@ -54,8 +55,14 @@ while an operation is running.
 ### Encrypt
 
 1. Drop files or folders onto the **Encrypt** screen, or use **Add Files** and **Add Folder**.
-2. Enter a passphrase of at least 12 characters twice. Several unrelated words work well.
+2. Enter a passphrase of at least 12 characters twice. Several unrelated words work well. Alternatively, select
+   **Generate** to get six random words, save them, and confirm that you did.
 3. Check the container name and destination, then select **Initiate Encryption**.
+
+CIPHER stops displaying a generated passphrase when the container has been created, and when you edit it, reset the
+screen, or sign out. It cannot be displayed again. Use **Copy** to paste it into a password manager. The clipboard is
+cleared
+after 60 seconds, and when you sign out or exit, unless you have copied something else since.
 
 **Reset** empties the passphrase fields and suggests the name and destination again. It keeps the queue, which has its
 own **Clear** button.

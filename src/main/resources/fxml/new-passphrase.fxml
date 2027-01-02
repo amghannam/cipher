@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.cipher.ui.control.PassphraseField?>
+<?import com.cipher.ui.control.StrengthMeter?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.cipher.ui.NewPassphraseController" styleClass="panel, form">
+    <HBox styleClass="form-row">
+        <Label text="ENCRYPTION PASSPHRASE" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button id="generateButton" text="GENERATE" onAction="#generate" styleClass="secondary-button, compact">
+            <tooltip>
+                <Tooltip text="Replace the passphrase with random words"/>
+            </tooltip>
+        </Button>
+    </HBox>
+    <PassphraseField fx:id="passphraseField" promptText="Passphrase"/>
+    <PassphraseField fx:id="confirmationField" promptText="Repeat the passphrase"/>
+    <VBox fx:id="generatedView" styleClass="generated-view">
+        <Label fx:id="generatedPassphrase" styleClass="generated-passphrase" wrapText="true" minHeight="-Infinity"
+               maxWidth="Infinity"/>
+        <HBox styleClass="form-row">
+            <CheckBox fx:id="saved" text="I have saved this passphrase"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button id="copyButton" text="COPY" onAction="#copyGenerated" styleClass="secondary-button, compact"/>
+        </HBox>
+        <Label fx:id="notice" styleClass="help-text" wrapText="true" minHeight="-Infinity"/>
+    </VBox>
+    <StrengthMeter fx:id="strengthMeter"/>
+    <Label text="The rating is an estimate. Several unrelated words make a strong passphrase that is easy to remember."
+           styleClass="help-text" wrapText="true" minHeight="-Infinity"/>
+</VBox>

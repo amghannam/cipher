@@ -55,13 +55,13 @@ public final class CipherApplication extends Application {
     }
 
     /**
-     * Cancels a running operation and waits until its temporary files are removed.
+     * Ends the session, which cancels a running operation and waits until its temporary files are removed.
      */
     @Override
     public void stop() {
         // JavaFX also calls this method when start(Stage) fails.
         if (navigator != null) {
-            navigator.close();
+            navigator.endSession();
         }
 
         LOGGER.info("Application stopped");

@@ -357,6 +357,11 @@
     -fx-padding: 12 16 14 16;
 }
 
+.form-row {
+    -fx-alignment: center-left;
+    -fx-spacing: 8px;
+}
+
 .panel-header {
     -fx-alignment: center-left;
     -fx-spacing: 6px;
@@ -625,6 +630,19 @@
 
 .passphrase-field .text-input {
     -fx-font-family: "IBM Plex Mono";
+}
+
+.generated-view {
+    -fx-spacing: 8px;
+}
+
+.generated-passphrase {
+    -fx-font-family: "IBM Plex Mono Medium";
+    -fx-font-size: 14px;
+    -fx-text-fill: -cipher-amber-bright;
+    -fx-background-color: -cipher-amber-dim, -cipher-input;
+    -fx-background-insets: 0, 1;
+    -fx-padding: 8 10 8 10;
 }
 
 .strength-meter {

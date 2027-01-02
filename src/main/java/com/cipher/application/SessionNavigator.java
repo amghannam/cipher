@@ -103,6 +103,18 @@ final class SessionNavigator {
     }
 
     /**
+     * Removes a copied passphrase from the clipboard, and cancels a running operation. Only the JavaFX thread may call
+     * this method, because it uses the clipboard.
+     */
+    void endSession() {
+        if (components != null) {
+            components.clipboard().clear();
+        }
+
+        close();
+    }
+
+    /**
      * Cancels a running operation and waits until its temporary files are removed.
      */
     void close() {
@@ -112,7 +124,7 @@ final class SessionNavigator {
     }
 
     private void startSession() {
-        close();
+        endSession();
         components = new CompositionRoot(stage, configurationDirectory, audioDevice);
         components.sounds().prepareDevice();
         scene.getAccelerators().clear();

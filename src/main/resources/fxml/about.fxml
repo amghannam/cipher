@@ -23,6 +23,6 @@
     <Label text="RUNTIME" styleClass="section-title"/>
     <Label fx:id="runtime" styleClass="technical" minHeight="-Infinity"/>
     <Label text="ACKNOWLEDGMENTS" styleClass="section-title"/>
-    <Label text="OpenJFX, Google Tink, Google Gson, Protocol Buffers, SLF4J, and Logback. Typefaces: IBM Plex and Chakra Petch, licensed under the SIL Open Font License."
+    <Label text="OpenJFX, Google Tink, Google Gson, Protocol Buffers, SLF4J, and Logback. Typefaces: IBM Plex and Chakra Petch, licensed under the SIL Open Font License. Passphrase words: Electronic Frontier Foundation, licensed under CC BY 4.0."
            styleClass="body-text" wrapText="true" minHeight="-Infinity"/>
 </fx:root>

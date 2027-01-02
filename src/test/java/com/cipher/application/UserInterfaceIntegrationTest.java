@@ -19,6 +19,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.input.Clipboard;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -102,6 +103,73 @@ class UserInterfaceIntegrationTest {
             assertEquals(directory.toString(), destination.textProperty().get());
             assertEquals(List.of(source), queue.paths());
         });
+    }
+
+    @Test
+    void generatedPassphraseMustBeSavedBeforeEncryption() throws Exception {
+        FXMLLoader view = loadWithQueuedFile();
+        FxToolkit.run(() -> {
+            fire(view, "#generateButton");
+            assertEquals("Save the generated passphrase, then confirm that you did.", hint(view));
+            ((CheckBox) view.<Parent>getRoot().lookup("#saved")).fire();
+        });
+
+        performOperation(view);
+
+        FxToolkit.run(() -> {
+            assertEquals("", generatedPassphrase(view).getText());
+            assertFalse(generatedPassphrase(view).getParent().isVisible());
+            assertTrue(passphraseInputs(view).stream().allMatch(field -> field.getText().isEmpty()));
+        });
+        assertTrue(Files.isRegularFile(directory.resolve("notes.cph")));
+    }
+
+    @Test
+    void copiedPassphraseMatchesDisplayedAndEnteredOne() throws Exception {
+        FXMLLoader view = load("/fxml/encrypt.fxml");
+
+        FxToolkit.run(() -> {
+            fire(view, "#generateButton");
+            fire(view, "#copyButton");
+
+            String displayed = generatedPassphrase(view).getText();
+            assertEquals(displayed, passphraseInputs(view).getFirst().getText());
+            assertEquals(displayed, Clipboard.getSystemClipboard().getString());
+        });
+    }
+
+    @Test
+    void generatingAgainRequiresNewConfirmation() throws Exception {
+        FXMLLoader view = load("/fxml/encrypt.fxml");
+
+        FxToolkit.run(() -> {
+            fire(view, "#generateButton");
+            fire(view, "#copyButton");
+            var saved = (CheckBox) view.<Parent>getRoot().lookup("#saved");
+            saved.fire();
+
+            fire(view, "#generateButton");
+
+            assertFalse(saved.isSelected());
+            assertFalse(Clipboard.getSystemClipboard().hasString());
+        });
+    }
+
+    @Test
+    void editingGeneratedPassphraseRequiresRepetition() throws Exception {
+        FXMLLoader view = loadWithQueuedFile();
+
+        FxToolkit.run(() -> {
+            fire(view, "#generateButton");
+            ((CheckBox) view.<Parent>getRoot().lookup("#saved")).fire();
+
+            passphraseInputs(view).getFirst().appendText("s");
+
+            assertFalse(generatedPassphrase(view).getParent().isVisible());
+            assertTrue(passphraseInputs(view).getLast().getParent().getParent().isVisible());
+        });
+        FxToolkit.await(() -> hintLabel(view).textProperty()
+                .map("Repeat the same passphrase to confirm it."::equals));
     }
 
     @ParameterizedTest
@@ -203,6 +271,16 @@ class UserInterfaceIntegrationTest {
         return container;
     }
 
+    private FXMLLoader loadWithQueuedFile() throws Exception {
+        Path source = Files.writeString(directory.resolve("notes.txt"), "private");
+        FXMLLoader view = load("/fxml/encrypt.fxml");
+        var queue = (EncryptionQueueController) view.getNamespace().get("queueController");
+        FxToolkit.run(() -> queue.add(List.of(source)));
+        Label hint = FxToolkit.call(() -> hintLabel(view));
+        FxToolkit.await(() -> hint.textProperty().map(text -> text.startsWith("Enter a passphrase")));
+        return view;
+    }
+
     private void decryptThroughInterface(Path container) throws Exception {
         FXMLLoader shell = load("/fxml/main.fxml");
         FXMLLoader view = FxToolkit.call(() -> {
@@ -244,8 +322,20 @@ class UserInterfaceIntegrationTest {
         ((Button) view.lookup("#resetButton")).fire();
     }
 
+    private static void fire(FXMLLoader view, String button) {
+        ((Button) view.<Parent>getRoot().lookup(button)).fire();
+    }
+
+    private static Label generatedPassphrase(FXMLLoader view) {
+        return (Label) view.<Parent>getRoot().lookup("#generatedPassphrase");
+    }
+
     private static String hint(FXMLLoader view) {
-        return ((Label) view.<Parent>getRoot().lookup(".hint")).getText();
+        return hintLabel(view).getText();
+    }
+
+    private static Label hintLabel(FXMLLoader view) {
+        return (Label) view.<Parent>getRoot().lookup(".hint");
     }
 
     private static List<TextField> passphraseInputs(FXMLLoader view) {

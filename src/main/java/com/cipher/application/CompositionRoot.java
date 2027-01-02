@@ -4,6 +4,7 @@ import com.cipher.config.LoginAttemptStore;
 import com.cipher.config.SettingsStore;
 import com.cipher.container.ContainerEngine;
 import com.cipher.crypto.KeyDerivationPolicy;
+import com.cipher.crypto.PassphraseGenerator;
 import com.cipher.operation.ActivityHistory;
 import com.cipher.operation.OperationRunner;
 import com.cipher.service.DecryptionService;
@@ -21,7 +22,9 @@ import com.cipher.ui.InspectController;
 import com.cipher.ui.InterfaceContext;
 import com.cipher.ui.LoginController;
 import com.cipher.ui.LoginGuard;
+import com.cipher.ui.NewPassphraseController;
 import com.cipher.ui.OperationCenter;
+import com.cipher.ui.PassphraseClipboard;
 import com.cipher.ui.SettingsController;
 import com.cipher.ui.SettingsModel;
 import com.cipher.ui.ShellController;
@@ -46,6 +49,7 @@ final class CompositionRoot {
     private final SourceScanner scanner = new SourceScanner();
     private final ContainerEngine engine = new ContainerEngine(KeyDerivationPolicy.standard());
     private final InspectionService inspectionService = new InspectionService(engine);
+    private final PassphraseClipboard clipboard = new PassphraseClipboard();
     private final SoundPlayer sounds;
     private final InterfaceContext context;
     private final Map<Class<?>, Supplier<Object>> controllers;
@@ -69,6 +73,8 @@ final class CompositionRoot {
                 EncryptController.class,
                 () -> new EncryptController(context, new EncryptionService(engine, scanner)),
                 EncryptionQueueController.class, () -> new EncryptionQueueController(context, scanner),
+                NewPassphraseController.class,
+                () -> new NewPassphraseController(new PassphraseGenerator(), clipboard),
                 DecryptController.class, () -> new DecryptController(context, new DecryptionService(engine)),
                 ContainerSelectionController.class,
                 () -> new ContainerSelectionController(context, inspectionService),
@@ -93,6 +99,15 @@ final class CompositionRoot {
      */
     OperationRunner runner() {
         return runner;
+    }
+
+    /**
+     * Returns the clipboard for generated passphrases, which the end of the session clears.
+     *
+     * @return the clipboard
+     */
+    PassphraseClipboard clipboard() {
+        return clipboard;
     }
 
     /**

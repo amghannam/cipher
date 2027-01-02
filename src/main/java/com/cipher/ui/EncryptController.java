@@ -1,7 +1,5 @@
 package com.cipher.ui;
 
-import com.cipher.crypto.Passphrase;
-import com.cipher.crypto.PassphraseStrengthEstimator;
 import com.cipher.operation.OperationTask;
 import com.cipher.operation.OperationType;
 import com.cipher.service.ContainerName;
@@ -9,8 +7,6 @@ import com.cipher.service.EncryptionRequest;
 import com.cipher.service.EncryptionResult;
 import com.cipher.service.EncryptionService;
 import com.cipher.ui.control.DirectoryField;
-import com.cipher.ui.control.PassphraseField;
-import com.cipher.ui.control.StrengthMeter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -36,11 +32,7 @@ public final class EncryptController {
     @FXML
     private Node options;
     @FXML
-    private PassphraseField passphraseField;
-    @FXML
-    private PassphraseField confirmationField;
-    @FXML
-    private StrengthMeter strengthMeter;
+    private NewPassphraseController passphraseController;
     @FXML
     private TextField nameField;
     @FXML
@@ -68,12 +60,8 @@ public final class EncryptController {
         suggestedName = new SuggestedText(nameField.textProperty());
         suggestedDirectory = new SuggestedText(directoryField.textProperty());
         queueController.setOnChanged(this::followQueue);
-        passphraseField.addEditListener(_ -> {
-            rateStrength();
-            refresh();
-        });
-        confirmationField.addEditListener(_ -> refresh());
-        confirmationField.setOnSubmit(encryptButton::fire);
+        passphraseController.setOnChanged(this::refresh);
+        passphraseController.setOnSubmit(encryptButton::fire);
         nameField.textProperty().subscribe(() -> refresh());
         directoryField.textProperty().subscribe(() -> refresh());
         directoryField.setFolderSelector(context.dialogs()::selectFolder);
@@ -90,19 +78,18 @@ public final class EncryptController {
         boolean exists = Files.exists(output);
         if (!exists || confirmReplacement(output)) {
             start(new EncryptionRequest(
-                    queueController.paths(), output, passphraseField.copyPassphrase(), exists));
+                    queueController.paths(), output, passphraseController.copyPassphrase(), exists));
         }
     }
 
     @FXML
     private void reset() {
-        passphraseField.clear();
-        confirmationField.clear();
+        passphraseController.clear();
         suggestedName.restore();
         suggestedDirectory.restore();
         suggestOutput(); // The default destination may have changed since the last suggestion.
         operationPane.hide();
-        passphraseField.focusInput();
+        passphraseController.focusInput();
     }
 
     private boolean confirmReplacement(Path output) {
@@ -131,8 +118,7 @@ public final class EncryptController {
                         + " secured in " + result.container().getFileName() + "." + skipped
                         + "\nYour original files are unchanged.",
                 result.container().getParent());
-        passphraseField.clear();
-        confirmationField.clear();
+        passphraseController.clear();
         queueController.clear();
     }
 
@@ -147,21 +133,7 @@ public final class EncryptController {
             return Optional.of("Another operation is running.");
         }
 
-        return queueController.blocker().or(this::passphraseBlocker).or(this::outputBlocker);
-    }
-
-    private Optional<String> passphraseBlocker() {
-        try (var passphrase = passphraseField.copyPassphrase();
-             var confirmation = confirmationField.copyPassphrase()) {
-            if (!passphrase.meetsMinimumLength()) {
-                return Optional.of(
-                        "Enter a passphrase of at least " + Passphrase.MINIMUM_LENGTH + " characters.");
-            }
-
-            return passphrase.matches(confirmation)
-                    ? Optional.empty()
-                    : Optional.of("Repeat the same passphrase to confirm it.");
-        }
+        return queueController.blocker().or(passphraseController::blocker).or(this::outputBlocker);
     }
 
     private Optional<String> outputBlocker() {
@@ -172,16 +144,6 @@ public final class EncryptController {
         return directoryField.directory().isPresent()
                 ? Optional.empty()
                 : Optional.of("Select an existing destination folder.");
-    }
-
-    private void rateStrength() {
-        try (var passphrase = passphraseField.copyPassphrase()) {
-            if (passphrase.isEmpty()) {
-                strengthMeter.clear();
-            } else {
-                strengthMeter.show(PassphraseStrengthEstimator.estimate(passphrase));
-            }
-        }
     }
 
     private void followQueue() {

@@ -24,6 +24,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.input.Clipboard;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
 import javafx.scene.robot.Robot;
@@ -232,6 +233,22 @@ class SessionNavigatorTest {
 
         signIn();
         assertEquals("", FxToolkit.call(() -> ((TextField) stage.getScene().lookup(".password-field")).getText()));
+    }
+
+    @Test
+    void signingOutClearsCopiedPassphrase() throws Exception {
+        signIn();
+        FxToolkit.run(() -> {
+            ((Button) stage.getScene().lookup("#generateButton")).fire();
+            ((Button) stage.getScene().lookup("#copyButton")).fire();
+            assertTrue(Clipboard.getSystemClipboard().hasString());
+
+            signOutButton().fire();
+        });
+
+        FxToolkit.await(() -> stage.getScene().rootProperty().map(root -> root.getStyleClass().contains("login")));
+
+        assertFalse(FxToolkit.call(() -> Clipboard.getSystemClipboard().hasString()));
     }
 
     @Test

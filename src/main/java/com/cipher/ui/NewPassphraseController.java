@@ -1,0 +1,176 @@
+package com.cipher.ui;
+
+import com.cipher.crypto.Passphrase;
+import com.cipher.crypto.PassphraseGenerator;
+import com.cipher.crypto.PassphraseStrengthEstimator;
+import com.cipher.ui.control.PassphraseField;
+import com.cipher.ui.control.StrengthMeter;
+import java.util.List;
+import java.util.Optional;
+import javafx.fxml.FXML;
+import javafx.scene.Node;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.Label;
+
+/**
+ * Controls the choice of a passphrase for a new container.
+ *
+ * <p>Users enter their own passphrase twice, which reveals typing errors. A generated passphrase is displayed instead,
+ * and users confirm that they saved it. Editing or clearing the passphrase ends the display for good.
+ */
+public final class NewPassphraseController {
+
+    private static final String DISPLAY_NOTICE =
+            "Shown only until the container is created. Other programs can read what you copy.";
+    private static final String COPY_NOTICE = "Copied. The clipboard is cleared after "
+            + (int) PassphraseClipboard.LIFETIME.toSeconds() + " seconds, or when you sign out or exit.";
+
+    private final PassphraseGenerator generator;
+    private final PassphraseClipboard clipboard;
+    private Runnable changeListener = () -> {
+    };
+
+    @FXML
+    private PassphraseField passphraseField;
+    @FXML
+    private PassphraseField confirmationField;
+    @FXML
+    private Node generatedView;
+    @FXML
+    private Label generatedPassphrase;
+    @FXML
+    private CheckBox saved;
+    @FXML
+    private Label notice;
+    @FXML
+    private StrengthMeter strengthMeter;
+
+    /**
+     * Creates the controller.
+     *
+     * @param generator the source of generated passphrases
+     * @param clipboard the clipboard for generated passphrases
+     */
+    public NewPassphraseController(PassphraseGenerator generator, PassphraseClipboard clipboard) {
+        this.generator = generator;
+        this.clipboard = clipboard;
+    }
+
+    /**
+     * Copies the chosen passphrase.
+     *
+     * @return the passphrase, which the caller must close
+     */
+    public Passphrase copyPassphrase() {
+        return passphraseField.copyPassphrase();
+    }
+
+    /**
+     * Explains why the passphrase cannot be used yet.
+     *
+     * @return the reason, or an empty result if the passphrase is ready
+     */
+    public Optional<String> blocker() {
+        if (generatedView.isVisible()) {
+            return saved.isSelected()
+                    ? Optional.empty()
+                    : Optional.of("Save the generated passphrase, then confirm that you did.");
+        }
+
+        try (var passphrase = passphraseField.copyPassphrase();
+             var confirmation = confirmationField.copyPassphrase()) {
+            if (!passphrase.meetsMinimumLength()) {
+                return Optional.of(
+                        "Enter a passphrase of at least " + Passphrase.MINIMUM_LENGTH + " characters.");
+            }
+
+            return passphrase.matches(confirmation)
+                    ? Optional.empty()
+                    : Optional.of("Repeat the same passphrase to confirm it.");
+        }
+    }
+
+    /**
+     * Sets the callback for changes to the passphrase or its confirmation.
+     *
+     * @param listener the callback
+     */
+    public void setOnChanged(Runnable listener) {
+        changeListener = listener;
+    }
+
+    /**
+     * Sets the action for the Enter key in the confirmation.
+     *
+     * @param action the action
+     */
+    public void setOnSubmit(Runnable action) {
+        confirmationField.setOnSubmit(action);
+    }
+
+    /**
+     * Discards the passphrase and its confirmation. A copy on the clipboard remains until it expires.
+     */
+    public void clear() {
+        passphraseField.clear();
+        confirmationField.clear();
+    }
+
+    /**
+     * Moves the keyboard focus into the passphrase field.
+     */
+    public void focusInput() {
+        passphraseField.focusInput();
+    }
+
+    @FXML
+    private void initialize() {
+        List.of(confirmationField, generatedView)
+                .forEach(node -> node.managedProperty().bind(node.visibleProperty()));
+        showGenerated("");
+        passphraseField.addEditListener(_ -> {
+            showGenerated("");
+            rateStrength();
+            changeListener.run();
+        });
+        confirmationField.addEditListener(_ -> changeListener.run());
+        saved.selectedProperty().addListener(_ -> changeListener.run());
+    }
+
+    @FXML
+    private void generate() {
+        var passphrase = generator.generate();
+        clipboard.clear(); // An earlier passphrase must not be pasted in place of the new one.
+        confirmationField.clear();
+        passphraseField.setText(passphrase); // Ends the display of an earlier passphrase, like every edit.
+        showGenerated(passphrase);
+        changeListener.run();
+    }
+
+    @FXML
+    private void copyGenerated() {
+        clipboard.copy(generatedPassphrase.getText());
+        notice.setText(COPY_NOTICE);
+    }
+
+    /**
+     * Displays a generated passphrase in place of the confirmation, or restores the confirmation if the text is empty.
+     */
+    private void showGenerated(String passphrase) {
+        generatedPassphrase.setText(passphrase);
+        generatedView.setVisible(!passphrase.isEmpty());
+        confirmationField.setVisible(passphrase.isEmpty());
+        saved.setSelected(false);
+        notice.setText(DISPLAY_NOTICE);
+    }
+
+    private void rateStrength() {
+        try (var passphrase = passphraseField.copyPassphrase()) {
+            if (passphrase.isEmpty()) {
+                strengthMeter.clear();
+            } else {
+                strengthMeter.show(PassphraseStrengthEstimator.estimate(passphrase));
+            }
+        }
+    }
+}
