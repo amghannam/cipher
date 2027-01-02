@@ -11,7 +11,7 @@ import java.util.List;
 /**
  * Lists the contents of directories.
  */
-public final class DirectoryListing {
+final class DirectoryListing {
 
     private DirectoryListing() {
         // Prevents instantiation because listing is stateless.
@@ -24,7 +24,7 @@ public final class DirectoryListing {
      * @return the paths in no particular order
      * @throws FileProcessingException if the directory cannot be read
      */
-    public static List<Path> of(Path directory) {
+    static List<Path> of(Path directory) {
         var children = new ArrayList<Path>();
         try (var stream = Files.newDirectoryStream(directory)) {
             stream.forEach(children::add);

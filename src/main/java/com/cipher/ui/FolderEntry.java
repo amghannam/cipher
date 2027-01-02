@@ -1,51 +1,51 @@
 package com.cipher.ui;
 
-import com.cipher.exception.FileProcessingException;
-import com.cipher.service.DirectoryListing;
-import java.io.IOException;
-import java.nio.file.Files;
+import com.cipher.service.FileDetails;
 import java.nio.file.Path;
-import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Instant;
-import java.util.List;
-import java.util.Optional;
 
 /**
  * A file or folder as the file browser shows it.
  *
- * @param path     the absolute path
- * @param folder   whether the entry can be opened as a folder
- * @param hidden   whether the operating system hides the entry by default
- * @param size     the number of bytes of a file, or zero for a folder
- * @param modified the time of the last change
+ * @param details what is known about the file or folder
  */
-record FolderEntry(Path path, boolean folder, boolean hidden, long size, Instant modified)
-        implements TableEntry {
-
-    /**
-     * Lists the contents of a folder. Entries whose attributes cannot be read, such as broken links, are left out.
-     *
-     * @param folder the folder
-     * @return the entries in no particular order
-     * @throws FileProcessingException if the folder cannot be read
-     */
-    static List<FolderEntry> list(Path folder) {
-        return DirectoryListing.of(folder).stream().map(FolderEntry::read).flatMap(Optional::stream).toList();
-    }
+record FolderEntry(FileDetails details) implements TableEntry {
 
     @Override
     public String name() {
-        return path.getFileName().toString();
+        return details.path().getFileName().toString();
     }
 
-    private static Optional<FolderEntry> read(Path path) {
-        try {
-            var attributes = Files.readAttributes(path, BasicFileAttributes.class);
-            boolean folder = attributes.isDirectory();
-            return Optional.of(new FolderEntry(path, folder, Files.isHidden(path), folder ? 0 : attributes.size(),
-                    attributes.lastModifiedTime().toInstant()));
-        } catch (IOException _) {
-            return Optional.empty();
-        }
+    @Override
+    public boolean folder() {
+        return details.folder();
+    }
+
+    @Override
+    public long size() {
+        return details.size();
+    }
+
+    @Override
+    public Instant modified() {
+        return details.modified();
+    }
+
+    /**
+     * Returns the location on the drive.
+     *
+     * @return the absolute path
+     */
+    Path path() {
+        return details.path();
+    }
+
+    /**
+     * Returns whether the operating system hides the file or folder by default.
+     *
+     * @return {@code true} if it is hidden
+     */
+    boolean hidden() {
+        return details.hidden();
     }
 }

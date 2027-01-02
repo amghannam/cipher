@@ -165,7 +165,7 @@ class FileBrowserPaneTest {
         createFolder("n".repeat(300));
         assertEquals("Enter a valid folder name", shownStatus());
         createFolder("z folder");
-        assertEquals("This name is already in use", shownStatus());
+        FxToolkit.await(() -> status().textProperty().map("This name is already in use"::equals));
         createFolder("Created");
         awaitFolder(directory.resolve("Created"));
 

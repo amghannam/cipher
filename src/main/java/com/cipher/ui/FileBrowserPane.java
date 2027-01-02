@@ -1,15 +1,16 @@
 package com.cipher.ui;
 
 import com.cipher.operation.FailureDescription;
+import com.cipher.service.FolderListing;
+import com.cipher.service.FolderService;
 import com.cipher.service.PathText;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
 import com.cipher.ui.control.Visibility;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Supplier;
+import java.util.concurrent.Callable;
 import javafx.beans.InvalidationListener;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
@@ -123,7 +124,7 @@ final class FileBrowserPane extends VBox implements SelectionPane<Path> {
      * @param preferred the folder to start with
      */
     void start(Path preferred) {
-        list(() -> Files.isDirectory(preferred) ? preferred : BrowserLocation.home(), Optional.empty());
+        list(() -> FolderService.listExisting(preferred, BrowserLocation.home()), Optional.empty());
     }
 
     /**
@@ -152,28 +153,22 @@ final class FileBrowserPane extends VBox implements SelectionPane<Path> {
 
     private void open(Path path, Path highlighted) {
         var target = path.toAbsolutePath().normalize();
-        list(() -> Files.isRegularFile(target) ? target.getParent() : target, Optional.of(highlighted));
+        list(() -> FolderService.list(target), Optional.of(highlighted));
     }
 
-    private void list(Supplier<Path> location, Optional<Path> highlighted) {
+    private void list(Callable<FolderListing> query, Optional<Path> highlighted) {
         ready.set(false);
         status.show(Tone.ACTIVE, "Opening folder");
-        listings.run(
-                () -> {
-                    Path opened = location.get();
-                    return new Listing(opened, FolderEntry.list(opened));
-                },
-                listing -> show(listing, highlighted),
-                this::showFailure);
+        listings.run(query, listing -> show(listing, highlighted), this::showFailure);
     }
 
-    private void show(Listing listing, Optional<Path> highlighted) {
+    private void show(FolderListing listing, Optional<Path> highlighted) {
         folder = listing.folder();
         pathField.setText(folder.toString());
         upButton.setDisable(folder.getParent() == null);
         newFolderForm.closeAndMoveTo(folder);
         filterField.clear();
-        table.show(listing.entries());
+        table.show(listing.files().stream().map(FolderEntry::new).toList());
         highlighted.ifPresent(this::highlight);
         locations.markCurrent(folder);
         followSelection();
@@ -274,11 +269,5 @@ final class FileBrowserPane extends VBox implements SelectionPane<Path> {
     @FXML
     private void startNewFolder() {
         newFolderForm.open();
-    }
-
-    /**
-     * The contents of a folder at the time it was opened.
-     */
-    private record Listing(Path folder, List<FolderEntry> entries) {
     }
 }

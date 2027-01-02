@@ -27,7 +27,7 @@ The diagram shows the main direction of dependencies. No package depends on one 
 | `ui`          | Views, controllers, presentation state, animations, and sounds                            |
 | `ui.control`  | Reusable controls, such as the passphrase field and drop zone                             |
 | `access`      | The access code and the lockout after repeated failures                                   |
-| `service`     | Use cases: encrypt, decrypt, inspect, and verify, including access to file contents       |
+| `service`     | Use cases that work with files: encrypt, decrypt, inspect, verify, and browse folders     |
 | `operation`   | Background execution, progress, cancellation, and activity history, independent of JavaFX |
 | `container`   | The `.cph` format on top of streams, without access to the filesystem                     |
 | `crypto`      | Passphrases, their rules and generation, key derivation, and authenticated encryption     |
@@ -59,7 +59,8 @@ Responsibilities within `ui` are divided as follows:
 - `NewPassphraseController` handles the passphrase for a new container, whether entered or generated.
   `PassphraseClipboard` copies generated ones, and removes them from the system clipboard again.
 - The file browser consists of `FileBrowserPane` for navigation and selection, `EntryTable` for the contents,
-  `LocationList` for the starting points, and `NewFolderForm` for creating folders. It never opens a file.
+  `LocationList` for the starting points, and `NewFolderForm` for the names of new folders. `FolderService` in `service`
+  lists and creates the folders. None of them opens a file.
 - `StartupPane` contains the startup animation. It shares the layout of the login screen, because its last frame has to
   match the first one of that screen. `Soundtrack` keeps its sound in step, even if the audio device starts late.
 - `AudioDevice` outlasts the sessions and holds one audio line open, so that sounds start without a noticeable delay.

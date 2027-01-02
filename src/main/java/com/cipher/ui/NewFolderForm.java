@@ -1,13 +1,12 @@
 package com.cipher.ui;
 
 import com.cipher.container.EntryPath;
-import com.cipher.exception.FileProcessingException;
+import com.cipher.service.FolderService;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
 import com.cipher.ui.control.Visibility;
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.function.Consumer;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -15,7 +14,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 
 /**
- * Asks for the name of a new folder and creates it. The form takes no space while it is closed.
+ * Asks for the name of a new folder and has the service layer create it. The form takes no space while it is closed.
  */
 public final class NewFolderForm extends HBox {
 
@@ -74,21 +73,12 @@ public final class NewFolderForm extends HBox {
             return;
         }
 
-        var created = parentFolder.resolve(name);
-        if (Files.exists(created)) {
-            status.show(Tone.WARNING, "This name is already in use");
-            return;
-        }
-
-        BackgroundTasks.run(() -> createFolder(created), creationHandler,
+        var parent = parentFolder; // The user may open another folder before the task starts.
+        BackgroundTasks.run(() -> FolderService.create(parent, name), this::handleCreation,
                 failure -> status.show(Tone.ERROR, failure.summary()));
     }
 
-    private static Path createFolder(Path path) {
-        try {
-            return Files.createDirectory(path);
-        } catch (IOException e) {
-            throw new FileProcessingException(e, path);
-        }
+    private void handleCreation(Optional<Path> created) {
+        created.ifPresentOrElse(creationHandler, () -> status.show(Tone.WARNING, "This name is already in use"));
     }
 }
