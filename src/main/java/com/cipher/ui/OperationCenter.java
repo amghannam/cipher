@@ -1,12 +1,14 @@
 package com.cipher.ui;
 
 import com.cipher.operation.FailureDescription;
+import com.cipher.operation.LeftoverOutput;
 import com.cipher.operation.OperationObserver;
 import com.cipher.operation.OperationOutcome;
 import com.cipher.operation.OperationRunner;
 import com.cipher.operation.OperationStatus;
 import com.cipher.operation.OperationTask;
 import com.cipher.operation.ProgressSnapshot;
+import java.util.Optional;
 import java.util.function.Consumer;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -20,6 +22,7 @@ public final class OperationCenter {
     private final OperationRunner runner;
     private final Consumer<OperationStatus> outcomeListener;
     private final ReadOnlyObjectWrapper<ActiveOperation> active = new ReadOnlyObjectWrapper<>();
+    private Consumer<Optional<LeftoverOutput>> stopListener;
 
     /**
      * Creates an operation center.
@@ -88,6 +91,22 @@ public final class OperationCenter {
         runner.cancelActive();
     }
 
+    /**
+     * Stops the running operation because the application is about to exit. Its outcome is not announced.
+     *
+     * @param afterwards the action to run once the operation has ended, or at once if none is running. It receives the
+     *                   temporary output that could not be deleted
+     */
+    public void stop(Consumer<Optional<LeftoverOutput>> afterwards) {
+        if (!isBusy()) {
+            afterwards.accept(Optional.empty());
+            return;
+        }
+
+        stopListener = afterwards;
+        cancel();
+    }
+
     private final class TrackingObserver<T extends OperationOutcome> implements OperationObserver<T> {
 
         private final OperationTask<T> task;
@@ -106,25 +125,27 @@ public final class OperationCenter {
 
         @Override
         public void onSuccess(T result) {
-            finish(OperationStatus.COMPLETED);
-            observer.onSuccess(result);
+            finish(OperationStatus.COMPLETED, Optional.empty(), () -> observer.onSuccess(result));
         }
 
         @Override
-        public void onFailure(FailureDescription failure) {
-            finish(OperationStatus.FAILED);
-            observer.onFailure(failure);
+        public void onFailure(FailureDescription failure, Optional<LeftoverOutput> leftover) {
+            finish(OperationStatus.FAILED, leftover, () -> observer.onFailure(failure, leftover));
         }
 
         @Override
-        public void onCancelled() {
-            finish(OperationStatus.CANCELLED);
-            observer.onCancelled();
+        public void onCancelled(Optional<LeftoverOutput> leftover) {
+            finish(OperationStatus.CANCELLED, leftover, () -> observer.onCancelled(leftover));
         }
 
-        private void finish(OperationStatus outcome) {
+        private void finish(OperationStatus outcome, Optional<LeftoverOutput> leftover, Runnable notification) {
             active.set(null);
-            outcomeListener.accept(outcome);
+            if (stopListener == null) {
+                outcomeListener.accept(outcome);
+                notification.run();
+            } else {
+                stopListener.accept(leftover);
+            }
         }
     }
 }

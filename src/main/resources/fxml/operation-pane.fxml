@@ -18,9 +18,10 @@
             </HBox>
             <ProgressBar fx:id="progressBar" maxWidth="Infinity"/>
             <Label fx:id="details" styleClass="operation-details" wrapText="true" minHeight="-Infinity"/>
+            <Label fx:id="leftoverWarning" styleClass="warning-text" wrapText="true" minHeight="-Infinity"/>
         </VBox>
-        <Button fx:id="openButton" text="OPEN FOLDER" styleClass="secondary-button"/>
-        <Button fx:id="dismissButton" text="DISMISS" styleClass="quiet-button"/>
-        <Button fx:id="cancelButton" text="CANCEL" styleClass="secondary-button"/>
+        <Button fx:id="openButton" text="OPEN FOLDER" minWidth="-Infinity" styleClass="secondary-button"/>
+        <Button fx:id="dismissButton" text="DISMISS" minWidth="-Infinity" styleClass="quiet-button"/>
+        <Button fx:id="cancelButton" text="CANCEL" minWidth="-Infinity" styleClass="secondary-button"/>
     </HBox>
 </fx:root>

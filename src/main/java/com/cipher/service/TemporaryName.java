@@ -3,7 +3,8 @@ package com.cipher.service;
 import java.util.UUID;
 
 /**
- * Creates the names of incomplete output, which users can recognize if a crash or power failure leaves it behind.
+ * Creates the names of incomplete output, which users can recognize if it remains after a crash, a power failure, or a
+ * failed deletion.
  */
 final class TemporaryName {
 

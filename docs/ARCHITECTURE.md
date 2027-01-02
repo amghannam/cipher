@@ -103,7 +103,8 @@ Verification performs the same reading steps and discards the contents.
 - Only one operation runs at a time. Parallel operations would compete for the same drive and complicate the interface.
 - Cancellation is cooperative. The worker checks a token for every scanned item and every copied block. It is not
   checked during key derivation, which takes a fraction of a second, or after the output has been committed.
-- On exit, a running operation is cancelled and has 10 seconds to delete its temporary files.
+- When the user closes the window during an operation, `ExitRequest` keeps it open until the operation has stopped and
+  cleaned up. If the application ends in another way, the operation has 10 seconds to do so.
 - The exit button closes the window at once. Its sound has up to two seconds to end before the process does.
 
 Memory use does not depend on file sizes, because contents are processed in 1 MiB segments. It grows with the number of
@@ -130,6 +131,11 @@ defaults individually, so a damaged file never prevents startup. Logs rotate dai
 Expected failures are subclasses of the unchecked `CipherException` and carry a category rather than text to be parsed.
 `FailureDescription` turns them into a message and advice. `FailureTrace` turns them into a log line that contains only
 types and code locations, because exception messages often include paths.
+
+`PendingFile` and `StagingDirectory` delete their temporary output unless it was committed. `TolerantFiles` retries both
+renaming and deletion, because virus scanners briefly block new files. If something remains, closing throws a
+`LeftoverOutputException`. Java attaches it to the failure or cancellation in progress as a suppressed exception, so the
+original reason is kept. `OperationRunner` passes it on as a `LeftoverOutput`, and the interface shows the path.
 
 ## Decisions
 

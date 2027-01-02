@@ -916,6 +916,11 @@
     -fx-max-width: 520px;
 }
 
+.leftover {
+    -fx-spacing: 10px;
+    -fx-pref-width: 600px;
+}
+
 .about .body-text {
     -fx-pref-width: 520px;
 }

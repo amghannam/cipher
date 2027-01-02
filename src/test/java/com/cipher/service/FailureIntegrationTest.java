@@ -8,8 +8,10 @@ import com.cipher.exception.ContainerProblem;
 import com.cipher.exception.FileProblem;
 import com.cipher.exception.FileProcessingException;
 import com.cipher.exception.IncorrectPassphraseException;
+import com.cipher.exception.LeftoverContents;
 import com.cipher.exception.OperationCancelledException;
 import com.cipher.operation.CancellationToken;
+import com.cipher.operation.LeftoverOutput;
 import com.cipher.operation.OperationMonitor;
 import com.cipher.operation.OperationPhase;
 import java.io.IOException;
@@ -19,8 +21,12 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -130,6 +136,28 @@ class FailureIntegrationTest {
                 () -> fixture.decrypt(ContainerFixtures.PASSPHRASE, monitorCancelledDuring(phase)));
 
         assertOnlyContainerRemains();
+    }
+
+    @Test
+    @EnabledOnOs(OS.WINDOWS)
+        // Other systems delete files that are in use.
+    void blockedTemporaryFileIsReportedAfterCancellation() throws IOException {
+        var blocked = new AtomicReference<HeldFile>();
+        var cancellation = new CancellationToken();
+        var monitor = new OperationMonitor(cancellation, progress -> {
+            if (progress.phase() == OperationPhase.DERIVING_KEY) {
+                blocked.set(HeldFile.onlyOneIn(fixture.output));
+                cancellation.cancel();
+            }
+        });
+
+        var failure = assertThrows(
+                OperationCancelledException.class, () -> fixture.encrypt(false, monitor, source));
+
+        try (HeldFile file = blocked.get()) {
+            assertEquals(Optional.of(new LeftoverOutput(file.path(), LeftoverContents.ENCRYPTED)),
+                    LeftoverOutput.of(failure));
+        }
     }
 
     @Test

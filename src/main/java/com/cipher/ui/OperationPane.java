@@ -1,12 +1,14 @@
 package com.cipher.ui;
 
 import com.cipher.operation.FailureDescription;
+import com.cipher.operation.LeftoverOutput;
 import com.cipher.operation.OperationPhase;
 import com.cipher.operation.ProgressSnapshot;
 import com.cipher.ui.control.StatusLabel;
 import com.cipher.ui.control.Tone;
 import com.cipher.ui.control.Visibility;
 import java.util.ArrayList;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -31,6 +33,8 @@ public final class OperationPane extends VBox {
     @FXML
     private Label details;
     @FXML
+    private Label leftoverWarning;
+    @FXML
     private Button cancelButton;
     @FXML
     private Button openButton;
@@ -43,7 +47,8 @@ public final class OperationPane extends VBox {
      */
     public OperationPane() {
         ViewLoader.loadInto(this, "/fxml/operation-pane.fxml");
-        Visibility.collapseWhenHidden(this, percentage, progressBar, cancelButton, openButton, dismissButton);
+        Visibility.collapseWhenHidden(
+                this, percentage, progressBar, leftoverWarning, cancelButton, openButton, dismissButton);
         setMinHeight(USE_PREF_SIZE); // Keeps a crowded window from squeezing out the progress bar.
         openButton.setOnAction(_ -> DesktopFolders.open(result, this::showFailure));
         dismissButton.setOnAction(_ -> hide());
@@ -102,8 +107,7 @@ public final class OperationPane extends VBox {
      */
     public void showSuccess(String summary, String explanation, ResultLocation location) {
         showOutcome(Tone.SUCCESS, summary, explanation);
-        result = location;
-        openButton.setVisible(true);
+        offer(location);
     }
 
     /**
@@ -120,7 +124,21 @@ public final class OperationPane extends VBox {
      * Shows that the operation was cancelled.
      */
     public void showCancelled() {
-        showOutcome(Tone.WARNING, "Operation cancelled", "No output was created. Your original files are unchanged.");
+        showOutcome(
+                Tone.WARNING,
+                "Operation cancelled",
+                "The operation did not finish. Your original files are unchanged.");
+    }
+
+    /**
+     * Adds a warning about temporary output to the outcome, and offers to open its folder.
+     *
+     * @param leftover the output that could not be deleted
+     */
+    public void showLeftover(LeftoverOutput leftover) {
+        leftoverWarning.setText(leftover.explanation() + "\n" + leftover.path());
+        leftoverWarning.setVisible(true);
+        offer(new ResultLocation(leftover.path().getParent(), Optional.of(leftover.path())));
     }
 
     /**
@@ -128,6 +146,11 @@ public final class OperationPane extends VBox {
      */
     public void hide() {
         setVisible(false);
+    }
+
+    private void offer(ResultLocation location) {
+        result = location;
+        openButton.setVisible(true);
     }
 
     private void showOutcome(Tone tone, String summary, String explanation) {
@@ -147,6 +170,7 @@ public final class OperationPane extends VBox {
         cancelButton.setVisible(running);
         dismissButton.setVisible(!running);
         openButton.setVisible(false);
+        leftoverWarning.setVisible(false);
     }
 
     private static String describe(ProgressSnapshot progress) {

@@ -6,6 +6,7 @@ import com.cipher.SilentSettings;
 import com.cipher.config.LoginAttemptStore;
 import com.cipher.config.LoginAttempts;
 import com.cipher.operation.FailureDescription;
+import com.cipher.operation.LeftoverOutput;
 import com.cipher.operation.OperationObserver;
 import com.cipher.operation.OperationOutcome;
 import com.cipher.operation.OperationTask;
@@ -16,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
@@ -364,12 +366,12 @@ class SessionNavigatorTest {
         }
 
         @Override
-        public void onFailure(FailureDescription failure) {
+        public void onFailure(FailureDescription failure, Optional<LeftoverOutput> leftover) {
             // The test observes the interface instead.
         }
 
         @Override
-        public void onCancelled() {
+        public void onCancelled(Optional<LeftoverOutput> leftover) {
             // The test observes the interface instead.
         }
     }

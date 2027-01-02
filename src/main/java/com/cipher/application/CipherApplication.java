@@ -9,11 +9,9 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import javafx.application.Application;
-import javafx.application.Platform;
 import javafx.scene.image.Image;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
-import javafx.stage.WindowEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -75,23 +73,8 @@ public final class CipherApplication extends Application {
         stage.setTitle(ApplicationInfo.NAME);
         stage.setMinWidth(MINIMUM_WIDTH);
         stage.setMinHeight(MINIMUM_HEIGHT);
-        stage.setOnCloseRequest(this::confirmClose);
+        stage.setOnCloseRequest(new ExitRequest(navigator::context)::handle);
         stage.show();
-    }
-
-    private void confirmClose(WindowEvent event) {
-        var context = navigator.context();
-        if (!context.operations().isBusy()) {
-            return;
-        }
-
-        event.consume();
-        if (context.dialogs().confirm(
-                "Stop the running operation and exit?",
-                "Incomplete output is removed. Your original files are not affected.",
-                "Stop and exit")) {
-            Platform.exit();
-        }
     }
 
     private Optional<Path> containerArgument() {

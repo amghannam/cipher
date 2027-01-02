@@ -92,9 +92,12 @@ There is no recovery mechanism, master key, or backdoor. Without the passphrase,
 - Decryption writes to a folder with a name of the same form in the destination folder. Every segment is authenticated
   before its contents are written there. The folder receives its final name only after the entire container has been
   authenticated.
-- A failed or cancelled operation deletes its temporary files. **After a power failure, a crash, or a forced
-  termination, they can remain.** A remaining folder can contain decrypted files. Delete leftover `.cipher-*.partial`
-  items manually. CIPHER does not remove them automatically, because another running instance may be using them.
+- A failed or cancelled operation deletes its temporary files. If another program keeps them in use, CIPHER retries for
+  about two seconds, deletes everything else, and then shows what remains and where.
+- **After a power failure, a crash, or a forced termination, temporary files can remain without a warning.** The same
+  applies if Windows ends CIPHER when you sign out or shut down.
+- A remaining folder can contain decrypted files. Delete leftover `.cipher-*.partial` items manually. CIPHER does not
+  remove them automatically, because another running instance may be using them.
 - Restored files receive the default permissions of the destination folder.
 
 ## Filesystem Safety

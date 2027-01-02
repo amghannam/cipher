@@ -123,7 +123,7 @@ public final class ActivityController {
             case IN_PROGRESS -> "The operation is running.";
             case COMPLETED -> "The operation completed successfully.";
             case FAILED -> entry.failure().orElseThrow();
-            case CANCELLED -> "The operation was cancelled. No output was created.";
+            case CANCELLED -> "The operation was cancelled before it finished.";
         };
         details.setText(entry.type().displayName() + " #" + entry.id() + "   " + outcome);
     }

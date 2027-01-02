@@ -8,6 +8,7 @@ import com.cipher.container.ManifestEntry;
 import com.cipher.exception.CipherException;
 import com.cipher.exception.ContainerFormatException;
 import com.cipher.exception.ContainerProblem;
+import com.cipher.exception.LeftoverOutputException;
 import com.cipher.operation.OperationMonitor;
 import com.cipher.operation.OperationPhase;
 import com.cipher.service.ContentCopier.Endpoint;
@@ -47,7 +48,8 @@ public final class DecryptionService {
      * @param request the container, destination, and passphrase
      * @param monitor the receiver of progress and source of cancellation requests
      * @return the result
-     * @throws CipherException if the operation fails or is cancelled, in which case no output remains
+     * @throws CipherException if the operation fails or is cancelled. Temporary output is then deleted. If that is not
+     *                         possible, a suppressed {@link LeftoverOutputException} reports what remains
      */
     public DecryptionResult decrypt(DecryptionRequest request, OperationMonitor monitor) {
         try (var container = ContainerFile.open(engine, request.container())) {

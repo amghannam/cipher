@@ -2,6 +2,8 @@ package com.cipher.service;
 
 import com.cipher.exception.FileProblem;
 import com.cipher.exception.FileProcessingException;
+import com.cipher.exception.LeftoverContents;
+import com.cipher.exception.LeftoverOutputException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.channels.Channels;
@@ -18,7 +20,8 @@ import org.slf4j.LoggerFactory;
  * An output file that appears under its final name only when it is committed.
  *
  * <p>Data is written to a temporary file in the destination directory. Closing a pending file that was not committed
- * deletes the temporary file, so a failed or cancelled operation leaves no partial output.
+ * deletes the temporary file. Partial output therefore never appears under the final name, and a temporary file remains
+ * only if it cannot be deleted, which a {@link LeftoverOutputException} reports.
  */
 final class PendingFile implements AutoCloseable {
 
@@ -37,6 +40,11 @@ final class PendingFile implements AutoCloseable {
         this.channel = FileChannel.open(temporary, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
     }
 
+    /**
+     * Deletes the temporary file unless it was committed.
+     *
+     * @throws LeftoverOutputException if the temporary file remains
+     */
     @Override
     public void close() {
         if (committed) {
@@ -45,10 +53,11 @@ final class PendingFile implements AutoCloseable {
 
         try {
             channel.close();
-            Files.deleteIfExists(temporary);
         } catch (IOException e) {
-            LOGGER.warn("A temporary file could not be deleted ({})", e.getClass().getSimpleName());
+            LOGGER.debug("A temporary file could not be closed ({})", e.getClass().getSimpleName());
         }
+
+        TemporaryOutput.discard(temporary, LeftoverContents.ENCRYPTED);
     }
 
     /**
@@ -92,9 +101,10 @@ final class PendingFile implements AutoCloseable {
             channel.force(true);
             channel.close();
             if (replaceExisting) {
-                OutputMove.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                TolerantFiles.move(
+                        temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
             } else {
-                OutputMove.move(temporary, target);
+                TolerantFiles.move(temporary, target);
             }
 
             committed = true;

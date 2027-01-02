@@ -1,14 +1,13 @@
 package com.cipher.service;
 
 import com.cipher.exception.FileProcessingException;
+import com.cipher.exception.LeftoverContents;
+import com.cipher.exception.LeftoverOutputException;
 import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
-import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
-import java.nio.file.SimpleFileVisitor;
-import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileAttribute;
 import java.nio.file.attribute.PosixFilePermissions;
 import org.slf4j.Logger;
@@ -19,7 +18,8 @@ import org.slf4j.LoggerFactory;
  *
  * <p>The directory is created next to its final location because only a rename within one volume is atomic. On systems
  * with POSIX permissions, only the owner can access it. On Windows it inherits the permissions of the destination.
- * Closing a staging directory that was not committed deletes it with everything inside.
+ * Closing a staging directory that was not committed deletes it with everything inside. If other programs prevent that,
+ * a {@link LeftoverOutputException} reports what remains.
  */
 final class StagingDirectory implements AutoCloseable {
 
@@ -35,16 +35,15 @@ final class StagingDirectory implements AutoCloseable {
         this.location = Files.createDirectory(destination.resolve(TemporaryName.next()), permissionsFor(destination));
     }
 
+    /**
+     * Deletes the directory unless it was committed.
+     *
+     * @throws LeftoverOutputException if the directory or some of its contents remain
+     */
     @Override
     public void close() {
-        if (committed) {
-            return;
-        }
-
-        try {
-            Files.walkFileTree(location, new DeletingVisitor());
-        } catch (IOException e) {
-            LOGGER.warn("A staging directory could not be deleted ({})", e.getClass().getSimpleName());
+        if (!committed) {
+            TemporaryOutput.discard(location, LeftoverContents.DECRYPTED);
         }
     }
 
@@ -84,7 +83,7 @@ final class StagingDirectory implements AutoCloseable {
         while (true) {
             var target = destination.resolve(NumberedName.forDirectory(preferredName, this::isTaken));
             try {
-                OutputMove.move(location, target);
+                TolerantFiles.move(location, target);
                 committed = true;
                 return target;
             } catch (FileAlreadyExistsException _) {
@@ -105,24 +104,5 @@ final class StagingDirectory implements AutoCloseable {
                 ? new FileAttribute<?>[]{
                 PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString(OWNER_ONLY))}
                 : new FileAttribute<?>[0];
-    }
-
-    private static final class DeletingVisitor extends SimpleFileVisitor<Path> {
-
-        @Override
-        public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) throws IOException {
-            Files.delete(file);
-            return FileVisitResult.CONTINUE;
-        }
-
-        @Override
-        public FileVisitResult postVisitDirectory(Path directory, IOException failure) throws IOException {
-            if (failure != null) {
-                throw failure;
-            }
-
-            Files.delete(directory);
-            return FileVisitResult.CONTINUE;
-        }
     }
 }

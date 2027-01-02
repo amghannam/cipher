@@ -1,6 +1,8 @@
 package com.cipher.ui;
 
 import com.cipher.FxToolkitExtension;
+import com.cipher.exception.LeftoverContents;
+import com.cipher.operation.LeftoverOutput;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -10,6 +12,7 @@ import java.util.function.Function;
 import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
 import javafx.scene.robot.Robot;
@@ -52,6 +55,22 @@ class DialogsTest {
 
         assertTrue(listFocused.get(10, TimeUnit.SECONDS));
         assertEquals(List.of(), selected);
+    }
+
+    @Test
+    void remainingTemporaryOutputCanBeCopied() throws Exception {
+        var shown = new CompletableFuture<String>();
+        var leftover = new LeftoverOutput(Path.of("rest.partial"), LeftoverContents.DECRYPTED);
+
+        answer(dialogs -> {
+            dialogs.showLeftover(leftover);
+            return true;
+        }, dialog -> {
+            shown.complete(((TextField) dialog.getRoot().lookup(".text-field")).getText());
+            dialog.getWindow().hide();
+        });
+
+        assertEquals("rest.partial", shown.get(10, TimeUnit.SECONDS));
     }
 
     private static boolean confirm(Consumer<Scene> response) throws Exception {

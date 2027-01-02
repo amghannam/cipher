@@ -1,5 +1,6 @@
 package com.cipher.ui;
 
+import com.cipher.operation.LeftoverOutput;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -10,6 +11,10 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 /**
@@ -74,9 +79,28 @@ public final class Dialogs {
         var dialog = new Dialog<Void>();
         var content = new AboutPane();
         dialog.getDialogPane().setContent(content);
-        dialog.getDialogPane().getButtonTypes().add(new ButtonType("Close", ButtonData.CANCEL_CLOSE));
-        prepare(dialog);
-        dialog.showAndWait();
+        showUntilClosed(dialog);
+    }
+
+    /**
+     * Warns about temporary output that could not be deleted.
+     *
+     * @param leftover the remaining output
+     */
+    public void showLeftover(LeftoverOutput leftover) {
+        var explanation = new Label(leftover.explanation());
+        explanation.setWrapText(true);
+        explanation.setMinHeight(Region.USE_PREF_SIZE);
+        var path = new TextField(leftover.path().toString()); // Can be copied, and scrolls if it is long.
+        path.setEditable(false);
+        path.getStyleClass().add("technical");
+        var content = new VBox(explanation, path);
+        content.getStyleClass().add("leftover");
+
+        var dialog = new Dialog<Void>();
+        dialog.setHeaderText("Temporary files remain");
+        dialog.getDialogPane().setContent(content);
+        showUntilClosed(dialog);
     }
 
     /**
@@ -105,6 +129,12 @@ public final class Dialogs {
      */
     public Optional<Path> selectFolder(Optional<Path> start) {
         return browse(BrowserMode.FOLDER, start.orElse(lastFolder)).stream().findFirst();
+    }
+
+    private void showUntilClosed(Dialog<Void> dialog) {
+        dialog.getDialogPane().getButtonTypes().add(new ButtonType("Close", ButtonData.CANCEL_CLOSE));
+        prepare(dialog);
+        dialog.showAndWait();
     }
 
     private List<Path> browse(BrowserMode mode, Path start) {

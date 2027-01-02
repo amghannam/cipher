@@ -2,6 +2,8 @@ package com.cipher.ui;
 
 import com.cipher.FxToolkit;
 import com.cipher.FxToolkitExtension;
+import com.cipher.exception.LeftoverContents;
+import com.cipher.operation.LeftoverOutput;
 import java.nio.file.Path;
 import java.util.Optional;
 import javafx.scene.Node;
@@ -37,6 +39,35 @@ class OperationPaneTest {
 
         String details = ((Label) find(pane, "#details")).getText();
         assertTrue(details.contains("deleted") && details.contains(deleted.toString()), details);
+        assertFalse(find(pane, "#openButton").isVisible());
+    }
+
+    @Test
+    void remainingTemporaryFilesAreNamed() throws Exception {
+        var remaining = directory.resolve(".cipher-1.partial");
+        var pane = FxToolkit.call(OperationPane::new);
+
+        FxToolkit.run(() -> {
+            pane.showCancelled();
+            pane.showLeftover(new LeftoverOutput(remaining, LeftoverContents.DECRYPTED));
+        });
+
+        var warning = (Label) find(pane, "#leftoverWarning");
+        assertTrue(warning.isVisible());
+        assertTrue(warning.getText().contains("decrypted files") && warning.getText().contains(remaining.toString()));
+        assertTrue(find(pane, "#openButton").isVisible());
+    }
+
+    @Test
+    void warningDisappearsWithNextOperation() throws Exception {
+        var pane = FxToolkit.call(OperationPane::new);
+
+        FxToolkit.run(() -> {
+            pane.showLeftover(new LeftoverOutput(directory, LeftoverContents.ENCRYPTED));
+            pane.begin();
+        });
+
+        assertFalse(find(pane, "#leftoverWarning").isVisible());
         assertFalse(find(pane, "#openButton").isVisible());
     }
 

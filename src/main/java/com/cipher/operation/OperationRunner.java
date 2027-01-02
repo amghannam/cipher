@@ -105,11 +105,14 @@ public final class OperationRunner implements AutoCloseable {
         try {
             T result = task.work().perform(monitor);
             finish(running.completed(clock.instant(), result), () -> observer.onSuccess(result));
-        } catch (OperationCancelledException _) {
-            finish(running.cancelled(clock.instant()), observer::onCancelled);
+        } catch (OperationCancelledException e) {
+            var leftover = LeftoverOutput.of(e);
+            finish(running.cancelled(clock.instant()), () -> observer.onCancelled(leftover));
         } catch (Throwable e) { // The observer must learn about every failure, including errors.
             var description = FailureDescription.of(e);
-            finish(running.failed(clock.instant(), description.summary()), () -> observer.onFailure(description));
+            var leftover = LeftoverOutput.of(e);
+            finish(running.failed(clock.instant(), description.summary()),
+                    () -> observer.onFailure(description, leftover));
             LOGGER.warn("{} failed: {}", task.type(), FailureTrace.of(e));
         }
     }

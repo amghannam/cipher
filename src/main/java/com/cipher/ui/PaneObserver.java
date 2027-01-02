@@ -1,8 +1,10 @@
 package com.cipher.ui;
 
 import com.cipher.operation.FailureDescription;
+import com.cipher.operation.LeftoverOutput;
 import com.cipher.operation.OperationObserver;
 import com.cipher.operation.ProgressSnapshot;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
@@ -38,13 +40,15 @@ record PaneObserver<T>(OperationPane pane, Consumer<T> successHandler, Consumer<
     }
 
     @Override
-    public void onFailure(FailureDescription failure) {
+    public void onFailure(FailureDescription failure, Optional<LeftoverOutput> leftover) {
         pane.showFailure(failure);
+        leftover.ifPresent(pane::showLeftover);
         failureHandler.accept(failure);
     }
 
     @Override
-    public void onCancelled() {
+    public void onCancelled(Optional<LeftoverOutput> leftover) {
         pane.showCancelled();
+        leftover.ifPresent(pane::showLeftover);
     }
 }
