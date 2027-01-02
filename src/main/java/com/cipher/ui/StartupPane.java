@@ -30,13 +30,13 @@ public final class StartupPane extends BorderPane {
 
     private static final Phase TRACE = new Phase(250, 1450, Interpolator.EASE_BOTH);
     private static final Phase FILL = new Phase(1250, 1700, Interpolator.EASE_OUT);
-    private static final Phase INSERT_KEY = new Phase(1550, 2150, Interpolator.SPLINE(0.2, 0.8, 0.2, 1));
+    private static final Phase INSERT_KEY = new Phase(1550, 2150, Interpolator.ofSpline(0.2, 0.8, 0.2, 1));
     private static final Phase FLASH = new Phase(2100, 2600, Interpolator.EASE_OUT);
     private static final Phase SHOW_CAPTION = new Phase(2950, 3400, Interpolator.EASE_OUT);
     private static final Duration INTRODUCTION = Duration.millis(3800);
 
     private static final Phase DISMISS = new Phase(0, 300, Interpolator.EASE_IN); // Follows the introduction.
-    private static final Phase EXPAND = new Phase(0, 800, Interpolator.SPLINE(0.6, 0, 0.2, 1));
+    private static final Phase EXPAND = new Phase(0, 800, Interpolator.ofSpline(0.6, 0, 0.2, 1));
 
     private static final double OUTLINE_LENGTH = 425; // Slightly more than the perimeter of the ring.
     private static final double KEY_DISTANCE = 45;
