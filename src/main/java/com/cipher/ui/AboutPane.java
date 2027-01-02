@@ -12,7 +12,9 @@ final class AboutPane extends VBox {
     @FXML
     private Label version;
     @FXML
-    private Label runtime;
+    private Label javaRuntime;
+    @FXML
+    private Label interfaceLibrary;
 
     /**
      * Creates the pane with the details of this build and runtime.
@@ -20,8 +22,7 @@ final class AboutPane extends VBox {
     AboutPane() {
         ViewLoader.loadInto(this, "/fxml/about.fxml");
         version.setText("Version " + ApplicationInfo.load().version());
-        runtime.setText("Java " + Runtime.version() + "\n"
-                + System.getProperty("java.vendor") + "\n"
-                + "JavaFX " + System.getProperty("javafx.runtime.version"));
+        javaRuntime.setText(System.getProperty("java.version") + " (" + System.getProperty("java.vendor") + ")");
+        interfaceLibrary.setText("JavaFX " + System.getProperty("javafx.version"));
     }
 }

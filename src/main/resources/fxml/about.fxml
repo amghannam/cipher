@@ -21,7 +21,14 @@
     <Label text="Contents and names are protected with AES-256-GCM authenticated encryption. CIPHER never connects to a network, collects no data, and never stores passphrases. A lost passphrase cannot be recovered. CIPHER has not been independently audited."
            styleClass="body-text" wrapText="true" minHeight="-Infinity"/>
     <Label text="RUNTIME" styleClass="section-title"/>
-    <Label fx:id="runtime" styleClass="technical" minHeight="-Infinity"/>
+    <HBox styleClass="fact">
+        <Label text="Java runtime" styleClass="fact-label"/>
+        <Label fx:id="javaRuntime" styleClass="fact-value"/>
+    </HBox>
+    <HBox styleClass="fact">
+        <Label text="Interface library" styleClass="fact-label"/>
+        <Label fx:id="interfaceLibrary" styleClass="fact-value"/>
+    </HBox>
     <Label text="ACKNOWLEDGMENTS" styleClass="section-title"/>
     <Label text="OpenJFX, Google Tink, Google Gson, Protocol Buffers, SLF4J, and Logback. Typefaces: IBM Plex and Chakra Petch, licensed under the SIL Open Font License. Passphrase words: Electronic Frontier Foundation, licensed under CC BY 4.0."
            styleClass="body-text" wrapText="true" minHeight="-Infinity"/>
