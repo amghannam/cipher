@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SoundCueTest {
 
     private static final double MAXIMUM_SECONDS = 1.3;
+    private static final double MAXIMUM_DIGIT_SECONDS = 0.15; // Ends before the next digit when typing quickly.
     private static final double MAXIMUM_STARTUP_SECONDS = 6; // The animation and the time in which the sound fades.
 
     @ParameterizedTest
@@ -25,7 +26,11 @@ class SoundCueTest {
         try (var audio = AudioSystem.getAudioInputStream(SoundCue.class.getResource(cue.resource()))) {
             double seconds = audio.getFrameLength() / audio.getFormat().getFrameRate();
 
-            double maximum = cue == SoundCue.STARTUP ? MAXIMUM_STARTUP_SECONDS : MAXIMUM_SECONDS;
+            double maximum = switch (cue) {
+                case STARTUP -> MAXIMUM_STARTUP_SECONDS;
+                case DIGIT_ENTERED -> MAXIMUM_DIGIT_SECONDS;
+                default -> MAXIMUM_SECONDS;
+            };
             assertTrue(seconds > 0 && seconds <= maximum, seconds + " seconds");
         }
     }
@@ -40,7 +45,7 @@ class SoundCueTest {
     }
 
     @ParameterizedTest
-    @EnumSource(names = {"STARTUP", "ACCESS_GRANTED", "SIGNED_OUT"})
+    @EnumSource(names = {"STARTUP", "DIGIT_ENTERED", "ACCESS_GRANTED", "SIGNED_OUT", "EXIT"})
     void sessionSoundsFollowCompletionPreference(SoundCue cue) {
         assertTrue(cue.isEnabled(new Settings.Sounds(true, true, false, false)));
         assertFalse(cue.isEnabled(new Settings.Sounds(true, false, true, true)));

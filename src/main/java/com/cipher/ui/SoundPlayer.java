@@ -1,6 +1,14 @@
 package com.cipher.ui;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.time.Duration;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.LineEvent;
 import javax.sound.sampled.LineUnavailableException;
@@ -14,9 +22,11 @@ import org.slf4j.LoggerFactory;
 public final class SoundPlayer {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SoundPlayer.class);
+    private static final Duration EXIT_LIMIT = Duration.ofSeconds(2); // In case the audio device does not respond.
 
     private final SettingsModel settings;
     private final AudioDevice device;
+    private final Consumer<List<SoundCue>> output;
 
     /**
      * Creates a player.
@@ -25,8 +35,20 @@ public final class SoundPlayer {
      * @param device   the audio output, which all players share
      */
     public SoundPlayer(SettingsModel settings, AudioDevice device) {
+        this(settings, device, SoundPlayer::start);
+    }
+
+    /**
+     * Creates a player with a replaceable output.
+     *
+     * @param settings the source of the sound preferences
+     * @param device   the audio output, which all players share
+     * @param output   the action that plays enabled sounds in order without blocking
+     */
+    SoundPlayer(SettingsModel settings, AudioDevice device, Consumer<List<SoundCue>> output) {
         this.settings = settings;
         this.device = device;
+        this.output = output;
     }
 
     /**
@@ -39,14 +61,16 @@ public final class SoundPlayer {
     }
 
     /**
-     * Plays a sound if the user has enabled it.
+     * Plays the sounds that the user has enabled. Sounds that are passed together never overlap, because they are
+     * joined into a single one. Separate calls play independently of each other.
      *
-     * @param cue the event to accompany
+     * @param cues the events to accompany, in order
      */
-    public void play(SoundCue cue) {
+    public void play(SoundCue... cues) {
         prepareDevice(); // The user may have turned sounds on since the start of the session.
-        if (cue.isEnabled(settings.current().sounds())) {
-            Thread.ofVirtual().name("cipher-sound").start(() -> playNow(cue));
+        List<SoundCue> enabled = Stream.of(cues).filter(cue -> cue.isEnabled(settings.current().sounds())).toList();
+        if (!enabled.isEmpty()) {
+            output.accept(enabled);
         }
     }
 
@@ -65,6 +89,43 @@ public final class SoundPlayer {
         return soundtrack;
     }
 
+    /**
+     * Joins sounds, so that each one starts with the sample after the last one of its predecessor.
+     *
+     * @param cues the sounds in order
+     * @return the joined sound in the format of the audio device
+     * @throws IOException                   if a sound cannot be read
+     * @throws UnsupportedAudioFileException if a sound has an unknown format
+     */
+    static AudioInputStream join(List<SoundCue> cues) throws IOException, UnsupportedAudioFileException {
+        var samples = new ByteArrayOutputStream();
+        for (SoundCue cue : cues) {
+            try (var audio = AudioSystem.getAudioInputStream(SoundPlayer.class.getResource(cue.resource()));
+                 var converted = AudioSystem.getAudioInputStream(AudioDevice.FORMAT, audio)) {
+                converted.transferTo(samples);
+            }
+        }
+
+        return new AudioInputStream(new ByteArrayInputStream(samples.toByteArray()), AudioDevice.FORMAT,
+                samples.size() / AudioDevice.FORMAT.getFrameSize());
+    }
+
+    private static void start(List<SoundCue> cues) {
+        Thread sound = Thread.ofVirtual().name("cipher-sound").start(() -> playNow(cues));
+        if (cues.contains(SoundCue.EXIT)) {
+            // The process ends without waiting for virtual threads, but not before this one.
+            Thread.ofPlatform().name("cipher-exit-sound").daemon(false).start(() -> awaitEnd(sound));
+        }
+    }
+
+    private static void awaitEnd(Thread sound) {
+        try {
+            sound.join(EXIT_LIMIT);
+        } catch (InterruptedException _) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     private static void playNow(SoundCue cue, Soundtrack soundtrack) {
         try (var audio = AudioSystem.getAudioInputStream(SoundPlayer.class.getResource(cue.resource()));
              var line = AudioSystem.getSourceDataLine(audio.getFormat())) {
@@ -77,16 +138,19 @@ public final class SoundPlayer {
         }
     }
 
-    private static void playNow(SoundCue cue) {
-        try (var audio = AudioSystem.getAudioInputStream(SoundPlayer.class.getResource(cue.resource()))) {
-            var clip = AudioSystem.getClip();
+    private static void playNow(List<SoundCue> cues) {
+        var ended = new CountDownLatch(1);
+        try (var audio = join(cues); var clip = AudioSystem.getClip()) {
             clip.addLineListener(event -> {
                 if (event.getType() == LineEvent.Type.STOP) {
-                    clip.close();
+                    ended.countDown();
                 }
             });
             clip.open(audio);
             clip.start();
+            ended.await();
+        } catch (InterruptedException _) {
+            Thread.currentThread().interrupt();
         } catch (IOException | LineUnavailableException | UnsupportedAudioFileException | IllegalArgumentException e) {
             logFailure(e);
         }

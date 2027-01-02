@@ -18,8 +18,12 @@ import org.slf4j.LoggerFactory;
  */
 public final class AudioDevice {
 
+    /**
+     * The format of everything that is played without a {@link Soundtrack}.
+     */
+    static final AudioFormat FORMAT = new AudioFormat(44_100, Short.SIZE, 2, true, false);
+
     private static final Logger LOGGER = LoggerFactory.getLogger(AudioDevice.class);
-    private static final AudioFormat FORMAT = new AudioFormat(44_100, Short.SIZE, 2, true, false);
     private static final int SILENT_FRAMES = 2_205; // 50 milliseconds
 
     private final LineSource source;

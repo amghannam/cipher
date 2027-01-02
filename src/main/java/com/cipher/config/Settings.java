@@ -19,7 +19,8 @@ public record Settings(
      * The interface sound preferences.
      *
      * @param enabled      whether any sound is played
-     * @param completion   whether sounds mark successful operations, the startup, signing in, and signing out
+     * @param completion   whether sounds mark successful operations, the startup, entered digits, signing in,
+     *                     signing out, and exiting
      * @param failure      whether a sound marks failed operations and denied access
      * @param notification whether a sound marks cancelled operations
      */

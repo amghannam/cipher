@@ -62,7 +62,7 @@ public final class LoginController {
      * Creates the controller.
      *
      * @param guard  the protection against repeated failures
-     * @param sounds the player for the access signals
+     * @param sounds the player for the keypad, the access signals, and the exit button
      */
     public LoginController(LoginGuard guard, SoundPlayer sounds) {
         this.guard = guard;
@@ -158,6 +158,7 @@ public final class LoginController {
 
     @FXML
     private void exit() {
+        sounds.play(SoundCue.EXIT);
         exitHandler.run();
     }
 
@@ -182,6 +183,8 @@ public final class LoginController {
             grantAccess();
         } else if (entry.isComplete()) {
             denyAccess();
+        } else {
+            sounds.play(SoundCue.DIGIT_ENTERED);
         }
     }
 
@@ -191,7 +194,7 @@ public final class LoginController {
         hint.setVisible(false);
         accessStatus.show(Tone.SUCCESS, "ACCESS GRANTED");
         terminalStatus.show(Tone.SUCCESS, "TERMINAL UNLOCKED");
-        sounds.play(SoundCue.ACCESS_GRANTED);
+        sounds.play(SoundCue.DIGIT_ENTERED, SoundCue.ACCESS_GRANTED);
 
         var confirmation = new PauseTransition(CONFIRMATION_TIME);
         confirmation.setOnFinished(_ -> accessGrantedHandler.run());
@@ -200,7 +203,7 @@ public final class LoginController {
 
     private void denyAccess() {
         int attemptsLeft = guard.recordFailure();
-        sounds.play(SoundCue.FAILURE);
+        sounds.play(SoundCue.DIGIT_ENTERED, SoundCue.FAILURE);
         Motion.shake(display);
         entry.clear();
         showDigits();

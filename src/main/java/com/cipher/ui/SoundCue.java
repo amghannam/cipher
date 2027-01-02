@@ -16,6 +16,12 @@ public enum SoundCue {
     STARTUP("/sounds/startup.wav", Settings.Sounds::completion),
 
     /**
+     * The user entered a digit of the access code. All digits sound the same, so that listening does not reveal the
+     * code. The preference for successful operations applies.
+     */
+    DIGIT_ENTERED("/sounds/digit-entered.wav", Settings.Sounds::completion),
+
+    /**
      * The user signed in. The preference for successful operations applies.
      */
     ACCESS_GRANTED("/sounds/access-granted.wav", Settings.Sounds::completion),
@@ -24,6 +30,11 @@ public enum SoundCue {
      * The user signed out. The preference for successful operations applies.
      */
     SIGNED_OUT("/sounds/signed-out.wav", Settings.Sounds::completion),
+
+    /**
+     * The user closed the application with the exit button. The preference for successful operations applies.
+     */
+    EXIT("/sounds/exit.wav", Settings.Sounds::completion),
 
     /**
      * An operation completed successfully.

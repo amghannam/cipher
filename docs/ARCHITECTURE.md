@@ -41,6 +41,8 @@ Responsibilities within `ui` are divided as follows:
 - `StartupPane` contains the startup animation. It shares the layout of the login screen, because its last frame has to
   match the first one of that screen. `Soundtrack` keeps its sound in step, even if the audio device starts late.
 - `AudioDevice` outlasts the sessions and holds one audio line open, so that sounds start without a noticeable delay.
+- `SoundPlayer` joins sounds that belong together, such as the last digit and its result, into one. They cannot overlap,
+  which a delay could not guarantee.
 - `OperationCenter` only publishes the state of the running operation. `CompositionRoot` connects its outcomes to
   sounds.
 
@@ -85,12 +87,14 @@ Verification performs the same reading steps and discards the contents.
 | `cipher-operation`        | One encryption, decryption, or verification at a time       |
 | Virtual threads           | Short queries: queued items, container headers, and folders |
 | `cipher-sound*`           | Virtual threads that open the audio output and play sounds  |
+| `cipher-exit-sound`       | Keeps the process alive until the exit sound has ended      |
 
 - `OperationRunner` passes all notifications to the JavaFX thread. Progress is reported at most about every 80 ms.
 - Only one operation runs at a time. Parallel operations would compete for the same drive and complicate the interface.
 - Cancellation is cooperative. The worker checks a token for every scanned item and every copied block. It is not
   checked during key derivation, which takes a fraction of a second, or after the output has been committed.
 - On exit, a running operation is cancelled and has 10 seconds to delete its temporary files.
+- The exit button closes the window at once. Its sound has up to two seconds to end before the process does.
 
 Memory use does not depend on file sizes, because contents are processed in 1 MiB segments. It grows with the number of
 entries, because the manifest is held in memory. An integration test processes a 400 MB file with a 256 MB heap.

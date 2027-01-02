@@ -40,7 +40,8 @@ CIPHER opens with an animation of less than five seconds, accompanied by sound. 
 can also start typing the access code right away, because the first digit already counts. To turn the animation or the
 sounds off, see [Settings](#settings).
 
-Enter the access code `0451` on the keypad or the keyboard. It is checked after the fourth digit.
+Enter the access code `0451` on the keypad or the keyboard. A soft sound confirms every digit, and the code
+is checked after the fourth one.
 
 Three wrong codes in a row lock the keypad for 30 minutes. Closing CIPHER neither ends the lockout nor resets the count
 of wrong codes, and the correct code is refused until the countdown ends. **Exit** closes CIPHER.

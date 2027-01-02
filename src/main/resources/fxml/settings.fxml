@@ -31,7 +31,7 @@
                 <CheckBox fx:id="soundsEnabled" text="Play interface sounds"/>
                 <VBox fx:id="soundChoices" styleClass="nested-options">
                     <CheckBox fx:id="completionSound"
-                              text="When CIPHER starts, an operation completes, or you sign in or out"/>
+                              text="When CIPHER starts, an operation completes, or you use the keypad, sign in, sign out, or exit"/>
                     <CheckBox fx:id="failureSound" text="When an operation fails or access is denied"/>
                     <CheckBox fx:id="notificationSound" text="When an operation is cancelled"/>
                 </VBox>
