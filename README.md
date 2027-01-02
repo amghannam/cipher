@@ -100,7 +100,7 @@ Containers do not depend on CIPHER. The script [`tools/decrypt_cph.py`](tools/de
 computer with Python 3.10 or later. It is a single file and not part of the installed application, so keep a copy of it
 with your containers.
 
-1. Install the package that provides the encryption algorithms. This is the only step that needs an internet connection:
+1. Install the package that provides the encryption algorithms. An internet connection is required for this step.
 
    ```shell
    python -m pip install cryptography
