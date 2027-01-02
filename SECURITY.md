@@ -63,9 +63,25 @@ example on a lost drive, in cloud storage, or in transit:
 
 [CONTAINER_FORMAT.md](docs/CONTAINER_FORMAT.md) describes every byte of the format.
 
+## Decryption Script
+
+`tools/decrypt_cph.py` decrypts containers without CIPHER. It is an independent implementation of the format in Python,
+and has not been audited either. It performs the same checks as CIPHER, including those against hostile containers, and
+also publishes its output only after the whole container has been authenticated. It differs in these respects:
+
+- The algorithms come from Python and its `cryptography` package, which both use OpenSSL, instead of the JDK and Tink.
+- Python cannot overwrite passphrases and keys, so they may remain in memory until the script ends, and in the page file
+  or a crash dump after that.
+- The passphrase is not displayed while it is entered, and cannot be passed on the command line. Passing it through the
+  standard input is possible, but then the program or file that supplies it has to be protected.
+- The script does not check the free space in advance. If the drive is full, it fails and deletes its output.
+
+Only use a copy of the script from a source that you trust, because a manipulated one could reveal the passphrase.
+
 ## Assumptions
 
-- The operating system, the Java runtime, and Google Tink work correctly, and `SecureRandom` is unpredictable.
+- The operating system, the Java runtime, and Google Tink work correctly, and `SecureRandom` is unpredictable. For the
+  decryption script, the same applies to Python and its `cryptography` package.
 - The user chooses or generates a strong passphrase and shares it through a separate channel.
 - The installed copy of CIPHER is genuine. The distribution is currently not digitally signed.
 
@@ -104,9 +120,11 @@ There is no recovery mechanism, master key, or backdoor. Without the passphrase,
   about two seconds, deletes everything else, and then shows what remains and where.
 - **After a power failure, a crash, or a forced termination, temporary files can remain without a warning.** The same
   applies if Windows ends CIPHER when you sign out or shut down.
+- The decryption script uses a temporary folder of the same form, and the same applies to it.
 - A remaining folder can contain decrypted files. Delete leftover `.cipher-*.partial` items manually. CIPHER does not
   remove them automatically, because another running instance may be using them.
-- Restored files receive the default permissions of the destination folder.
+- On Windows, restored files inherit the permissions of the destination folder. On macOS and Linux, only the user who
+  decrypted them can open the new folder. The same applies to the decryption script.
 
 ## Filesystem Safety
 

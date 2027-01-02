@@ -1,7 +1,11 @@
 # CIPHER Container Format, Version 1
 
-This document specifies the `.cph` file format completely enough to write an independent decoder. The test
-`ContainerFormatSpecificationTest` is such a decoder: it uses only the JDK and reads containers written by CIPHER.
+This document specifies the `.cph` file format completely enough to write an independent decoder. There are two:
+
+- [`tools/decrypt_cph.py`](../tools/decrypt_cph.py) is a complete one in Python, which satisfies all
+  [reader requirements](#reader-requirements). The [README](../README.md#decrypt-without-cipher) explains how to use it.
+- The test `ContainerFormatSpecificationTest` uses only the JDK and reads containers written by CIPHER. It is minimal
+  and omits most checks.
 
 ## Conventions
 
@@ -126,7 +130,9 @@ A path consists of one or more names. Every name must satisfy all of these rules
 container can be restored anywhere:
 
 - It has at most 255 UTF-16 code units, which is the limit of Windows.
-- It is not empty or blank, and does not end with a dot or a space. This excludes `.` and `..`.
+- It is not empty or blank, and does not end with a dot or a space. This excludes `.` and `..`. A name is blank if it
+  consists only of whitespace, which does not include the control character `U+0085` and the non-breaking spaces
+  `U+00A0`, `U+2007`, and `U+202F`.
 - It contains no control characters (`00` to `1F`, `7F`) and none of `/ \ : * ? " < > |`.
 - It is not a name reserved by Windows, ignoring case, trailing spaces, and any extension: `CON`, `PRN`, `AUX`, `NUL`,
   `CONIN$`, `CONOUT$`,
@@ -177,3 +183,4 @@ person, and it cannot reveal that a container was replaced by an older one with 
 - CIPHER writes the newest version and is intended to keep reading all earlier ones.
 - `src/test/resources/containers/sample-v1.cph` is a permanent reference file. It must never be regenerated. A release
   that cannot read it breaks compatibility. Its passphrase is `compatibility sample`.
+- `tools/decrypt_cph.py` reads the same file in its tests, and has to support every version that CIPHER writes.

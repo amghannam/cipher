@@ -19,3 +19,6 @@ CIPHER includes the following third-party components. Each one remains under its
 
 The font licenses are included in the application archive under `fonts/`. The word list was created by the Electronic
 Frontier Foundation. CIPHER includes its words without the dice numbers.
+
+The script `tools/decrypt_cph.py` requires the Python package [cryptography](https://github.com/pyca/cryptography),
+which is licensed under Apache-2.0 or BSD-3-Clause. It is not included and has to be installed separately.

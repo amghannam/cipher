@@ -34,6 +34,11 @@ The diagram shows the main direction of dependencies. No package depends on one 
 | `config`      | Settings and the locations of application files                                           |
 | `exception`   | The failures that CIPHER can explain to the user                                          |
 
+The script `tools/decrypt_cph.py` is not part of the application. It implements the container format a second time, in
+Python, so that containers can be decrypted without CIPHER. It shares no code with the application, and its tests are
+next to it. They decrypt the same reference container as `FormatCompatibilityTest`, so both implementations have to
+agree. A change to the format or to the rules for names has to be made in both.
+
 Responsibilities within `ui` are divided as follows:
 
 - Each controller handles the input and output of one view. `MeasuredQueue` measures queued items, `SuggestedText` fills
@@ -102,6 +107,8 @@ Responsibilities within `ui` are divided as follows:
 5. After the last segment has been authenticated, the directory is renamed to a new folder named after the container.
 
 Verification performs the same reading steps and discards the contents.
+
+`tools/decrypt_cph.py` follows the same order, but always restores everything and does not check the drive in advance.
 
 ## Threading
 
@@ -197,3 +204,5 @@ original reason is kept. `OperationRunner` passes it on as a `LeftoverOutput`, a
 | Motion only in `Motion`, `StartupPane`, and the style sheet | Keeps animations restrained, and ensures that all of them honor reduced motion.         |
 | Audio line open but stopped                                 | Opening the first line is slow, and a playing one could keep the system awake.          |
 | Session-only activity history                               | A persistent list of protected files would itself be sensitive.                         |
+| Separate decryption script in Python                        | Files stay accessible without CIPHER, and a second decoder confirms the specification.  |
+| The script is a single file that only decrypts              | It is easy to keep with containers, and only CIPHER has to create them correctly.       |

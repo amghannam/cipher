@@ -27,6 +27,10 @@ replay_pid*
 # Visual Studio Code
 /.vscode/
 
+# Python
+__pycache__/
+.venv/
+
 # Operating systems
 .DS_Store
 Desktop.ini

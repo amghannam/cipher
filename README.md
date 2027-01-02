@@ -21,6 +21,7 @@ It works entirely offline, without accounts, servers, or telemetry.
 - Restore everything, or only the files you select, into a new folder. Existing files are never overwritten.
 - Inspect a container without its passphrase, or verify its integrity and list its contents without extracting it.
 - Detect wrong passphrases, modifications, and incomplete transfers.
+- Decrypt containers on computers without CIPHER, with a [Python script](#decrypt-without-cipher).
 - Process large files with constant memory, visible progress, and safe cancellation.
 - Follow the system setting for reduced motion, which turns off all interface animations, including the one at startup.
 - Review the operations of the current session, filtered by type and status.
@@ -31,7 +32,8 @@ It works entirely offline, without accounts, servers, or telemetry.
 
 ## Technology
 
-Java 25, JavaFX 27, Google Tink, Gson, SLF4J with Logback, JUnit 6, and Maven.
+Java 25, JavaFX 27, Google Tink, Gson, SLF4J with Logback, JUnit 6, and Maven. The separate decryption script uses
+Python and its `cryptography` package.
 
 ## User Guide
 
@@ -92,6 +94,34 @@ The files appear in a new folder named after the container once the whole contai
 restore only a part of it. **Open Folder** shows them in the file manager, and highlights the item if there is only one.
 **Reset** empties all fields and deselects the container, here and on the **Inspect** screen.
 
+### Decrypt Without CIPHER
+
+Containers do not depend on CIPHER. The script [`tools/decrypt_cph.py`](tools/decrypt_cph.py) decrypts them on any
+computer with Python 3.10 or later. It is a single file and not part of the installed application, so keep a copy of it
+with your containers.
+
+1. Install the package that provides the encryption algorithms. This is the only step that needs an internet connection:
+
+   ```shell
+   python -m pip install cryptography
+   ```
+
+2. Run the script, and enter the passphrase when it asks for it. Nothing is displayed while you type.
+
+   ```shell
+   python decrypt_cph.py Documents.cph
+   ```
+
+On Windows, the command may be `py` instead of `python`, and on macOS and Linux `python3`.
+
+The files appear in a new folder next to the container. To use another location, add `--destination` and an existing
+folder. As in CIPHER, existing files are never overwritten, and nothing is restored unless the whole container has been
+authenticated. The script always restores everything, and it cannot create containers.
+
+To use the script in a pipeline, pass the passphrase as the first line of the standard input, encoded in UTF-8. There is
+deliberately no option for it, because other programs can see the command line. The exit code is `0` for success, `1`
+for a failure, `2` for invalid arguments, and `130` after `Ctrl`+`C`.
+
 ### Inspect
 
 Select a container to see its format and algorithms. This only validates its structure. Enter the passphrase and select
@@ -136,6 +166,7 @@ default location refers to a folder that does not exist. **Restore Defaults** re
 
 - JDK 25 or later, with `JAVA_HOME` set to it
 - An internet connection for the first build, which downloads Maven and the dependencies
+- Python 3.10 or later with the `cryptography` package, only for the tests of the decryption script
 
 ### Commands
 
@@ -150,6 +181,9 @@ Use `.\mvnw.cmd` in PowerShell and the Windows command prompt, and `./mvnw` in o
 
 The tests include the user interface and need no display. They temporarily require about 1.5 GB of free disk space.
 
+Maven does not run the tests of the [decryption script](#decrypt-without-cipher). Run them with
+`python -m unittest discover tools`.
+
 ### IntelliJ IDEA
 
 1. Open the directory that contains `pom.xml`, and let IntelliJ import the Maven project.
@@ -159,6 +193,10 @@ The tests include the user interface and need no display. They temporarily requi
    at startup.
 
 Start `CipherLauncher` rather than `CipherApplication`, which cannot be started directly from the class path.
+
+To work on the decryption script as well, install the Python plugin. Under **File > Project Structure**, add a Python
+interpreter that has the `cryptography` package to **SDKs**, and a **Python** facet that uses it to the `CIPHER` module.
+Without them, IntelliJ may mark the imports of the script as errors. The JDK of the project stays the same.
 
 ### Packaging
 
@@ -183,7 +221,8 @@ for the build, so check its license before distributing the result.
 ### Continuous Integration
 
 GitHub runs all tests on Windows, macOS, and Linux for every change to `main` and every pull request, and tests the
-Windows installer. The steps are defined in `.github/workflows/build.yml`.
+Windows installer. It also tests the decryption script on all three systems, with the oldest supported and a recent
+version of Python. The steps are defined in `.github/workflows/build.yml`.
 
 ### Documentation
 
