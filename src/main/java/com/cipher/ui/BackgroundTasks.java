@@ -34,7 +34,7 @@ final class BackgroundTasks {
             try {
                 T result = query.call();
                 Platform.runLater(() -> onSuccess.accept(result));
-            } catch (Exception e) {
+            } catch (Throwable e) { // The caller waits for an outcome, even after an error such as a lack of memory.
                 LOGGER.debug("A background query failed: {}", FailureTrace.of(e));
                 var failure = FailureDescription.of(e);
                 Platform.runLater(() -> onFailure.accept(failure));

@@ -112,6 +112,8 @@ public record ActivityRecord(
             throw new IllegalStateException("An operation cannot change from " + status + " to " + next);
         }
 
-        return new ActivityRecord(id, type, startedAt, next, Duration.between(startedAt, now), newTotals, newFailure);
+        var elapsed = Duration.between(startedAt, now);
+        var newDuration = elapsed.isNegative() ? Duration.ZERO : elapsed; // The system clock can be set back.
+        return new ActivityRecord(id, type, startedAt, next, newDuration, newTotals, newFailure);
     }
 }

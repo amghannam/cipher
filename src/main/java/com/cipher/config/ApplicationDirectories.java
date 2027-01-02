@@ -1,7 +1,9 @@
 package com.cipher.config;
 
+import com.cipher.service.PathText;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.function.UnaryOperator;
 
 /**
@@ -56,7 +58,10 @@ public record ApplicationDirectories(Path configuration, Path logs) {
         return new ApplicationDirectories(configurationRoot.resolve(name), stateRoot.resolve(name).resolve("logs"));
     }
 
+    /**
+     * Ignores values that are not full paths. The files would otherwise depend on where CIPHER was started.
+     */
     private static Path directory(String configured, Path fallback) {
-        return configured == null || configured.isBlank() ? fallback : Path.of(configured);
+        return Optional.ofNullable(configured).flatMap(PathText::fullPath).orElse(fallback);
     }
 }

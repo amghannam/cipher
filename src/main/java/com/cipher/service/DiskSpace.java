@@ -39,13 +39,17 @@ final class DiskSpace {
      * measured instead.
      *
      * @param failure the failure reported by the filesystem
-     * @param output  the file that was being written
+     * @param output  the file or directory that was being written
      * @return the exception to throw
      */
     static FileProcessingException explainWriteFailure(IOException failure, Path output) {
         var problem = FileProblem.classify(failure);
-        boolean exhausted = problem == FileProblem.INPUT_OUTPUT_FAILURE && isExhausted(output.getParent());
+        boolean exhausted = problem == FileProblem.INPUT_OUTPUT_FAILURE && isExhausted(directoryOf(output));
         return new FileProcessingException(exhausted ? FileProblem.INSUFFICIENT_SPACE : problem, output, failure);
+    }
+
+    private static Path directoryOf(Path output) {
+        return output.getParent() == null ? output : output.getParent(); // The output can be an entire drive.
     }
 
     private static boolean isExhausted(Path directory) {

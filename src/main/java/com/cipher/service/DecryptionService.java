@@ -20,6 +20,8 @@ import java.nio.file.attribute.FileTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Restores the contents of containers, either completely or in part.
@@ -29,6 +31,7 @@ import java.util.Set;
  */
 public final class DecryptionService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(DecryptionService.class);
     private static final String FALLBACK_DIRECTORY_NAME = "Decrypted files";
 
     private final ContainerEngine engine;
@@ -54,6 +57,21 @@ public final class DecryptionService {
     public DecryptionResult decrypt(DecryptionRequest request, OperationMonitor monitor) {
         try (var container = ContainerFile.open(engine, request.container())) {
             return restore(container, request, monitor);
+        }
+    }
+
+    /**
+     * Restores the modification time, as far as the drive permits it. Some refuse certain times, or changes by anyone
+     * but the owner. The contents are complete nevertheless, so this is no reason to discard them.
+     *
+     * @param entry  the entry with the original time
+     * @param output the restored file or directory
+     */
+    static void restoreTime(ManifestEntry entry, Path output) {
+        try {
+            Files.setLastModifiedTime(output, FileTime.fromMillis(entry.lastModifiedMillis()));
+        } catch (IOException e) {
+            LOGGER.debug("A modification time could not be restored ({})", e.getClass().getSimpleName());
         }
     }
 
@@ -116,20 +134,11 @@ public final class DecryptionService {
         restoreTime(entry, output);
     }
 
-    private static void restoreTime(ManifestEntry entry, Path output) throws IOException {
-        Files.setLastModifiedTime(output, FileTime.fromMillis(entry.lastModifiedMillis()));
-    }
-
     private static void restoreDirectoryTimes(Manifest manifest, Path root) {
         List<ManifestEntry> deepestFirst = manifest.entries().reversed();
         for (var entry : deepestFirst) {
             if (!entry.isFile()) {
-                Path directory = resolve(entry, root);
-                try {
-                    restoreTime(entry, directory);
-                } catch (IOException e) {
-                    throw DiskSpace.explainWriteFailure(e, directory);
-                }
+                restoreTime(entry, resolve(entry, root));
             }
         }
     }

@@ -2,9 +2,12 @@ package com.cipher.service;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 /**
  * The selection of files and directories for the next container.
@@ -14,7 +17,7 @@ import java.util.List;
  */
 public final class EncryptionQueue {
 
-    private final List<QueueItem> items = new ArrayList<>();
+    private final Map<Path, QueueItem> items = new LinkedHashMap<>();
 
     /**
      * Returns the queued items in the order in which they were added.
@@ -22,7 +25,7 @@ public final class EncryptionQueue {
      * @return an immutable snapshot
      */
     public List<QueueItem> items() {
-        return List.copyOf(items);
+        return List.copyOf(items.values());
     }
 
     /**
@@ -39,10 +42,11 @@ public final class EncryptionQueue {
             if (covers(normalized)) {
                 alreadyCovered++;
             } else {
-                items.removeIf(item -> item.path().startsWith(normalized));
-                items.add(new QueueItem(normalized, Files.isDirectory(normalized)));
+                items.put(normalized, new QueueItem(normalized, Files.isDirectory(normalized)));
             }
         }
+
+        items.keySet().removeIf(path -> path.getParent() != null && covers(path.getParent()));
 
         return alreadyCovered;
     }
@@ -53,7 +57,7 @@ public final class EncryptionQueue {
      * @param removed the items to remove
      */
     public void remove(Collection<QueueItem> removed) {
-        items.removeAll(removed);
+        removed.forEach(item -> items.remove(item.path()));
     }
 
     /**
@@ -63,7 +67,10 @@ public final class EncryptionQueue {
         items.clear();
     }
 
+    /**
+     * Looks up the path and the directories above it, which stays fast for thousands of items.
+     */
     private boolean covers(Path path) {
-        return items.stream().anyMatch(item -> path.startsWith(item.path()));
+        return Stream.iterate(path, Objects::nonNull, Path::getParent).anyMatch(items::containsKey);
     }
 }

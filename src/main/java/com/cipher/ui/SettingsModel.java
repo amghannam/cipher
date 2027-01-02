@@ -11,6 +11,7 @@ public final class SettingsModel {
 
     private final SettingsStore store;
     private Settings current;
+    private boolean saved = true;
 
     /**
      * Creates a model from the saved settings.
@@ -32,15 +33,18 @@ public final class SettingsModel {
     }
 
     /**
-     * Changes the settings and saves them. The change stays in effect for the session even if saving fails.
+     * Changes the settings and saves them. The change stays in effect for the session even if saving fails,
+     * and the next call tries again.
      *
      * @param settings the new settings
      * @throws FileProcessingException if the settings cannot be saved
      */
     public void update(Settings settings) {
-        if (!settings.equals(current)) {
+        if (!saved || !settings.equals(current)) {
             current = settings;
+            saved = false;
             store.save(settings);
+            saved = true;
         }
     }
 }

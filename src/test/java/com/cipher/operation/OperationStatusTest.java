@@ -41,6 +41,15 @@ class OperationStatusTest {
     }
 
     @Test
+    void durationIsNeverNegative() {
+        var pending = ActivityRecord.pending(1, OperationType.ENCRYPTION, START);
+
+        ActivityRecord running = pending.started(START.minusSeconds(60));
+
+        assertEquals(Duration.ZERO, running.duration());
+    }
+
+    @Test
     void recordRejectsInvalidTransition() {
         var pending = ActivityRecord.pending(1, OperationType.ENCRYPTION, START);
 

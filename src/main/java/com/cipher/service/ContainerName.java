@@ -52,7 +52,8 @@ public final class ContainerName {
      * @return {@code true} if {@link #toFilename(String)} yields a valid filename
      */
     public static boolean isValid(String name) {
-        return !name.isBlank() && EntryPath.isSafeName(toFilename(name));
+        var filename = toFilename(name);
+        return !filename.equalsIgnoreCase(ContainerEngine.FILE_EXTENSION) && EntryPath.isSafeName(filename);
     }
 
     /**

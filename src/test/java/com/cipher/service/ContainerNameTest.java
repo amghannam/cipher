@@ -47,7 +47,7 @@ class ContainerNameTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "   ", "a/b", "a\\b", "what?", "CON"})
+    @ValueSource(strings = {"", "   ", "a/b", "a\\b", "what?", "CON", ".cph", " .CPH "})
     void unusableNamesAreRejected(String name) {
         assertFalse(ContainerName.isValid(name));
     }

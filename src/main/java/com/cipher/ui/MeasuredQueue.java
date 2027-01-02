@@ -4,11 +4,13 @@ import com.cipher.service.EncryptionQueue;
 import com.cipher.service.QueueItem;
 import com.cipher.service.SourceScanner;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import javafx.application.Platform;
 
 /**
  * An encryption queue that measures its items in the background.
@@ -21,12 +23,13 @@ final class MeasuredQueue {
     private final SourceScanner scanner;
     private final Runnable measurementListener;
     private List<QueueRow> rows = List.of();
+    private boolean notifying;
 
     /**
      * Creates an empty queue.
      *
      * @param scanner             the scanner that measures the items
-     * @param measurementListener the callback for every finished or failed measurement
+     * @param measurementListener the callback after measurements have finished or failed
      */
     MeasuredQueue(SourceScanner scanner, Runnable measurementListener) {
         this.scanner = scanner;
@@ -86,15 +89,23 @@ final class MeasuredQueue {
      * Brings the rows in line with the queue. Items that stay in the queue keep their measurements.
      */
     private void synchronize() {
-        List<QueueRow> previous = rows;
         Map<QueueItem, QueueRow> existing =
-                previous.stream().collect(Collectors.toMap(QueueRow::item, Function.identity()));
-        rows = queue.items().stream()
-                .map(item -> existing.containsKey(item) ? existing.get(item) : new QueueRow(item))
-                .toList();
+                rows.stream().collect(Collectors.toMap(QueueRow::item, Function.identity()));
+        List<QueueRow> added = new ArrayList<>();
+        List<QueueRow> current = new ArrayList<>();
+        for (var item : queue.items()) {
+            QueueRow row = existing.remove(item);
+            if (row == null) {
+                row = new QueueRow(item);
+                added.add(row);
+            }
 
-        previous.stream().filter(row -> !rows.contains(row)).forEach(row -> row.measurement().cancel());
-        rows.stream().filter(row -> !previous.contains(row)).forEach(this::measure);
+            current.add(row);
+        }
+
+        rows = List.copyOf(current);
+        existing.values().forEach(row -> row.measurement().cancel());
+        added.forEach(this::measure);
     }
 
     private void measure(QueueRow row) {
@@ -102,11 +113,25 @@ final class MeasuredQueue {
                 () -> scanner.scan(List.of(row.item().path()), row.measurement()),
                 tree -> {
                     row.complete(tree);
-                    measurementListener.run();
+                    notifyOnce();
                 },
                 failure -> {
                     row.fail(failure);
-                    measurementListener.run();
+                    notifyOnce();
                 });
+    }
+
+    /**
+     * Combines the notifications for measurements that end at almost the same time. Updating the view for each of
+     * thousands of files would block it.
+     */
+    private void notifyOnce() {
+        if (!notifying) {
+            notifying = true;
+            Platform.runLater(() -> {
+                notifying = false;
+                measurementListener.run();
+            });
+        }
     }
 }

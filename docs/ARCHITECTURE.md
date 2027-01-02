@@ -12,6 +12,7 @@ flowchart TD
     ui --> service
     ui --> config
     access --> config
+    config --> service
     service --> operation
     service --> container
     container --> crypto
@@ -130,6 +131,8 @@ entries, because the manifest is held in memory. An integration test processes a
 | Windows | `%APPDATA%\CIPHER`                     | `%LOCALAPPDATA%\CIPHER\logs`  |
 | macOS   | `~/Library/Application Support/CIPHER` | `~/Library/Logs/CIPHER`       |
 | Linux   | `$XDG_CONFIG_HOME/cipher`              | `$XDG_STATE_HOME/cipher/logs` |
+
+If a variable is missing or does not contain a full path, its usual default inside the home folder applies.
 
 `LoginAttemptStore` keeps the number of failed sign-in attempts and the end of a lockout in `login.json`, next to the
 settings. The file is read for every attempt, so several running instances share one count.

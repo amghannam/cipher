@@ -196,10 +196,12 @@ Windows installer. The steps are defined in `.github/workflows/build.yml`.
 
 - Only contents, names, and modification times are preserved. Permissions, attributes, and alternate data streams are
   not.
+- A modification time that the destination drive refuses is left out. The contents are restored nevertheless.
 - Symbolic links and junctions are skipped inside folders and cannot be selected directly. Shortcuts are stored as
   ordinary files.
 - An entire drive cannot be selected, only the files and folders on it.
-- One container holds up to 1,000,000 files and folders.
+- One container holds up to 1,000,000 files and folders. Folders that are nested thousands of levels deep cannot be
+  encrypted.
 - Files that another program has locked cannot be read. The operation then stops instead of leaving them out.
 - Drives formatted with FAT32 cannot store files of 4 GB or more, which includes containers. CIPHER checks this before
   it starts writing.
