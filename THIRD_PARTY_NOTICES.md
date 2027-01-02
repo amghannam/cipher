@@ -15,5 +15,7 @@ CIPHER includes the following third-party components. Each one remains under its
 | Logback                 | EPL-2.0 or LGPL-2.1                                                                   | https://logback.qos.ch                      |
 | IBM Plex                | SIL Open Font License 1.1                                                             | https://github.com/IBM/plex                 |
 | Chakra Petch            | SIL Open Font License 1.1                                                             | https://github.com/m4rc1e/Chakra-Petch      |
+| EFF large word list     | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/                               | https://www.eff.org/dice                    |
 
-The font licenses are included in the application archive under `fonts/`.
+The font licenses are included in the application archive under `fonts/`. The word list was created by the Electronic
+Frontier Foundation. CIPHER includes its words without the dice numbers.
